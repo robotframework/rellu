@@ -12,7 +12,7 @@ The core features of `rellu` are organized into reusable utilities and generic `
 
 These utilities can be used by custom `Invoke` tasks and are directly importable from the `rellu` module:
 
-* **Setting the project version**, including automatically setting it to the next suitable **development version**.
+* **Setting the project version**, either in a Python source file or as a static `[project].version` in `pyproject.toml`, including automatically setting it to the next suitable **development version**.
 * **Setting common labels** in the issue tracker.
 * **Generating release notes** based on issues in the tracker. This requires the project to use predefined labels.
 

@@ -80,3 +80,107 @@ class IssueStub:
     def __init__(self, milestone, preview):
         self.milestone = milestone
         self.preview = preview
+
+
+PYPROJECT = """\
+# Project metadata
+[build-system]
+requires = ["setuptools"]
+
+[tool.ruff]
+target-version = "py311"
+
+[tool.decoy]
+version = "0.0.1"
+
+[project]
+name = "example"
+version = "1.2.0"  # keep in sync
+description = "Example"
+
+[tool.other]
+version = "9.9"
+"""
+
+
+def write_pyproject(tmp_path, content=PYPROJECT):
+    path = tmp_path / "pyproject.toml"
+    path.write_text(content)
+    return path
+
+
+def test_read_version_from_pyproject(tmp_path):
+    path = write_pyproject(tmp_path)
+    assert Version(path=path).version == "1.2.0"
+    assert Version.from_file(path).version == "1.2.0"
+
+
+def test_init_py_path_works_unchanged(tmp_path):
+    path = tmp_path / "__init__.py"
+    path.write_text('"""Docs."""\n\n__version__ = "2.0"\n')
+    v = Version("dev", path)
+    assert v.version == "2.0.1.dev1"
+    v.write()
+    assert path.read_text() == '"""Docs."""\n\n__version__ = "2.0.1.dev1"\n'
+
+
+@pytest.mark.parametrize("newline", ["\n", "\r\n"])
+def test_write_to_pyproject_keeps_rest_of_file(tmp_path, newline):
+    content = PYPROJECT.replace("description", "# Ä\ndescription")
+    path = tmp_path / "pyproject.toml"
+    path.write_bytes(content.replace("\n", newline).encode("UTF-8"))
+    Version("1.3.0", path).write()
+    expected = content.replace(
+        'version = "1.2.0"  # keep in sync', 'version = "1.3.0"  # keep in sync'
+    )
+    assert path.read_bytes() == expected.replace("\n", newline).encode("UTF-8")
+    assert 'target-version = "py311"' in expected
+
+
+def test_single_quoted_version_in_pyproject(tmp_path):
+    path = write_pyproject(tmp_path, "[project]\nname = 'x'\nversion = '1.0'\n")
+    v = Version(path=path)
+    assert v.version == "1.0"
+    Version("1.1", path).write()
+    assert path.read_text() == "[project]\nname = 'x'\nversion = '1.1'\n"
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        '[project]\nname = "x"\ndynamic = ["version"]\n',
+        '[project]\nname = "x"\n',
+        '[tool.ruff]\ntarget-version = "py311"\n',
+    ],
+)
+def test_pyproject_without_static_version_raises_exit(tmp_path, content):
+    path = write_pyproject(tmp_path, content)
+    with pytest.raises(Exit, match="(?i)pass the file .* as 'path'"):
+        Version(path=path)
+    with pytest.raises(Exit, match="(?i)pass the file .* as 'path'"):
+        Version("dev", path)
+
+
+def test_dev_bump_through_pyproject(tmp_path):
+    path = write_pyproject(tmp_path)
+    v = Version("dev", path)
+    assert v.version == "1.2.1.dev1"
+    v.write()
+    assert Version(path=path).version == "1.2.1.dev1"
+    assert '[tool.other]\nversion = "9.9"' in path.read_text()
+
+
+def test_custom_pattern_with_pyproject_uses_regex_mode(tmp_path):
+    path = write_pyproject(tmp_path)
+    pattern = r'target-version = "py(.*)"'
+    with pytest.raises(Exit, match="Invalid version '311'"):
+        Version(path=path, pattern=pattern)
+    v = Version("3.12", path, pattern)
+    v.write()
+    assert path.read_text() == PYPROJECT.replace("py311", "py3.12")
+
+
+def test_non_string_version_in_pyproject_raises_exit(tmp_path):
+    path = write_pyproject(tmp_path, "[project]\nversion = 1.0\n")
+    with pytest.raises(Exit, match="must be a string"):
+        Version(path=path)
