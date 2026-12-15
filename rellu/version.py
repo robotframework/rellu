@@ -13,11 +13,15 @@
 # limitations under the License.
 
 import re
+from pathlib import Path
 
 from invoke import Exit
 
 
 VERSION_PATTERN = r'__version__ = "(.*)"'
+_TABLE_HEADER = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
+_VERSION_LINE = re.compile(r"""^(\s*version\s*=\s*)(["'])[^"']*\2""")
+
 
 class Version:
     """Class representing versions in PEP-440 compatible format."""
@@ -45,13 +49,24 @@ class Version:
         "rc5": r"(alpha [12345]|beta [12345]|rc [12345])",
     }
 
-    def __init__(self, version=None, path=None, pattern=VERSION_PATTERN):
+    def __init__(self, version=None, path=None, pattern=None):
         """Initialize based on given version of by version read from file.
 
         :param version: Version to use. If not given, version is read from file.
         :param path: File were version if read if not explicitly given.
             Also used by :meth:`write`.
-        :param pattern: Pattern to use when reading/writing version information.
+        :param pattern: Regular expression to use when reading/writing version
+            information. Its first group must match the version. If not given,
+            :data:`VERSION_PATTERN` is used, except with a ``pyproject.toml``
+            file (see below).
+
+        Version is read and written in one of two modes:
+        - TOML mode, used when ``path`` is named ``pyproject.toml`` and
+          ``pattern`` is not given. The version is the static
+          ``[project].version``. Writing replaces only that value and keeps
+          the rest of the file as is. A dynamic or missing version is an error:
+          pass the file that actually holds the version as ``path`` instead.
+        - Regex mode, used otherwise. The version is found with ``pattern``.
 
         Version can have these values:
         - No value. Version is read from file.
@@ -88,10 +103,20 @@ class Version:
         return "v" + self.release
 
     @classmethod
-    def from_file(cls, path, pattern=VERSION_PATTERN):
+    def from_file(cls, path, pattern=None):
+        """Create version read from the given file.
+
+        Uses TOML mode when ``path`` is named ``pyproject.toml`` and
+        ``pattern`` is not given, and regex mode otherwise. See
+        :meth:`__init__` for details.
+        """
+        if _is_pyproject(path, pattern):
+            with open(path, encoding="UTF-8") as file:
+                content = file.read()
+            return Version(_read_pyproject_version(content, path), path, pattern)
         with open(path) as file:
             content = file.read()
-        match = re.search(pattern, content)
+        match = re.search(pattern or VERSION_PATTERN, content)
         return Version(match.group(1), path, pattern)
 
     def to_dev(self):
@@ -130,11 +155,70 @@ class Version:
         return bool(re.match(f"^{pattern}$", issue.preview))
 
     def write(self):
-        replacement = self.pattern.replace('(.*)', self.version)
+        """Write the version to :attr:`path`.
+
+        In TOML mode only the ``[project].version`` value of the
+        ``pyproject.toml`` file is replaced, and the result is verified by
+        parsing the file again. In regex mode all matches of ``pattern`` are
+        replaced.
+        """
+        if _is_pyproject(self.path, self.pattern):
+            self._write_pyproject()
+            return
+        pattern = self.pattern or VERSION_PATTERN
+        replacement = pattern.replace('(.*)', self.version)
         with open(self.path) as file:
-            content = re.sub(self.pattern, replacement, file.read())
+            content = re.sub(pattern, replacement, file.read())
         with open(self.path, "w") as file:
+            file.write(content)
+
+    def _write_pyproject(self):
+        with open(self.path, encoding="UTF-8", newline="") as file:
+            content = file.read()
+        content = _replace_pyproject_version(content, self.version)
+        if _read_pyproject_version(content, self.path) != self.version:
+            raise Exit(f"Could not update version in '{self.path}'.")
+        with open(self.path, "w", encoding="UTF-8", newline="") as file:
             file.write(content)
 
     def __str__(self):
         return self.version
+
+
+def _is_pyproject(path, pattern):
+    return pattern is None and Path(path).name == "pyproject.toml"
+
+
+def _read_pyproject_version(content, path):
+    try:
+        import tomllib
+    except ImportError:
+        raise Exit("Reading version from 'pyproject.toml' requires Python 3.11+.")
+    try:
+        project = tomllib.loads(content).get("project", {})
+    except tomllib.TOMLDecodeError as err:
+        raise Exit(f"Invalid TOML in '{path}': {err}")
+    hint = (
+        "Pass the file that holds the version, such as the package's "
+        "'__init__.py', as 'path'."
+    )
+    if "version" in project.get("dynamic", []):
+        raise Exit(f"Version in '{path}' is dynamic. {hint}")
+    if "version" not in project:
+        raise Exit(f"No [project] version in '{path}'. {hint}")
+    if not isinstance(project["version"], str):
+        raise Exit(f"Version in '{path}' must be a string.")
+    return project["version"]
+
+
+def _replace_pyproject_version(content, version):
+    lines = content.splitlines(keepends=True)
+    in_project = False
+    for index, line in enumerate(lines):
+        header = _TABLE_HEADER.match(line.rstrip("\r\n"))
+        if header:
+            in_project = header.group(1) == "project"
+        elif in_project and _VERSION_LINE.match(line):
+            lines[index] = _VERSION_LINE.sub(rf"\g<1>\g<2>{version}\g<2>", line)
+            break
+    return "".join(lines)
