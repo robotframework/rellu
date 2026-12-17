@@ -62,8 +62,7 @@ def set_version(ctx, version):
     to the next suitable development version. For example, 3.0 -> 3.0.1.dev1,
     3.1.1 -> 3.1.2.dev1, 3.2a1 -> 3.2a2.dev1, 3.2.dev1 -> 3.2.dev2.
 
-    The version is also recorded in ``uv.lock``. Run ``uv lock`` afterwards and
-    commit both files.
+    The version is also updated in ``uv.lock``. Commit both files.
     """
     version = Version(version, VERSION_PATH)
     version.write()

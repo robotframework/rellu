@@ -1,3 +1,6 @@
+import subprocess
+import tomllib
+
 import pytest
 
 from invoke import Exit
@@ -184,3 +187,53 @@ def test_non_string_version_in_pyproject_raises_exit(tmp_path):
     path = write_pyproject(tmp_path, "[project]\nversion = 1.0\n")
     with pytest.raises(Exit, match="must be a string"):
         Version(path=path)
+
+
+@pytest.fixture
+def pyproject(tmp_path):
+    path = tmp_path / "pyproject.toml"
+    path.write_text(
+        '[project]\nname = "example"\nversion = "1.0"\nrequires-python = ">=3.11"\n'
+    )
+    return path
+
+
+@pytest.fixture
+def uv_lock(pyproject):
+    subprocess.run(["uv", "lock"], cwd=pyproject.parent, check=True)
+    return pyproject.parent / "uv.lock"
+
+
+def locked_version(uv_lock):
+    (package,) = tomllib.loads(uv_lock.read_text())["package"]
+    return package["version"]
+
+
+def test_write_updates_uv_lock(pyproject, uv_lock):
+    assert locked_version(uv_lock) == "1.0"
+    Version("1.1", pyproject).write()
+    assert locked_version(uv_lock) == "1.1"
+
+
+def test_write_does_not_need_uv_without_uv_lock(pyproject, monkeypatch):
+    monkeypatch.setenv("PATH", "")
+    Version("1.1", pyproject).write()
+    assert Version(path=pyproject).version == "1.1"
+    assert not (pyproject.parent / "uv.lock").exists()
+
+
+def test_write_does_not_need_uv_when_version_is_not_in_pyproject(
+    pyproject, uv_lock, monkeypatch
+):
+    monkeypatch.setenv("PATH", "")
+    path = pyproject.parent / "__init__.py"
+    path.write_text('__version__ = "1.0"\n')
+    Version("1.1", path).write()
+    assert Version(path=path).version == "1.1"
+
+
+def test_write_fails_when_uv_lock_cannot_be_updated(pyproject, uv_lock, monkeypatch):
+    monkeypatch.setenv("PATH", "")
+    with pytest.raises(Exit, match="uv lock"):
+        Version("1.1", pyproject).write()
+    assert Version(path=pyproject).version == "1.1"

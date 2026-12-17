@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import re
+import subprocess
 import tomllib
 from pathlib import Path
 
@@ -162,10 +163,17 @@ class Version:
         ``pyproject.toml`` file is replaced, and the result is verified by
         parsing the file again. In regex mode all matches of ``pattern`` are
         replaced.
+
+        If the file is a ``pyproject.toml`` with ``uv.lock`` next to it, the
+        project uses uv and the lock file is updated by running ``uv lock``.
         """
         if _is_pyproject(self.path, self.pattern):
             self._write_pyproject()
-            return
+        else:
+            self._write_pattern()
+        self._update_uv_lock()
+
+    def _write_pattern(self):
         pattern = self.pattern or VERSION_PATTERN
         replacement = pattern.replace('(.*)', self.version)
         with open(self.path) as file:
@@ -181,6 +189,18 @@ class Version:
             raise Exit(f"Could not update version in '{self.path}'.")
         with open(self.path, "w", encoding="UTF-8", newline="") as file:
             file.write(content)
+
+    def _update_uv_lock(self):
+        path = Path(self.path)
+        if path.name != "pyproject.toml" or not path.with_name("uv.lock").exists():
+            return
+        try:
+            subprocess.run(["uv", "lock"], cwd=path.parent, check=True)
+        except (OSError, subprocess.CalledProcessError) as err:
+            raise Exit(
+                f"Version in '{path}' was updated, but updating 'uv.lock' failed: "
+                f"{err} Run 'uv lock' manually."
+            )
 
     def __str__(self):
         return self.version
