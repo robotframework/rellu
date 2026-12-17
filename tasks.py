@@ -10,7 +10,7 @@ from rellu import initialize_labels, Version, ReleaseNotesGenerator
 assert Path.cwd() == Path(__file__).parent
 
 REPOSITORY = "robotframework/rellu"
-VERSION_PATH = Path("rellu/__init__.py")
+VERSION_PATH = Path("pyproject.toml")
 RELEASE_NOTES_PATH = Path("doc/rellu-{version}.md")
 RELEASE_NOTES_TITLE = "Rellu {version}"
 RELEASE_NOTES_INTRO = """
@@ -46,7 +46,7 @@ Rellu {version} was released on {date}.
 
 @task
 def set_version(ctx, version):
-    """Set project version in ``rellu/__init__.py`` file.
+    """Set project version in ``pyproject.toml`` file.
 
     Args:
         version: Project version to set or ``dev`` to set development version.
@@ -61,6 +61,9 @@ def set_version(ctx, version):
     When the given version is ``dev``, the existing version number is updated
     to the next suitable development version. For example, 3.0 -> 3.0.1.dev1,
     3.1.1 -> 3.1.2.dev1, 3.2a1 -> 3.2a2.dev1, 3.2.dev1 -> 3.2.dev2.
+
+    The version is also recorded in ``uv.lock``. Run ``uv lock`` afterwards and
+    commit both files.
     """
     version = Version(version, VERSION_PATH)
     version.write()
