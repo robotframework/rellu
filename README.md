@@ -20,16 +20,16 @@ These utilities can be used by custom `Invoke` tasks and are directly importable
 
 * **Cleaning up** temporary files and directories.
 * **`tasks.py`:** An example file implementing `Invoke` tasks using the aforementioned utilities. Other projects can use it as an **example or template**.
-* **`BUILD.rst`:** A file containing **step-by-step instructions** for creating releases using the `Invoke` tasks defined in `tasks.py`, Git, and other tools. This file can also be used as a **template**.
-* **`setup.py`:** A file that follows general good practices and can also serve as a **template**. A very simple **`MANIFEST.in`** file is also included, though this project does not require a **`setup.cfg`**.
+* **[`CONTRIBUTING.md`](https://github.com/robotframework/rellu/blob/master/CONTRIBUTING.md):** The **Releasing** section is the place for instructions on creating releases using the `Invoke` tasks defined in `tasks.py`, Git, and other tools.
+* **`pyproject.toml`:** A file that follows general good practices and can also serve as a **template**.
 
 ## 🔗 Dependencies
 
-`Rellu` is designed to be used **together with `Invoke`**, which is also utilized internally. All project dependencies are listed in the **`requirements.txt`** and **`requirements-build.txt`** files.
+`Rellu` is designed to be used **together with [`Invoke`](https://www.pyinvoke.org)**, which is also utilized internally. Its other runtime dependency is **[`PyGithub`](https://pygithub.readthedocs.io)**. Both are installed automatically with `rellu`.
 
 ### System Requirements:
 
-* **Python:** `Rellu` itself works only with **Python 3.10 or newer**. Projects that use it can, of course, also support older Python releases.
+* **Python:** `Rellu` itself works only with **Python 3.11+**. Projects that use it can, of course, also support older Python releases.
 * **Operating System:** It is developed and tested on **Linux**, but ought to work just fine on **OSX**. Using it on **Windows** may work, but this is **neither tested nor officially supported**.
 
 
@@ -45,3 +45,7 @@ To be able to **automatically generate release notes**, the project's issue trac
     * Issues should have their **priority** set using either the organization level **Priority** issue field or the appropriate **`priority:`** labels. If both are set, the field wins. Field options are mapped to rellu priorities by default as `Urgent` → `critical`, `High` → `high`, `Medium` → `medium` and `Low` → `low`. Use the `priority_mapping` argument of `ReleaseNotesGenerator` to map other options. It extends the default mapping and overrides it for options given in both, for example `priority_mapping={"P0": "critical"}`. Other issue fields, such as **Effort**, are ignored.
     * Issues belonging to a certain milestone should have that **milestone set**.
     * Issues included in certain preview releases should have a **matching label** set (e.g., **`a1`**, **`b2`**, **`rc3`**).
+
+## 🤝 Contributing
+
+See [`CONTRIBUTING.md`](https://github.com/robotframework/rellu/blob/master/CONTRIBUTING.md) for how to set up a development environment and propose changes.

@@ -18,23 +18,19 @@ These utilities are designed to be used by Robot Framework and tools/libraries
 in its ecosystem, but they can be used by other projects too.
 
 Utilities use Invoke <http://pyinvoke.org> internally. Project specific
-BUILD.rst or similar ought to contain more details about releasing.
-
-Requires Python >= 3.6 and invoke >= 0.20.
+documentation, such as the Releasing section in rellu's own CONTRIBUTING.md,
+ought to contain more details about releasing.
 """
 
-import sys
-
-
-__version__ = "2.0.3.dev1"
-
-
-if sys.version_info < (3, 8):
-    raise ImportError("Python 3.8 or newer required.")
-
+from importlib import metadata
 
 from .labels import initialize_labels
 from .releasenotes import ReleaseNotesGenerator, Issue
 from .version import Version
+
+try:
+    __version__ = metadata.version("rellu")
+except metadata.PackageNotFoundError:
+    __version__ = "0+unknown"
 
 __all__ = ["initialize_labels", "Issue", "ReleaseNotesGenerator", "Version"]

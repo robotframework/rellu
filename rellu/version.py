@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import re
+import tomllib
 from pathlib import Path
 
 from invoke import Exit
@@ -190,10 +191,6 @@ def _is_pyproject(path, pattern):
 
 
 def _read_pyproject_version(content, path):
-    try:
-        import tomllib
-    except ImportError:
-        raise Exit("Reading version from 'pyproject.toml' requires Python 3.11+.")
     try:
         project = tomllib.loads(content).get("project", {})
     except tomllib.TOMLDecodeError as err:
