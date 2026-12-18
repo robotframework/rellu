@@ -108,6 +108,28 @@ uv run invoke test
 
 A new push to a pull request cancels the run of the earlier push.
 
+### Weekly checks
+
+The [Weekly workflow](.github/workflows/weekly.yml) runs every Monday, and
+can be run by hand from the *Actions* tab. On Python 3.11 and 3.15 it:
+
+1. runs `uv run invoke test --live` with the locked dependencies, which
+   fails if GitHub's API has drifted from the recorded cassettes, and
+2. runs `uv sync --upgrade` and then `uv run invoke test`, which fails if a
+   new release of a dependency breaks rellu. The upgraded `uv.lock` is not
+   committed.
+
+The upgrade steps run even if the live tests failed, so the name of the
+failed step tells which of the two broke. GitHub emails failures of
+scheduled runs to the person who last changed the schedule in the workflow,
+and failures of runs started by hand to the person who started them.
+GitHub disables the schedule after 60 days without activity in the
+repository; re-enable it in the *Actions* tab.
+
+[Dependabot](.github/dependabot.yml) opens one pull request a week for the
+GitHub Actions and one for the `uv.lock` dependencies, for releases that
+are at least 7 days old. Security updates get pull requests of their own.
+
 ## One-time setup
 
 These are done once by a maintainer, in the repository settings on GitHub.
@@ -128,6 +150,23 @@ After the CI workflow has run at least once, create a repository ruleset in
 Only `ci-ok` is required, so the ruleset doesn't change when the jobs or the
 Python versions change. When you add a job to the workflow, add it to the
 `needs` of `ci-ok`.
+
+### Token for the live tests
+
+The weekly live tests use the `LIVE_TEST_TOKEN` repository secret, or the
+workflow's default token if the secret is not set. Run the Weekly workflow
+once by hand. If `test_browser_priority_field` fails because the release
+notes of the Browser milestone lack Priority field values, the default token
+does not see issue field values. Then create a
+[fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
+with *Repository access: Public repositories* and no other permissions, add
+it in *Settings → Secrets and variables → Actions* as `LIVE_TEST_TOKEN`, and
+run the workflow again. The token expires, so renew it before it does.
+
+### Dependabot security updates
+
+Enable *Settings → Code security → Dependabot security updates*. Without it
+Dependabot opens only the weekly version updates.
 
 ## Releasing
 
