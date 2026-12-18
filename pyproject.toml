@@ -36,7 +36,10 @@ Changelog = "https://github.com/robotframework/rellu/tree/master/doc"
 dev = [
     "mypy",
     "pytest",
+    "pytest-cov",
+    "pytest-recording",
     "ruff",
+    "vcrpy",
 ]
 
 [build-system]
