@@ -82,6 +82,53 @@ why they were re-recorded.
 Project tasks are implemented with [Invoke](https://www.pyinvoke.org) in
 `tasks.py`. List them with `uv run invoke --list`.
 
+### What CI expects
+
+Every pull request, and every push to `master`, runs the
+[CI workflow](.github/workflows/ci.yml). It needs no secrets, so pull
+requests from forks run it the same way. GitHub holds the first pull request
+of a first-time contributor until a maintainer approves the run. Its jobs are:
+
+- `lint`: `uv run invoke lint --check` on Python 3.15.
+- `test`: `uv run invoke test` on Python 3.11 and 3.15, the oldest and the
+  newest supported versions.
+- `ci-ok`: succeeds only if all the jobs above succeeded.
+
+Each job installs the dependencies with `uv sync --locked`, so CI fails if
+`uv.lock` is not in sync with `pyproject.toml`. Run `uv lock` and commit
+`uv.lock` to fix it.
+
+`ci-ok` is the only check required for merging. To pass it, run these
+before pushing:
+
+```bash
+uv run invoke lint --check
+uv run invoke test
+```
+
+A new push to a pull request cancels the run of the earlier push.
+
+## One-time setup
+
+These are done once by a maintainer, in the repository settings on GitHub.
+
+### Require CI to pass before merging
+
+After the CI workflow has run at least once, create a repository ruleset in
+*Settings → Rules → Rulesets → New ruleset → New branch ruleset*:
+
+- *Ruleset name*: `master`.
+- *Enforcement status*: Active.
+- *Bypass list*: empty.
+- *Target branches*: *Add target → Include default branch*.
+- *Require status checks to pass*: enable it and add the `ci-ok` check.
+- Leave *Require a pull request before merging* off. Reviews are not
+  required.
+
+Only `ci-ok` is required, so the ruleset doesn't change when the jobs or the
+Python versions change. When you add a job to the workflow, add it to the
+`needs` of `ci-ok`.
+
 ## Releasing
 
 To be documented as part of [Publish to PyPI when a GitHub Release is published](https://github.com/robotframework/rellu/issues/57).
