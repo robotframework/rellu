@@ -20,7 +20,7 @@ from collections.abc import Iterable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
 from functools import total_ordering
 from pathlib import Path
-from typing import ClassVar, TextIO
+from typing import Any, ClassVar, TextIO
 
 from github.Issue import Issue as GitHubIssue
 from github.Milestone import Milestone
@@ -294,7 +294,7 @@ class Issue:
     ) -> str:
         # Read from the already fetched data. `raw_data` would refetch the issue.
         field_values = {
-            field.get("issue_field_name", "").lower(): field.get("value")
+            field.get("issue_field_name", "").lower(): self._field_value(field)
             for field in issue._rawData.get("issue_field_values") or []
         }
         value = field_values.get("priority")
@@ -312,6 +312,12 @@ class Issue:
             if label in priorities:
                 return label.split(": ")[1]
         return self.NOT_SET
+
+    @staticmethod
+    def _field_value(field: dict[str, Any]) -> Any:
+        # With single select fields, `value` is the option id, not its name.
+        option = field.get("single_select_option")
+        return option.get("name") if option else field.get("value")
 
     def included_in_release_notes(self, version: Version) -> bool:
         if self.type == "task":
