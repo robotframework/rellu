@@ -14,10 +14,10 @@ def github_issue(number=1, labels=(), fields=()):
         {
             "issue_field_name": name,
             "data_type": "single_select",
-            "value": value,
-            "single_select_option": {"name": value},
+            "value": 1000 + index,
+            "single_select_option": {"id": 1000 + index, "name": value},
         }
-        for name, value in fields
+        for index, (name, value) in enumerate(fields)
     ]
     return SimpleNamespace(
         number=number,
