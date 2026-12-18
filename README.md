@@ -20,7 +20,7 @@ These utilities can be used by custom `Invoke` tasks and are directly importable
 
 * **Cleaning up** temporary files and directories.
 * **`tasks.py`:** An example file implementing `Invoke` tasks using the aforementioned utilities. Other projects can use it as an **example or template**.
-* **[`CONTRIBUTING.md`](https://github.com/robotframework/rellu/blob/master/CONTRIBUTING.md):** The **Releasing** section is the place for instructions on creating releases using the `Invoke` tasks defined in `tasks.py`, Git, and other tools.
+* **[`CONTRIBUTING.md`](https://github.com/robotframework/rellu/blob/main/CONTRIBUTING.md):** The **Releasing** section is the place for instructions on creating releases using the `Invoke` tasks defined in `tasks.py`, Git, and other tools.
 * **`pyproject.toml`:** A file that follows general good practices and can also serve as a **template**.
 
 ## 🔗 Dependencies
@@ -59,4 +59,4 @@ Username/password authentication is deprecated and will be removed in rellu 3.0.
 
 ## 🤝 Contributing
 
-See [`CONTRIBUTING.md`](https://github.com/robotframework/rellu/blob/master/CONTRIBUTING.md) for how to set up a development environment and propose changes.
+See [`CONTRIBUTING.md`](https://github.com/robotframework/rellu/blob/main/CONTRIBUTING.md) for how to set up a development environment and propose changes.
