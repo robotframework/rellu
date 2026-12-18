@@ -30,7 +30,7 @@ dependencies = [
 Homepage = "https://github.com/robotframework/rellu"
 Source = "https://github.com/robotframework/rellu"
 Issues = "https://github.com/robotframework/rellu/issues"
-Changelog = "https://github.com/robotframework/rellu/tree/master/doc"
+Changelog = "https://github.com/robotframework/rellu/tree/main/doc"
 
 [dependency-groups]
 dev = [

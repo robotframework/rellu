@@ -2,7 +2,7 @@
 
 ## Development
 
-Changes are made in a fork and proposed as pull requests against the `master`
+Changes are made in a fork and proposed as pull requests against the `main`
 branch of [robotframework/rellu](https://github.com/robotframework/rellu).
 
 1. [Install uv](https://docs.astral.sh/uv/getting-started/installation/). It
@@ -84,7 +84,7 @@ Project tasks are implemented with [Invoke](https://www.pyinvoke.org) in
 
 ### What CI expects
 
-Every pull request, and every push to `master`, runs the
+Every pull request, and every push to `main`, runs the
 [CI workflow](.github/workflows/ci.yml). It needs no secrets, so pull
 requests from forks run it the same way. GitHub holds the first pull request
 of a first-time contributor until a maintainer approves the run. Its jobs are:
@@ -137,7 +137,7 @@ are at least 7 days old. Security updates get pull requests of their own.
 A release takes these steps:
 
 1. A release-prep pull request sets the version and adds the release notes.
-2. A maintainer tags the commit it landed as on `master` with an annotated
+2. A maintainer tags the commit it landed as on `main` with an annotated
    tag `v$VERSION`.
 3. The maintainer creates and publishes a GitHub Release for the tag.
 4. Publishing the Release starts the
@@ -174,12 +174,12 @@ VERSION=2.1
 
 ### Prepare the release
 
-Create a branch from the latest `master`, set the version and generate the
+Create a branch from the latest `main`, set the version and generate the
 release notes:
 
 ```bash
 git fetch upstream
-git switch -c release-$VERSION upstream/master
+git switch -c release-$VERSION upstream/main
 uv run invoke set-version $VERSION
 uv run invoke release-notes -w
 ```
@@ -192,13 +192,13 @@ pull request. Merge it when `ci-ok` is green.
 
 ### Tag
 
-Tag the commit the release-prep pull request landed as on `master` with an
+Tag the commit the release-prep pull request landed as on `main` with an
 annotated tag and push the tag to `upstream`:
 
 ```bash
 git fetch upstream
-git log -1 upstream/master    # check that this is the release-prep commit
-git tag -a v$VERSION -m "Release $VERSION" upstream/master
+git log -1 upstream/main    # check that this is the release-prep commit
+git tag -a v$VERSION -m "Release $VERSION" upstream/main
 git push upstream v$VERSION
 ```
 
@@ -254,7 +254,7 @@ uv run --isolated --no-project --refresh --with rellu==$VERSION \
 The release is not done until all of these are done:
 
 - [ ] Open a back-to-dev pull request: on a new branch from the latest
-      `upstream/master`, run `uv run invoke set-version dev`, commit
+      `upstream/main`, run `uv run invoke set-version dev`, commit
       `pyproject.toml` and `uv.lock`, and merge the pull request when
       `ci-ok` is green.
 - [ ] Close the `v$VERSION`
