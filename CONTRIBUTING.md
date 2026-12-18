@@ -137,7 +137,8 @@ are at least 7 days old. Security updates get pull requests of their own.
 A release takes these steps:
 
 1. A release-prep pull request sets the version and adds the release notes.
-2. A maintainer tags the merge commit with an annotated tag `v$VERSION`.
+2. A maintainer tags the commit it landed as on `master` with an annotated
+   tag `v$VERSION`.
 3. The maintainer creates and publishes a GitHub Release for the tag.
 4. Publishing the Release starts the
    [Release workflow](.github/workflows/release.yml), which builds rellu
@@ -149,11 +150,10 @@ rellu itself has no pre-releases: every release is a final `X.Y` or `X.Y.Z`
 version. Nothing is uploaded to PyPI from a laptop, and there is no PyPI
 token to keep.
 
-The examples below use these variables. Set them first:
+The examples below use the version to release in a variable. Set it first:
 
 ```bash
 VERSION=2.1
-NEXT=2.2
 ```
 
 ### Preconditions
@@ -192,12 +192,12 @@ pull request. Merge it when `ci-ok` is green.
 
 ### Tag
 
-Tag the merge commit of the release-prep pull request with an annotated tag
-and push the tag to `upstream`:
+Tag the commit the release-prep pull request landed as on `master` with an
+annotated tag and push the tag to `upstream`:
 
 ```bash
 git fetch upstream
-git log -1 upstream/master    # check that this is the merge commit
+git log -1 upstream/master    # check that this is the release-prep commit
 git tag -a v$VERSION -m "Release $VERSION" upstream/master
 git push upstream v$VERSION
 ```
@@ -259,7 +259,10 @@ The release is not done until all of these are done:
       `ci-ok` is green.
 - [ ] Close the `v$VERSION`
       [milestone](https://github.com/robotframework/rellu/milestones).
-- [ ] Create the next milestone, `v$NEXT`.
+- [ ] Create the milestone of the next release, such as `v2.2`, if it
+      does not exist yet. `set-version dev` sets the next patch
+      development version, such as `2.1.1.dev1`, whatever the next
+      release will be.
 
 ### If something goes wrong
 
