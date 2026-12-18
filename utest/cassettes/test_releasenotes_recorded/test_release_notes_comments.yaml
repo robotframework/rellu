@@ -1,0 +1,687 @@
+interactions:
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu
+  response:
+    body:
+      string: '{"id":92450948,"node_id":"MDEwOlJlcG9zaXRvcnk5MjQ1MDk0OA==","name":"rellu","full_name":"robotframework/rellu","private":false,"owner":{"login":"robotframework","id":574284,"node_id":"MDEyOk9yZ2FuaXphdGlvbjU3NDI4NA==","avatar_url":"https://avatars.githubusercontent.com/u/574284?v=4","gravatar_id":"","url":"https://api.github.com/users/robotframework","html_url":"https://github.com/robotframework","followers_url":"https://api.github.com/users/robotframework/followers","following_url":"https://api.github.com/users/robotframework/following{/other_user}","gists_url":"https://api.github.com/users/robotframework/gists{/gist_id}","starred_url":"https://api.github.com/users/robotframework/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/robotframework/subscriptions","organizations_url":"https://api.github.com/users/robotframework/orgs","repos_url":"https://api.github.com/users/robotframework/repos","events_url":"https://api.github.com/users/robotframework/events{/privacy}","received_events_url":"https://api.github.com/users/robotframework/received_events","type":"Organization","user_view_type":"public","site_admin":false},"html_url":"https://github.com/robotframework/rellu","description":"Tooling
+        to ease creating releases","fork":false,"url":"https://api.github.com/repos/robotframework/rellu","forks_url":"https://api.github.com/repos/robotframework/rellu/forks","keys_url":"https://api.github.com/repos/robotframework/rellu/keys{/key_id}","collaborators_url":"https://api.github.com/repos/robotframework/rellu/collaborators{/collaborator}","teams_url":"https://api.github.com/repos/robotframework/rellu/teams","hooks_url":"https://api.github.com/repos/robotframework/rellu/hooks","issue_events_url":"https://api.github.com/repos/robotframework/rellu/issues/events{/number}","events_url":"https://api.github.com/repos/robotframework/rellu/events","assignees_url":"https://api.github.com/repos/robotframework/rellu/assignees{/user}","branches_url":"https://api.github.com/repos/robotframework/rellu/branches{/branch}","tags_url":"https://api.github.com/repos/robotframework/rellu/tags","blobs_url":"https://api.github.com/repos/robotframework/rellu/git/blobs{/sha}","git_tags_url":"https://api.github.com/repos/robotframework/rellu/git/tags{/sha}","git_refs_url":"https://api.github.com/repos/robotframework/rellu/git/refs{/sha}","trees_url":"https://api.github.com/repos/robotframework/rellu/git/trees{/sha}","statuses_url":"https://api.github.com/repos/robotframework/rellu/statuses/{sha}","languages_url":"https://api.github.com/repos/robotframework/rellu/languages","stargazers_url":"https://api.github.com/repos/robotframework/rellu/stargazers","contributors_url":"https://api.github.com/repos/robotframework/rellu/contributors","subscribers_url":"https://api.github.com/repos/robotframework/rellu/subscribers","subscription_url":"https://api.github.com/repos/robotframework/rellu/subscription","commits_url":"https://api.github.com/repos/robotframework/rellu/commits{/sha}","git_commits_url":"https://api.github.com/repos/robotframework/rellu/git/commits{/sha}","comments_url":"https://api.github.com/repos/robotframework/rellu/comments{/number}","issue_comment_url":"https://api.github.com/repos/robotframework/rellu/issues/comments{/number}","contents_url":"https://api.github.com/repos/robotframework/rellu/contents/{+path}","compare_url":"https://api.github.com/repos/robotframework/rellu/compare/{base}...{head}","merges_url":"https://api.github.com/repos/robotframework/rellu/merges","archive_url":"https://api.github.com/repos/robotframework/rellu/{archive_format}{/ref}","downloads_url":"https://api.github.com/repos/robotframework/rellu/downloads","issues_url":"https://api.github.com/repos/robotframework/rellu/issues{/number}","pulls_url":"https://api.github.com/repos/robotframework/rellu/pulls{/number}","milestones_url":"https://api.github.com/repos/robotframework/rellu/milestones{/number}","notifications_url":"https://api.github.com/repos/robotframework/rellu/notifications{?since,all,participating}","labels_url":"https://api.github.com/repos/robotframework/rellu/labels{/name}","releases_url":"https://api.github.com/repos/robotframework/rellu/releases{/id}","deployments_url":"https://api.github.com/repos/robotframework/rellu/deployments","created_at":"2017-05-25T22:53:55Z","updated_at":"2026-12-16T08:33:07Z","pushed_at":"2026-12-18T21:24:46Z","git_url":"git://github.com/robotframework/rellu.git","ssh_url":"git@github.com:robotframework/rellu.git","clone_url":"https://github.com/robotframework/rellu.git","svn_url":"https://github.com/robotframework/rellu","homepage":null,"size":278,"stargazers_count":7,"watchers_count":7,"language":"Python","has_issues":true,"has_projects":true,"has_downloads":false,"has_wiki":true,"has_pages":false,"has_discussions":false,"forks_count":6,"mirror_url":null,"archived":false,"disabled":false,"open_issues_count":5,"license":{"key":"apache-2.0","name":"Apache
+        License 2.0","spdx_id":"Apache-2.0","url":"https://api.github.com/licenses/apache-2.0","node_id":"MDc6TGljZW5zZTI="},"allow_forking":true,"is_template":false,"web_commit_signoff_required":false,"has_pull_requests":true,"pull_request_creation_policy":"all","topics":[],"visibility":"public","forks":6,"open_issues":5,"watchers":7,"default_branch":"main","permissions":{"admin":true,"maintain":true,"push":true,"triage":true,"pull":true},"temp_clone_token":"","allow_squash_merge":true,"allow_merge_commit":true,"allow_rebase_merge":true,"allow_auto_merge":false,"delete_branch_on_merge":false,"allow_update_branch":false,"use_squash_pr_title_as_default":false,"squash_merge_commit_message":"COMMIT_MESSAGES","squash_merge_commit_title":"COMMIT_OR_PR_TITLE","merge_commit_message":"PR_TITLE","merge_commit_title":"MERGE_MESSAGE","security_and_analysis":{"secret_scanning":{"status":"disabled"},"secret_scanning_push_protection":{"status":"disabled"},"dependabot_security_updates":{"status":"enabled"},"secret_scanning_non_provider_patterns":{"status":"disabled"},"secret_scanning_validity_checks":{"status":"disabled"}},"custom_properties":{},"organization":{"login":"robotframework","id":574284,"node_id":"MDEyOk9yZ2FuaXphdGlvbjU3NDI4NA==","avatar_url":"https://avatars.githubusercontent.com/u/574284?v=4","gravatar_id":"","url":"https://api.github.com/users/robotframework","html_url":"https://github.com/robotframework","followers_url":"https://api.github.com/users/robotframework/followers","following_url":"https://api.github.com/users/robotframework/following{/other_user}","gists_url":"https://api.github.com/users/robotframework/gists{/gist_id}","starred_url":"https://api.github.com/users/robotframework/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/robotframework/subscriptions","organizations_url":"https://api.github.com/users/robotframework/orgs","repos_url":"https://api.github.com/users/robotframework/repos","events_url":"https://api.github.com/users/robotframework/events{/privacy}","received_events_url":"https://api.github.com/users/robotframework/received_events","type":"Organization","user_view_type":"public","site_admin":false},"network_count":6,"subscribers_count":5}'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/milestones?state=all
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/milestones/1","html_url":"https://github.com/robotframework/rellu/milestone/1","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/1/labels","id":2546234,"node_id":"MDk6TWlsZXN0b25lMjU0NjIzNA==","number":1,"title":"v0.1","description":"","creator":{"login":"pekkaklarck","id":114985,"node_id":"MDQ6VXNlcjExNDk4NQ==","avatar_url":"https://avatars.githubusercontent.com/u/114985?v=4","gravatar_id":"","url":"https://api.github.com/users/pekkaklarck","html_url":"https://github.com/pekkaklarck","followers_url":"https://api.github.com/users/pekkaklarck/followers","following_url":"https://api.github.com/users/pekkaklarck/following{/other_user}","gists_url":"https://api.github.com/users/pekkaklarck/gists{/gist_id}","starred_url":"https://api.github.com/users/pekkaklarck/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/pekkaklarck/subscriptions","organizations_url":"https://api.github.com/users/pekkaklarck/orgs","repos_url":"https://api.github.com/users/pekkaklarck/repos","events_url":"https://api.github.com/users/pekkaklarck/events{/privacy}","received_events_url":"https://api.github.com/users/pekkaklarck/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2017-05-27T11:34:44Z","updated_at":"2017-09-04T18:00:12Z","due_on":null,"closed_at":"2017-09-04T18:00:12Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/2","html_url":"https://github.com/robotframework/rellu/milestone/2","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/2/labels","id":2743576,"node_id":"MDk6TWlsZXN0b25lMjc0MzU3Ng==","number":2,"title":"v0.2","description":"","creator":{"login":"pekkaklarck","id":114985,"node_id":"MDQ6VXNlcjExNDk4NQ==","avatar_url":"https://avatars.githubusercontent.com/u/114985?v=4","gravatar_id":"","url":"https://api.github.com/users/pekkaklarck","html_url":"https://github.com/pekkaklarck","followers_url":"https://api.github.com/users/pekkaklarck/followers","following_url":"https://api.github.com/users/pekkaklarck/following{/other_user}","gists_url":"https://api.github.com/users/pekkaklarck/gists{/gist_id}","starred_url":"https://api.github.com/users/pekkaklarck/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/pekkaklarck/subscriptions","organizations_url":"https://api.github.com/users/pekkaklarck/orgs","repos_url":"https://api.github.com/users/pekkaklarck/repos","events_url":"https://api.github.com/users/pekkaklarck/events{/privacy}","received_events_url":"https://api.github.com/users/pekkaklarck/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2017-09-04T18:00:02Z","updated_at":"2017-09-09T10:56:32Z","due_on":null,"closed_at":"2017-09-09T10:56:32Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/3","html_url":"https://github.com/robotframework/rellu/milestone/3","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/3/labels","id":2743577,"node_id":"MDk6TWlsZXN0b25lMjc0MzU3Nw==","number":3,"title":"v0.3","description":"","creator":{"login":"pekkaklarck","id":114985,"node_id":"MDQ6VXNlcjExNDk4NQ==","avatar_url":"https://avatars.githubusercontent.com/u/114985?v=4","gravatar_id":"","url":"https://api.github.com/users/pekkaklarck","html_url":"https://github.com/pekkaklarck","followers_url":"https://api.github.com/users/pekkaklarck/followers","following_url":"https://api.github.com/users/pekkaklarck/following{/other_user}","gists_url":"https://api.github.com/users/pekkaklarck/gists{/gist_id}","starred_url":"https://api.github.com/users/pekkaklarck/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/pekkaklarck/subscriptions","organizations_url":"https://api.github.com/users/pekkaklarck/orgs","repos_url":"https://api.github.com/users/pekkaklarck/repos","events_url":"https://api.github.com/users/pekkaklarck/events{/privacy}","received_events_url":"https://api.github.com/users/pekkaklarck/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":2,"state":"closed","created_at":"2017-09-04T18:00:09Z","updated_at":"2017-09-09T17:16:48Z","due_on":null,"closed_at":"2017-09-09T17:16:48Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/4","html_url":"https://github.com/robotframework/rellu/milestone/4","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/4/labels","id":2754704,"node_id":"MDk6TWlsZXN0b25lMjc1NDcwNA==","number":4,"title":"v0.4","description":"","creator":{"login":"pekkaklarck","id":114985,"node_id":"MDQ6VXNlcjExNDk4NQ==","avatar_url":"https://avatars.githubusercontent.com/u/114985?v=4","gravatar_id":"","url":"https://api.github.com/users/pekkaklarck","html_url":"https://github.com/pekkaklarck","followers_url":"https://api.github.com/users/pekkaklarck/followers","following_url":"https://api.github.com/users/pekkaklarck/following{/other_user}","gists_url":"https://api.github.com/users/pekkaklarck/gists{/gist_id}","starred_url":"https://api.github.com/users/pekkaklarck/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/pekkaklarck/subscriptions","organizations_url":"https://api.github.com/users/pekkaklarck/orgs","repos_url":"https://api.github.com/users/pekkaklarck/repos","events_url":"https://api.github.com/users/pekkaklarck/events{/privacy}","received_events_url":"https://api.github.com/users/pekkaklarck/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2017-09-09T17:16:45Z","updated_at":"2017-09-09T17:18:12Z","due_on":null,"closed_at":"2017-09-09T17:18:12Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/5","html_url":"https://github.com/robotframework/rellu/milestone/5","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/5/labels","id":2754747,"node_id":"MDk6TWlsZXN0b25lMjc1NDc0Nw==","number":5,"title":"v0.5","description":"","creator":{"login":"pekkaklarck","id":114985,"node_id":"MDQ6VXNlcjExNDk4NQ==","avatar_url":"https://avatars.githubusercontent.com/u/114985?v=4","gravatar_id":"","url":"https://api.github.com/users/pekkaklarck","html_url":"https://github.com/pekkaklarck","followers_url":"https://api.github.com/users/pekkaklarck/followers","following_url":"https://api.github.com/users/pekkaklarck/following{/other_user}","gists_url":"https://api.github.com/users/pekkaklarck/gists{/gist_id}","starred_url":"https://api.github.com/users/pekkaklarck/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/pekkaklarck/subscriptions","organizations_url":"https://api.github.com/users/pekkaklarck/orgs","repos_url":"https://api.github.com/users/pekkaklarck/repos","events_url":"https://api.github.com/users/pekkaklarck/events{/privacy}","received_events_url":"https://api.github.com/users/pekkaklarck/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":4,"state":"closed","created_at":"2017-09-09T18:23:49Z","updated_at":"2017-09-18T12:53:59Z","due_on":null,"closed_at":"2017-09-18T12:53:59Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/6","html_url":"https://github.com/robotframework/rellu/milestone/6","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/6/labels","id":2763694,"node_id":"MDk6TWlsZXN0b25lMjc2MzY5NA==","number":6,"title":"v0.6","description":"","creator":{"login":"pekkaklarck","id":114985,"node_id":"MDQ6VXNlcjExNDk4NQ==","avatar_url":"https://avatars.githubusercontent.com/u/114985?v=4","gravatar_id":"","url":"https://api.github.com/users/pekkaklarck","html_url":"https://github.com/pekkaklarck","followers_url":"https://api.github.com/users/pekkaklarck/followers","following_url":"https://api.github.com/users/pekkaklarck/following{/other_user}","gists_url":"https://api.github.com/users/pekkaklarck/gists{/gist_id}","starred_url":"https://api.github.com/users/pekkaklarck/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/pekkaklarck/subscriptions","organizations_url":"https://api.github.com/users/pekkaklarck/orgs","repos_url":"https://api.github.com/users/pekkaklarck/repos","events_url":"https://api.github.com/users/pekkaklarck/events{/privacy}","received_events_url":"https://api.github.com/users/pekkaklarck/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2017-09-13T21:37:34Z","updated_at":"2017-09-27T12:18:38Z","due_on":null,"closed_at":"2017-09-27T12:18:38Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/7","html_url":"https://github.com/robotframework/rellu/milestone/7","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/7/labels","id":2797463,"node_id":"MDk6TWlsZXN0b25lMjc5NzQ2Mw==","number":7,"title":"v0.7","description":"","creator":{"login":"pekkaklarck","id":114985,"node_id":"MDQ6VXNlcjExNDk4NQ==","avatar_url":"https://avatars.githubusercontent.com/u/114985?v=4","gravatar_id":"","url":"https://api.github.com/users/pekkaklarck","html_url":"https://github.com/pekkaklarck","followers_url":"https://api.github.com/users/pekkaklarck/followers","following_url":"https://api.github.com/users/pekkaklarck/following{/other_user}","gists_url":"https://api.github.com/users/pekkaklarck/gists{/gist_id}","starred_url":"https://api.github.com/users/pekkaklarck/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/pekkaklarck/subscriptions","organizations_url":"https://api.github.com/users/pekkaklarck/orgs","repos_url":"https://api.github.com/users/pekkaklarck/repos","events_url":"https://api.github.com/users/pekkaklarck/events{/privacy}","received_events_url":"https://api.github.com/users/pekkaklarck/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":4,"state":"closed","created_at":"2017-09-27T12:18:48Z","updated_at":"2018-04-23T11:50:23Z","due_on":null,"closed_at":"2018-04-23T11:50:23Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/8","html_url":"https://github.com/robotframework/rellu/milestone/8","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/8/labels","id":3289231,"node_id":"MDk6TWlsZXN0b25lMzI4OTIzMQ==","number":8,"title":"v0.8.0","description":"","creator":{"login":"pekkaklarck","id":114985,"node_id":"MDQ6VXNlcjExNDk4NQ==","avatar_url":"https://avatars.githubusercontent.com/u/114985?v=4","gravatar_id":"","url":"https://api.github.com/users/pekkaklarck","html_url":"https://github.com/pekkaklarck","followers_url":"https://api.github.com/users/pekkaklarck/followers","following_url":"https://api.github.com/users/pekkaklarck/following{/other_user}","gists_url":"https://api.github.com/users/pekkaklarck/gists{/gist_id}","starred_url":"https://api.github.com/users/pekkaklarck/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/pekkaklarck/subscriptions","organizations_url":"https://api.github.com/users/pekkaklarck/orgs","repos_url":"https://api.github.com/users/pekkaklarck/repos","events_url":"https://api.github.com/users/pekkaklarck/events{/privacy}","received_events_url":"https://api.github.com/users/pekkaklarck/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2018-04-23T11:50:31Z","updated_at":"2025-11-15T19:29:52Z","due_on":null,"closed_at":"2025-11-15T19:29:52Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/9","html_url":"https://github.com/robotframework/rellu/milestone/9","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/9/labels","id":14144367,"node_id":"MI_kwDOBYKwhM4A19Nv","number":9,"title":"v0.8.1","description":"","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2025-11-15T19:30:05Z","updated_at":"2025-11-15T19:42:35Z","due_on":null,"closed_at":"2025-11-15T19:42:35Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/10","html_url":"https://github.com/robotframework/rellu/milestone/10","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/10/labels","id":14245851,"node_id":"MI_kwDOBYKwhM4A2V_b","number":10,"title":"v1.0.0","description":"","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2025-11-29T22:48:04Z","updated_at":"2025-11-29T23:08:26Z","due_on":null,"closed_at":"2025-11-29T23:08:26Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/11","html_url":"https://github.com/robotframework/rellu/milestone/11","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/11/labels","id":14245852,"node_id":"MI_kwDOBYKwhM4A2V_c","number":11,"title":"v2.0.0","description":"","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2025-11-29T22:48:18Z","updated_at":"2025-12-05T21:33:38Z","due_on":null,"closed_at":"2025-12-05T21:33:38Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/12","html_url":"https://github.com/robotframework/rellu/milestone/12","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/12/labels","id":14291581,"node_id":"MI_kwDOBYKwhM4A2hJ9","number":12,"title":"v2.0.1","description":"","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2025-12-05T21:34:04Z","updated_at":"2026-04-06T19:58:24Z","due_on":null,"closed_at":"2026-04-06T19:58:24Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/13","html_url":"https://github.com/robotframework/rellu/milestone/13","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/13/labels","id":14291582,"node_id":"MI_kwDOBYKwhM4A2hJ-","number":13,"title":"v1.0.1","description":"","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2025-12-05T21:34:19Z","updated_at":"2026-04-06T19:58:05Z","due_on":null,"closed_at":"2026-04-06T19:58:05Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/14","html_url":"https://github.com/robotframework/rellu/milestone/14","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/14/labels","id":15438981,"node_id":"MI_kwDOBYKwhM4A65SF","number":14,"title":"v2.0.2","description":"","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":1,"state":"closed","created_at":"2026-04-06T19:57:57Z","updated_at":"2026-12-15T21:38:13Z","due_on":null,"closed_at":"2026-12-15T21:38:13Z"},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/15","html_url":"https://github.com/robotframework/rellu/milestone/15","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/15/labels","id":20590937,"node_id":"MI_kwDOBYKwhM4BOjFZ","number":15,"title":"v2.1","description":null,"creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":1,"closed_issues":7,"state":"open","created_at":"2026-12-15T21:33:37Z","updated_at":"2026-12-18T20:00:19Z","due_on":null,"closed_at":null},{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues?milestone=16&state=all
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/78","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/78/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/78/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/78/events","html_url":"https://github.com/robotframework/rellu/issues/78","id":7112948076,"node_id":"I_kwDOBYKwhM8AAAABp_b5bA","number":78,"title":"Test:
+        preview issue with a release notes comment","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":614331849,"node_id":"MDU6TGFiZWw2MTQzMzE4NDk=","url":"https://api.github.com/repos/robotframework/rellu/labels/beta%201","name":"beta
+        1","color":"ffffff","default":false,"description":"","archived_at":null,"archived_by":null},{"id":910990275,"node_id":"MDU6TGFiZWw5MTA5OTAyNzU=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20high","name":"priority:
+        high","color":"006d2c","default":false,"description":"","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":1,"created_at":"2026-12-18T22:56:09Z","updated_at":"2026-12-18T22:56:26Z","closed_at":"2026-12-18T22:56:26Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/78/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/78/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/77","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/77/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/77/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/77/events","html_url":"https://github.com/robotframework/rellu/issues/77","id":7112947278,"node_id":"I_kwDOBYKwhM8AAAABp_b2Tg","number":77,"title":"Test:
+        marker that is not a whole word","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990293,"node_id":"MDU6TGFiZWw5MTA5OTAyOTM=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20low","name":"priority:
+        low","color":"41ae76","default":false,"description":"","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":1,"created_at":"2026-12-18T22:56:06Z","updated_at":"2026-12-18T22:56:25Z","closed_at":"2026-12-18T22:56:25Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/77/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/77/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/76","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/76/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/76/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/76/events","html_url":"https://github.com/robotframework/rellu/issues/76","id":7112946444,"node_id":"I_kwDOBYKwhM8AAAABp_bzDA","number":76,"title":"Test:
+        task with a release notes comment","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":614349243,"node_id":"MDU6TGFiZWw2MTQzNDkyNDM=","url":"https://api.github.com/repos/robotframework/rellu/labels/task","name":"task","color":"ededed","default":false,"description":"Generic
+        task not listed in release notes","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":1,"created_at":"2026-12-18T22:56:02Z","updated_at":"2026-12-18T22:56:23Z","closed_at":"2026-12-18T22:56:23Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/76/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/76/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/75","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/75/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/75/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/75/events","html_url":"https://github.com/robotframework/rellu/issues/75","id":7112945741,"node_id":"I_kwDOBYKwhM8AAAABp_bwTQ","number":75,"title":"Test:
+        excluded with no notes label but has a release notes comment","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":613318931,"node_id":"MDU6TGFiZWw2MTMzMTg5MzE=","url":"https://api.github.com/repos/robotframework/rellu/labels/bug","name":"bug","color":"d73a4a","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990284,"node_id":"MDU6TGFiZWw5MTA5OTAyODQ=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20medium","name":"priority:
+        medium","color":"238b45","default":false,"description":"","archived_at":null,"archived_by":null},{"id":13536481093,"node_id":"LA_kwDOBYKwhM8AAAADJtZPRQ","url":"https://api.github.com/repos/robotframework/rellu/labels/no%20notes","name":"no
+        notes","color":"ededed","default":false,"description":"Not listed in release
+        notes","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":1,"created_at":"2026-12-18T22:55:59Z","updated_at":"2026-12-18T22:56:21Z","closed_at":"2026-12-18T22:56:21Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/75/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/75/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/74","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/74/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/74/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/74/events","html_url":"https://github.com/robotframework/rellu/issues/74","id":7112945263,"node_id":"I_kwDOBYKwhM8AAAABp_bubw","number":74,"title":"Test:
+        deprecation without comments","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990143,"node_id":"MDU6TGFiZWw5MTA5OTAxNDM=","url":"https://api.github.com/repos/robotframework/rellu/labels/deprecation","name":"deprecation","color":"fef2c0","default":false,"description":"","archived_at":null,"archived_by":null},{"id":910990293,"node_id":"MDU6TGFiZWw5MTA5OTAyOTM=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20low","name":"priority:
+        low","color":"41ae76","default":false,"description":"","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":0,"created_at":"2026-12-18T22:55:57Z","updated_at":"2026-12-18T22:56:19Z","closed_at":"2026-12-18T22:56:19Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/74/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/74/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/73","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/73/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/73/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/73/events","html_url":"https://github.com/robotframework/rellu/issues/73","id":7112944546,"node_id":"I_kwDOBYKwhM8AAAABp_brog","number":73,"title":"Test:
+        bug in no explained section with a release notes comment","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":613318931,"node_id":"MDU6TGFiZWw2MTMzMTg5MzE=","url":"https://api.github.com/repos/robotframework/rellu/labels/bug","name":"bug","color":"d73a4a","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990284,"node_id":"MDU6TGFiZWw5MTA5OTAyODQ=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20medium","name":"priority:
+        medium","color":"238b45","default":false,"description":"","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":1,"created_at":"2026-12-18T22:55:54Z","updated_at":"2026-12-18T22:56:17Z","closed_at":"2026-12-18T22:56:17Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/73/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/73/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/72","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/72/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/72/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/72/events","html_url":"https://github.com/robotframework/rellu/issues/72","id":7112943675,"node_id":"I_kwDOBYKwhM8AAAABp_boOw","number":72,"title":"Test:
+        acknowledged contribution with mentions","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910943085,"node_id":"MDU6TGFiZWw5MTA5NDMwODU=","url":"https://api.github.com/repos/robotframework/rellu/labels/acknowledge","name":"acknowledge","color":"bc82e0","default":false,"description":"To
+        be acknowledged in release notes","archived_at":null,"archived_by":null},{"id":910990284,"node_id":"MDU6TGFiZWw5MTA5OTAyODQ=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20medium","name":"priority:
+        medium","color":"238b45","default":false,"description":"","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":1,"created_at":"2026-12-18T22:55:50Z","updated_at":"2026-12-18T22:56:16Z","closed_at":"2026-12-18T22:56:16Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/72/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/72/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/71","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/71/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/71/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/71/events","html_url":"https://github.com/robotframework/rellu/issues/71","id":7112942655,"node_id":"I_kwDOBYKwhM8AAAABp_bkPw","number":71,"title":"Test:
+        backwards incompatible change with two release notes comments","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990134,"node_id":"MDU6TGFiZWw5MTA5OTAxMzQ=","url":"https://api.github.com/repos/robotframework/rellu/labels/backwards%20incompatible","name":"backwards
+        incompatible","color":"fbca04","default":false,"description":"","archived_at":null,"archived_by":null},{"id":910990275,"node_id":"MDU6TGFiZWw5MTA5OTAyNzU=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20high","name":"priority:
+        high","color":"006d2c","default":false,"description":"","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":2,"created_at":"2026-12-18T22:55:46Z","updated_at":"2026-12-18T22:56:14Z","closed_at":"2026-12-18T22:56:14Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/71/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/71/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/70","repository_url":"https://api.github.com/repos/robotframework/rellu","labels_url":"https://api.github.com/repos/robotframework/rellu/issues/70/labels{/name}","comments_url":"https://api.github.com/repos/robotframework/rellu/issues/70/comments","events_url":"https://api.github.com/repos/robotframework/rellu/issues/70/events","html_url":"https://github.com/robotframework/rellu/issues/70","id":7112941561,"node_id":"I_kwDOBYKwhM8AAAABp_bf-Q","number":70,"title":"Test:
+        high priority enhancement with a release notes comment","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"labels":[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990275,"node_id":"MDU6TGFiZWw5MTA5OTAyNzU=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20high","name":"priority:
+        high","color":"006d2c","default":false,"description":"","archived_at":null,"archived_by":null}],"state":"closed","locked":false,"assignees":[],"milestone":{"url":"https://api.github.com/repos/robotframework/rellu/milestones/16","html_url":"https://github.com/robotframework/rellu/milestone/16","labels_url":"https://api.github.com/repos/robotframework/rellu/milestones/16/labels","id":20709602,"node_id":"MI_kwDOBYKwhM4BPADi","number":16,"title":"v0.0.1","description":"Test
+        data for recorded release notes tests (release notes comments, #60). Never
+        released; do not edit.","creator":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"open_issues":0,"closed_issues":9,"state":"closed","created_at":"2026-12-18T22:55:40Z","updated_at":"2026-12-18T22:56:28Z","due_on":null,"closed_at":"2026-12-18T22:56:28Z"},"comments":2,"created_at":"2026-12-18T22:55:41Z","updated_at":"2026-12-18T22:56:12Z","closed_at":"2026-12-18T22:56:12Z","assignee":null,"author_association":"MEMBER","issue_field_values":[],"type":null,"status":{"id":5,"name":"Done","category":"completed"},"active_lock_reason":null,"sub_issues_summary":{"total":0,"completed":0,"percent_completed":0},"issue_dependencies_summary":{"blocked_by":0,"total_blocked_by":0,"blocking":0,"total_blocking":0},"body":"Test
+        data for rellu''s recorded release notes tests, see #60. Do not edit.","closed_by":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/70/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"timeline_url":"https://api.github.com/repos/robotframework/rellu/issues/70/timeline","performed_via_github_app":null,"state_reason":"completed","pinned_comment":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/78/labels
+  response:
+    body:
+      string: '[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":614331849,"node_id":"MDU6TGFiZWw2MTQzMzE4NDk=","url":"https://api.github.com/repos/robotframework/rellu/labels/beta%201","name":"beta
+        1","color":"ffffff","default":false,"description":"","archived_at":null,"archived_by":null},{"id":910990275,"node_id":"MDU6TGFiZWw5MTA5OTAyNzU=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20high","name":"priority:
+        high","color":"006d2c","default":false,"description":"","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/78/comments
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855695600","html_url":"https://github.com/robotframework/rellu/issues/78#issuecomment-7855695600","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/78","id":7855695600,"node_id":"IC_kwDOBYKwhM8AAAAB1Dxm8A","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:56:11Z","updated_at":"2026-12-18T22:56:11Z","body":"Added
+        in beta 1. #releasenotes","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855695600/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/77/labels
+  response:
+    body:
+      string: '[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990293,"node_id":"MDU6TGFiZWw5MTA5OTAyOTM=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20low","name":"priority:
+        low","color":"41ae76","default":false,"description":"","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/77/comments
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855694557","html_url":"https://github.com/robotframework/rellu/issues/77#issuecomment-7855694557","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/77","id":7855694557,"node_id":"IC_kwDOBYKwhM8AAAAB1Dxi3Q","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:56:08Z","updated_at":"2026-12-18T22:56:08Z","body":"This
+        #releasenotesfoo is not the marker, so this comment is not a release notes
+        comment.","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855694557/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/76/labels
+  response:
+    body:
+      string: '[{"id":614349243,"node_id":"MDU6TGFiZWw2MTQzNDkyNDM=","url":"https://api.github.com/repos/robotframework/rellu/labels/task","name":"task","color":"ededed","default":false,"description":"Generic
+        task not listed in release notes","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/76/comments
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855693385","html_url":"https://github.com/robotframework/rellu/issues/76#issuecomment-7855693385","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/76","id":7855693385,"node_id":"IC_kwDOBYKwhM8AAAAB1DxeSQ","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:56:04Z","updated_at":"2026-12-18T22:56:04Z","body":"Tasks
+        are not in the release notes, rellu warns instead. #releasenotes","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855693385/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/75/labels
+  response:
+    body:
+      string: '[{"id":613318931,"node_id":"MDU6TGFiZWw2MTMzMTg5MzE=","url":"https://api.github.com/repos/robotframework/rellu/labels/bug","name":"bug","color":"d73a4a","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990284,"node_id":"MDU6TGFiZWw5MTA5OTAyODQ=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20medium","name":"priority:
+        medium","color":"238b45","default":false,"description":"","archived_at":null,"archived_by":null},{"id":13536481093,"node_id":"LA_kwDOBYKwhM8AAAADJtZPRQ","url":"https://api.github.com/repos/robotframework/rellu/labels/no%20notes","name":"no
+        notes","color":"ededed","default":false,"description":"Not listed in release
+        notes","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/75/comments
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855692399","html_url":"https://github.com/robotframework/rellu/issues/75#issuecomment-7855692399","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/75","id":7855692399,"node_id":"IC_kwDOBYKwhM8AAAAB1Dxabw","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:56:01Z","updated_at":"2026-12-18T22:56:01Z","body":"This
+        must not be in the release notes, rellu warns instead. #releasenotes","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855692399/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/74/labels
+  response:
+    body:
+      string: '[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990143,"node_id":"MDU6TGFiZWw5MTA5OTAxNDM=","url":"https://api.github.com/repos/robotframework/rellu/labels/deprecation","name":"deprecation","color":"fef2c0","default":false,"description":"","archived_at":null,"archived_by":null},{"id":910990293,"node_id":"MDU6TGFiZWw5MTA5OTAyOTM=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20low","name":"priority:
+        low","color":"41ae76","default":false,"description":"","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/73/labels
+  response:
+    body:
+      string: '[{"id":613318931,"node_id":"MDU6TGFiZWw2MTMzMTg5MzE=","url":"https://api.github.com/repos/robotframework/rellu/labels/bug","name":"bug","color":"d73a4a","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990284,"node_id":"MDU6TGFiZWw5MTA5OTAyODQ=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20medium","name":"priority:
+        medium","color":"238b45","default":false,"description":"","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/73/comments
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855690656","html_url":"https://github.com/robotframework/rellu/issues/73#issuecomment-7855690656","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/73","id":7855690656,"node_id":"IC_kwDOBYKwhM8AAAAB1DxToA","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:55:55Z","updated_at":"2026-12-18T22:55:55Z","body":"#
+        A heading inside the comment\n\nThis bug is in no explained section, so it
+        goes under Other notable changes.\n\n#releasenotes","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855690656/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/72/labels
+  response:
+    body:
+      string: '[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910943085,"node_id":"MDU6TGFiZWw5MTA5NDMwODU=","url":"https://api.github.com/repos/robotframework/rellu/labels/acknowledge","name":"acknowledge","color":"bc82e0","default":false,"description":"To
+        be acknowledged in release notes","archived_at":null,"archived_by":null},{"id":910990284,"node_id":"MDU6TGFiZWw5MTA5OTAyODQ=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20medium","name":"priority:
+        medium","color":"238b45","default":false,"description":"","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/72/comments
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855689634","html_url":"https://github.com/robotframework/rellu/issues/72#issuecomment-7855689634","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/72","id":7855689634,"node_id":"IC_kwDOBYKwhM8AAAAB1DxPog","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:55:52Z","updated_at":"2026-12-18T22:55:52Z","body":"Many
+        thanks for @octocat for reporting the issue and @rellu-no-such-user-0001 for
+        fixing it.\nThe @robotframework/no-such-team team and foo@example.com are
+        not users.\n\n#releasenotes","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855689634/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/users/octocat
+  response:
+    body:
+      string: '{"login":"octocat","id":583231,"node_id":"MDQ6VXNlcjU4MzIzMQ==","avatar_url":"https://avatars.githubusercontent.com/u/583231?v=4","gravatar_id":"","url":"https://api.github.com/users/octocat","html_url":"https://github.com/octocat","followers_url":"https://api.github.com/users/octocat/followers","following_url":"https://api.github.com/users/octocat/following{/other_user}","gists_url":"https://api.github.com/users/octocat/gists{/gist_id}","starred_url":"https://api.github.com/users/octocat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/octocat/subscriptions","organizations_url":"https://api.github.com/users/octocat/orgs","repos_url":"https://api.github.com/users/octocat/repos","events_url":"https://api.github.com/users/octocat/events{/privacy}","received_events_url":"https://api.github.com/users/octocat/received_events","type":"User","user_view_type":"public","site_admin":false,"name":"The
+        Octocat","company":"@github","blog":"https://github.blog","location":"San
+        Francisco","email":"octocat@github.com","hireable":null,"bio":null,"twitter_username":null,"public_repos":8,"public_gists":8,"followers":25696,"following":9,"created_at":"2011-01-25T18:44:36Z","updated_at":"2026-11-22T12:47:20Z"}'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/users/rellu-no-such-user-0001
+  response:
+    body:
+      string: '{"message":"Not Found","documentation_url":"https://docs.github.com/rest","status":"404"}'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 404
+      message: Not Found
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/71/labels
+  response:
+    body:
+      string: '[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990134,"node_id":"MDU6TGFiZWw5MTA5OTAxMzQ=","url":"https://api.github.com/repos/robotframework/rellu/labels/backwards%20incompatible","name":"backwards
+        incompatible","color":"fbca04","default":false,"description":"","archived_at":null,"archived_by":null},{"id":910990275,"node_id":"MDU6TGFiZWw5MTA5OTAyNzU=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20high","name":"priority:
+        high","color":"006d2c","default":false,"description":"","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/71/comments
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855688218","html_url":"https://github.com/robotframework/rellu/issues/71#issuecomment-7855688218","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/71","id":7855688218,"node_id":"IC_kwDOBYKwhM8AAAAB1DxKGg","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:55:47Z","updated_at":"2026-12-18T22:55:47Z","body":"First
+        release notes comment: this #releasenotes marker sits in the middle of a sentence.","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855688218/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855688584","html_url":"https://github.com/robotframework/rellu/issues/71#issuecomment-7855688584","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/71","id":7855688584,"node_id":"IC_kwDOBYKwhM8AAAAB1DxLiA","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:55:48Z","updated_at":"2026-12-18T22:55:48Z","body":"Second
+        release notes comment, with the marker in a different case.\n\n#ReleaseNotes","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855688584/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/70/labels
+  response:
+    body:
+      string: '[{"id":613318933,"node_id":"MDU6TGFiZWw2MTMzMTg5MzM=","url":"https://api.github.com/repos/robotframework/rellu/labels/enhancement","name":"enhancement","color":"a2eeef","default":true,"description":"","archived_at":null,"archived_by":null},{"id":910990275,"node_id":"MDU6TGFiZWw5MTA5OTAyNzU=","url":"https://api.github.com/repos/robotframework/rellu/labels/priority:%20high","name":"priority:
+        high","color":"006d2c","default":false,"description":"","archived_at":null,"archived_by":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/repos/robotframework/rellu/issues/70/comments
+  response:
+    body:
+      string: '[{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855686689","html_url":"https://github.com/robotframework/rellu/issues/70#issuecomment-7855686689","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/70","id":7855686689,"node_id":"IC_kwDOBYKwhM8AAAAB1DxEIQ","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:55:43Z","updated_at":"2026-12-18T22:55:43Z","body":"Ordinary
+        comment without the marker. It must not be in the release notes.","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855686689/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null},{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855687167","html_url":"https://github.com/robotframework/rellu/issues/70#issuecomment-7855687167","issue_url":"https://api.github.com/repos/robotframework/rellu/issues/70","id":7855687167,"node_id":"IC_kwDOBYKwhM8AAAAB1DxF_w","user":{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false},"created_at":"2026-12-18T22:55:44Z","updated_at":"2026-12-18T22:55:44Z","body":"Thanks
+        for @aaltat for implementing this.\n\nAdd this to the release notes:\n\n-
+        `rellu` now reads issue comments, see #60.\n- A comment without the marker
+        stays out.\n\n#releasenotes","author_association":"MEMBER","pin":null,"reactions":{"url":"https://api.github.com/repos/robotframework/rellu/issues/comments/7855687167/reactions","total_count":0,"+1":0,"-1":0,"laugh":0,"hooray":0,"confused":0,"heart":0,"rocket":0,"eyes":0},"performed_via_github_app":null,"minimized":null}]'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+- request:
+    body: null
+    headers:
+      Accept:
+      - '*/*'
+      Accept-Encoding:
+      - gzip, deflate, zstd
+      Connection:
+      - keep-alive
+      User-Agent:
+      - PyGithub/Python
+    method: GET
+    uri: https://api.github.com/users/aaltat
+  response:
+    body:
+      string: '{"login":"aaltat","id":2665023,"node_id":"MDQ6VXNlcjI2NjUwMjM=","avatar_url":"https://avatars.githubusercontent.com/u/2665023?v=4","gravatar_id":"","url":"https://api.github.com/users/aaltat","html_url":"https://github.com/aaltat","followers_url":"https://api.github.com/users/aaltat/followers","following_url":"https://api.github.com/users/aaltat/following{/other_user}","gists_url":"https://api.github.com/users/aaltat/gists{/gist_id}","starred_url":"https://api.github.com/users/aaltat/starred{/owner}{/repo}","subscriptions_url":"https://api.github.com/users/aaltat/subscriptions","organizations_url":"https://api.github.com/users/aaltat/orgs","repos_url":"https://api.github.com/users/aaltat/repos","events_url":"https://api.github.com/users/aaltat/events{/privacy}","received_events_url":"https://api.github.com/users/aaltat/received_events","type":"User","user_view_type":"public","site_admin":false,"name":"Tatu
+        Aalto","company":"OsuusPankki","blog":"","location":null,"email":null,"hireable":null,"bio":null,"twitter_username":null,"public_repos":30,"public_gists":21,"followers":75,"following":12,"created_at":"2012-10-27T18:37:47Z","updated_at":"2026-08-07T11:41:26Z"}'
+    headers:
+      Content-Encoding:
+      - gzip
+      Content-Type:
+      - application/json; charset=utf-8
+      x-github-edge-region:
+      - fra
+    status:
+      code: 200
+      message: OK
+version: 1

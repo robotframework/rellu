@@ -16,18 +16,19 @@ import re
 import string
 import sys
 import time
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
 from functools import total_ordering
 from pathlib import Path
 from typing import Any, ClassVar, TextIO
 
+from github import Github, UnknownObjectException
 from github.Issue import Issue as GitHubIssue
 from github.Milestone import Milestone
 from github.Repository import Repository
 from invoke.exceptions import Exit
 
-from .repo import get_repository, resolve_token
+from .repo import get_github, resolve_token
 from .version import Version
 
 TYPE_ORDER_LIST = list(string.ascii_lowercase)
@@ -89,27 +90,29 @@ class ReleaseNotesGenerator:
             print(
                 "Warning: No GitHub token given. Issue field values, such as "
                 "the Priority field, are not visible without a token, so "
-                "priority labels are used instead. Give a token or set "
-                "GITHUB_TOKEN.",
+                "priority labels are used instead. Private organization "
+                "members are not recognized either, so their release notes "
+                "comments are ignored. Anonymous requests also have a low "
+                "rate limit, which fetching comments and user names can use "
+                "up. Give a token or set GITHUB_TOKEN.",
                 file=sys.stderr,
             )
         issues = self._get_issues(version, token)
         with self._output_enabled(file, version):
             self._write_intro(version)
-            self._write_most_important_enhancements(issues, version)
-            self._write_backwards_incompatible_changes(issues, version)
-            self._write_deprecated_features(issues, version)
-            self._write_acknowledgements(issues, version)
+            self._write_explained_sections(issues, version)
             self._write_issue_table(issues, version)
             self._write_targets(issues)
 
     def _get_issues(self, version: Version, token: str | None) -> list["Issue"]:
-        repository = get_repository(self.repository, token)
-        issues = self._get_issues_in_milestone(repository, version)
+        github = get_github(token)
+        repository = github.get_repo(self.repository)
+        names = DisplayNames(github)
+        issues = self._get_issues_in_milestone(repository, version, names)
         return sorted(issues)
 
     def _get_issues_in_milestone(
-        self, repository: Repository, version: Version
+        self, repository: Repository, version: Version, names: "DisplayNames"
     ) -> Iterator["Issue"]:
         milestone = self._get_milestone(repository, version)
         for data in repository.get_issues(milestone=milestone, state="all"):
@@ -117,7 +120,39 @@ class ReleaseNotesGenerator:
                 data, repository.full_name, self._type_order, self._priority_mapping
             )
             if issue.included_in_release_notes(version):
+                issue.release_notes_comments = [
+                    names.resolve_mentions(text)
+                    for text in self._get_release_notes_comments(data)
+                ]
                 yield issue
+            elif version.is_included(issue) and self._get_release_notes_comments(data):
+                print(
+                    f"Warning: Issue {issue.id} has a release notes comment, but "
+                    f"the issue is excluded from the release notes because it "
+                    f"is a task or has the 'no notes' label.",
+                    file=sys.stderr,
+                )
+
+    def _get_release_notes_comments(self, issue: GitHubIssue) -> list[str]:
+        # Only comments on issues count, not on PRs. Read from the already
+        # fetched data, because `pull_request` would refetch the issue.
+        if not issue.comments or issue._rawData.get("pull_request"):
+            return []
+        texts = []
+        for comment in issue.get_comments():
+            text = remove_release_notes_marker(comment.body)
+            if not text:
+                continue
+            if comment.author_association not in RELEASE_NOTES_AUTHORS:
+                print(
+                    f"Warning: Issue #{issue.number} has a release notes comment "
+                    f"by '{comment.user.login}', who is not an owner, member or "
+                    f"collaborator of the repository. It is ignored.",
+                    file=sys.stderr,
+                )
+                continue
+            texts.append(text)
+        return texts
 
     def _get_milestone(self, repository: Repository, version: Version) -> Milestone:
         for milestone in repository.get_milestones(state="all"):
@@ -149,30 +184,29 @@ class ReleaseNotesGenerator:
         intro = self.intro.format(version=version, date=time.strftime("%A %B %-d, %Y"))
         self._write(intro, newlines=2)
 
-    def _write_most_important_enhancements(
+    def _write_explained_sections(
         self, issues: list["Issue"], version: Version
     ) -> None:
-        issues = [issue for issue in issues if issue.priority in ("critical", "high")]
-        self._write_issues("Most important enhancements", issues, version)
+        sections: list[tuple[str, Callable[[Issue], bool]]] = [
+            (
+                "Most important enhancements",
+                lambda issue: issue.priority in ("critical", "high"),
+            ),
+            (
+                "Backwards incompatible changes",
+                lambda issue: "backwards incompatible" in issue.labels,
+            ),
+            ("Deprecated features", lambda issue: "deprecation" in issue.labels),
+            ("Acknowledgements", lambda issue: "acknowledge" in issue.labels),
+        ]
 
-    def _write_backwards_incompatible_changes(
-        self, issues: list["Issue"], version: Version
-    ) -> None:
-        self._write_issues_with_label(
-            "Backwards incompatible changes", issues, version, "backwards incompatible"
-        )
+        def other_notable(issue: Issue) -> bool:
+            return bool(issue.release_notes_comments) and not any(
+                belongs(issue) for _, belongs in sections
+            )
 
-    def _write_deprecated_features(
-        self, issues: list["Issue"], version: Version
-    ) -> None:
-        self._write_issues_with_label(
-            "Deprecated features", issues, version, "deprecation"
-        )
-
-    def _write_acknowledgements(self, issues: list["Issue"], version: Version) -> None:
-        self._write_issues_with_label(
-            "Acknowledgements", issues, version, "acknowledge"
-        )
+        for header, belongs in [*sections, ("Other notable changes", other_notable)]:
+            self._write_issues(header, [i for i in issues if belongs(i)], version)
 
     def _write_issue_table(self, issues: list["Issue"], version: Version) -> None:
         self._write_header("Full list of fixes and enhancements")
@@ -209,14 +243,6 @@ class ReleaseNotesGenerator:
         hashes = "#" * level
         self._write(f"{hashes} {header}", newlines=2)
 
-    def _write_issues_with_label(
-        self, header: str, issues: list["Issue"], version: Version, *labels: str
-    ) -> None:
-        issues = [
-            issue for issue in issues if any(label in issue.labels for label in labels)
-        ]
-        self._write_issues(header, issues, version)
-
     def _write_issues(
         self, header: str, issues: Iterable["Issue"], version: Version
     ) -> None:
@@ -225,11 +251,10 @@ class ReleaseNotesGenerator:
         self._write_header(header)
         self._write("**EXPLAIN** or remove these.", newlines=2)
         for issue in issues:
-            self._write(f"- {issue.summary} ({issue.id}", newlines=0)
-            if version.preview and issue.preview:
-                self._write(f", {issue.preview})")
-            else:
-                self._write(")")
+            preview = f", {issue.preview}" if version.preview and issue.preview else ""
+            self._write_header(f"{issue.summary} ({issue.id}{preview})", level=3)
+            if issue.release_notes_comments:
+                self._write("\n\n".join(issue.release_notes_comments), newlines=2)
 
     def _write(
         self, message: str = "", newlines: int = 1, link_issues: bool = True
@@ -247,6 +272,69 @@ class ReleaseNotesGenerator:
         if self._output is None:
             raise RuntimeError("Output is written only inside '_output_enabled'.")
         self._output.write(message)
+
+
+RELEASE_NOTES_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+RELEASE_NOTES_MARKER = re.compile(
+    r"[ \t]*(?<![\w#])#releasenotes(?!\w)[ \t]*", re.IGNORECASE
+)
+
+
+def remove_release_notes_marker(text: str) -> str | None:
+    """Return ``text`` without the release notes marker.
+
+    Returns ``None`` if ``text`` does not contain the marker. A line that only
+    the marker made non-empty is removed, as are leading and trailing empty
+    lines.
+    """
+    lines = text.replace("\r\n", "\n").split("\n")
+    if not any(RELEASE_NOTES_MARKER.search(line) for line in lines):
+        return None
+    result = []
+    for line in lines:
+        if not RELEASE_NOTES_MARKER.search(line):
+            result.append(line)
+            continue
+        line = RELEASE_NOTES_MARKER.sub(
+            lambda m: "" if m.start() == 0 or m.end() == len(m.string) else " ",
+            line,
+        )
+        if line.strip():
+            result.append(line)
+    return "\n".join(result).strip("\n")
+
+
+class DisplayNames:
+    """Resolves ``@login`` mentions to ``First Last (@login)``.
+
+    Each login is looked up from GitHub only once.
+    """
+
+    # A login is alphanumerics and single hyphens. Not part of an email
+    # address (``foo@example.com``) or a team mention (``@org/team``).
+    MENTION = re.compile(
+        r"(?<![\w@/.-])@([a-z\d](?:[a-z\d]|-(?=[a-z\d]))*)(?![\w/@-])", re.IGNORECASE
+    )
+
+    def __init__(self, github: Github) -> None:
+        self._github = github
+        self._names: dict[str, str | None] = {}
+
+    def resolve_mentions(self, text: str) -> str:
+        def resolve(match: re.Match[str]) -> str:
+            name = self._get_name(match.group(1))
+            return f"{name} ({match.group()})" if name else match.group()
+
+        return self.MENTION.sub(resolve, text)
+
+    def _get_name(self, login: str) -> str | None:
+        key = login.lower()
+        if key not in self._names:
+            try:
+                self._names[key] = self._github.get_user(login).name
+            except UnknownObjectException:
+                self._names[key] = None
+        return self._names[key]
 
 
 @total_ordering
@@ -272,6 +360,7 @@ class Issue:
             issue, {**PRIORITY_FIELD_MAPPING, **(priority_mapping or {})}
         )
         self._custom_type_order = type_order
+        self.release_notes_comments: list[str] = []
 
     def _get_type(self, issue: GitHubIssue) -> str:
         if issue.type is not None:

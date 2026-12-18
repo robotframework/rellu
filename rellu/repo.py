@@ -57,10 +57,13 @@ def _warn_password_deprecated() -> None:
     )
 
 
+def get_github(token: str | None = None) -> Github:
+    return Github(auth=Auth.Token(token)) if token else Github()
+
+
 def get_repository(
     name: str, token: str | None = None, auth_required: bool = False
 ) -> Repository:
     if auth_required and not token:
         raise Exit("GitHub token required: give --token or set GITHUB_TOKEN.")
-    github = Github(auth=Auth.Token(token)) if token else Github()
-    return github.get_repo(name)
+    return get_github(token).get_repo(name)

@@ -131,3 +131,10 @@ def test_release_notes_without_token_warn_about_issue_fields(capsys):
 def test_release_notes_with_token_do_not_warn(capsys):
     generate(file=io.StringIO(), token="arg-token")
     assert capsys.readouterr().err == ""
+
+
+def test_release_notes_without_token_warn_about_release_notes_comments(capsys):
+    generate(file=io.StringIO())
+    warning = capsys.readouterr().err
+    assert "release notes comments" in warning
+    assert "rate limit" in warning
