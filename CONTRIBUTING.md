@@ -26,8 +26,10 @@ branch of [robotframework/rellu](https://github.com/robotframework/rellu).
 4. Make your changes and run the tests:
 
    ```bash
-   uv run pytest
+   uv run invoke test
    ```
+
+   See [Tests](#tests) below for how the tests talk to GitHub.
 
 5. Format, lint and type-check the code:
 
@@ -46,6 +48,36 @@ branch of [robotframework/rellu](https://github.com/robotframework/rellu).
 
 Dependencies are declared in `pyproject.toml` and locked in `uv.lock`. If you
 change them, commit also the updated `uv.lock`.
+
+### Tests
+
+Tests are in `utest`. `uv run invoke test` runs them and prints a coverage
+summary.
+
+Tests that use the GitHub API replay responses recorded in
+`utest/cassettes/<test module>/` with
+[pytest-recording](https://github.com/kiwicom/pytest-recording) and
+[VCR.py](https://vcrpy.readthedocs.io). By default the tests run in strict
+replay mode: they need neither network nor a token, other network access is
+blocked, and a request without a recorded response fails the test. A new
+test that uses the GitHub API is marked with `@pytest.mark.vcr` and needs
+its responses recorded.
+
+`uv run invoke test --live` runs the tests against the real GitHub API and
+re-records the cassettes. Use it to record new tests and to detect drift
+between the recordings and GitHub. It requires a GitHub token in the
+`GITHUB_TOKEN` environment variable, because issue field values such as the
+Priority field are not visible to anonymous requests. A read-only token is
+enough. If you have the [GitHub CLI](https://cli.github.com), you can use:
+
+```bash
+GITHUB_TOKEN=$(gh auth token) uv run invoke test --live
+```
+
+The `Authorization` header and noisy response headers are dropped before
+recording, so the cassettes do not contain the token. Review the changed
+cassettes with `git diff`, and commit them as a separate change explaining
+why they were re-recorded.
 
 Project tasks are implemented with [Invoke](https://www.pyinvoke.org) in
 `tasks.py`. List them with `uv run invoke --list`.

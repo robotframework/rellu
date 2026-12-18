@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 from typing import TextIO
@@ -125,6 +126,27 @@ def initialize(ctx: Context, token: str | None = None) -> None:
     it uses have changed.
     """
     initialize_labels(REPOSITORY, token=token)
+
+
+@task
+def test(ctx: Context, live: bool = False) -> None:
+    """Run the tests and print a coverage summary.
+
+    Args:
+        live: Talk to the real GitHub API and re-record the cassettes in
+              ``utest/cassettes``. Requires ``GITHUB_TOKEN``.
+
+    By default replays the recorded GitHub API responses and blocks all other
+    network access, so the tests need neither network nor a token. A request
+    without a recorded response fails the test.
+    """
+    if live:
+        if not os.getenv("GITHUB_TOKEN"):
+            raise Exit("Running live tests requires GITHUB_TOKEN.", code=1)
+        mode = "--record-mode=rewrite"
+    else:
+        mode = "--record-mode=none --block-network"
+    ctx.run(f"pytest {mode} --cov=rellu --cov-report=term-missing", echo=True)
 
 
 @task
