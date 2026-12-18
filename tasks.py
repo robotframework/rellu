@@ -81,25 +81,23 @@ def print_version(ctx: Context) -> None:
 def release_notes(
     ctx: Context,
     version: str | None = None,
-    username: str | None = None,
-    password: str | None = None,
+    token: str | None = None,
     write: bool = False,
 ) -> None:
     """Generates release notes based on issues in the issue tracker.
 
     Args:
-        version:  Generate release notes for this version. If not given,
-                  generated them for the current version.
-        username: GitHub username.
-        password: GitHub password.
-        write:    When set to True, write release notes to a file overwriting
-                  possible existing file. Otherwise just print them to the
-                  terminal.
+        version: Generate release notes for this version. If not given,
+                 generated them for the current version.
+        token:   GitHub token.
+        write:   When set to True, write release notes to a file overwriting
+                 possible existing file. Otherwise just print them to the
+                 terminal.
 
-    Username and password can also be specified using ``GITHUB_USERNAME`` and
-    ``GITHUB_PASSWORD`` environment variable, respectively. If they aren't
-    specified at all, communication with GitHub is anonymous and typically
-    pretty slow.
+    The token can also be specified using the ``GITHUB_TOKEN`` environment
+    variable. Without a token, communication with GitHub is anonymous and
+    rate limited, and issue field values such as the Priority field are not
+    visible.
     """
     release_version = Version(version, VERSION_PATH)
     file: Path | TextIO = RELEASE_NOTES_PATH if write else sys.stdout
@@ -110,26 +108,23 @@ def release_notes(
         RELEASE_NOTES_INTRO,
         type_order=type_order,
     )
-    generator.generate(release_version, username, password, file)
+    generator.generate(release_version, file=file, token=token)
 
 
 @task
-def initialize(
-    ctx: Context, username: str | None = None, password: str | None = None
-) -> None:
+def initialize(ctx: Context, token: str | None = None) -> None:
     """Initialize project by setting labels in the issue tracker.
 
     Args:
-        username: GitHub username.
-        password: GitHub password.
+        token: GitHub token.
 
-    Username and password can also be specified using ``GITHUB_USERNAME`` and
-    ``GITHUB_PASSWORD`` environment variable, respectively.
+    The token can also be specified using the ``GITHUB_TOKEN`` environment
+    variable.
 
     Should be executed when taking ``rellu`` tooling to use or when labels
     it uses have changed.
     """
-    initialize_labels(REPOSITORY, username, password)
+    initialize_labels(REPOSITORY, token=token)
 
 
 @task

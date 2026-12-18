@@ -13,20 +13,42 @@
 # limitations under the License.
 
 import os
+import warnings
 
-from github import Github
+from github import Auth, Github
 from github.Repository import Repository
 from invoke.exceptions import Exit
 
 
-def get_repository(
-    name: str,
-    username: str | None = None,
-    password: str | None = None,
-    auth_required: bool = False,
-) -> Repository:
-    username = username or os.getenv("GITHUB_USERNAME")
+def resolve_token(token: str | None = None, password: str | None = None) -> str | None:
+    """Resolve the GitHub token to use.
+
+    The token comes from the ``token`` argument, then from ``GITHUB_TOKEN``.
+    Without either, the deprecated ``password`` argument or ``GITHUB_PASSWORD``
+    is used as the token. Username is not needed with a token and is ignored.
+
+    Meant to be called directly by the public API function so that the
+    deprecation warning points to the caller's code.
+    """
+    token = token or os.getenv("GITHUB_TOKEN")
+    if token:
+        return token
     password = password or os.getenv("GITHUB_PASSWORD")
-    if auth_required and not (username and password):
-        raise Exit("Mandatory GitHub username/password not given.")
-    return Github(username, password).get_repo(name)
+    if password:
+        warnings.warn(
+            "GitHub username/password is deprecated and will be removed in "
+            "rellu 3.0. The password is used as a token. Give a token or set "
+            "GITHUB_TOKEN instead.",
+            DeprecationWarning,
+            stacklevel=3,
+        )
+    return password
+
+
+def get_repository(
+    name: str, token: str | None = None, auth_required: bool = False
+) -> Repository:
+    if auth_required and not token:
+        raise Exit("GitHub token required: give --token or set GITHUB_TOKEN.")
+    github = Github(auth=Auth.Token(token)) if token else Github()
+    return github.get_repo(name)
