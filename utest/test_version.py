@@ -2,8 +2,7 @@ import subprocess
 import tomllib
 
 import pytest
-
-from invoke import Exit
+from invoke.exceptions import Exit
 
 from rellu.version import Version
 
@@ -125,6 +124,24 @@ def test_init_py_path_works_unchanged(tmp_path):
     assert v.version == "2.0.1.dev1"
     v.write()
     assert path.read_text() == '"""Docs."""\n\n__version__ = "2.0.1.dev1"\n'
+
+
+def test_version_not_found_with_pattern_raises_exit(tmp_path):
+    path = tmp_path / "__init__.py"
+    path.write_text('"""No version here."""\n')
+    with pytest.raises(Exit, match="Version not found"):
+        Version(path=path)
+
+
+@pytest.mark.parametrize("version", [None, "dev"])
+def test_reading_version_without_path_raises_exit(version):
+    with pytest.raises(Exit, match="Version must be given"):
+        Version(version)
+
+
+def test_writing_version_without_path_raises_exit():
+    with pytest.raises(Exit, match="without a path"):
+        Version("1.0").write()
 
 
 @pytest.mark.parametrize("newline", ["\n", "\r\n"])

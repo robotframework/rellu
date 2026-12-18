@@ -15,10 +15,16 @@
 import os
 
 from github import Github
-from invoke import Exit
+from github.Repository import Repository
+from invoke.exceptions import Exit
 
 
-def get_repository(name, username=None, password=None, auth_required=False):
+def get_repository(
+    name: str,
+    username: str | None = None,
+    password: str | None = None,
+    auth_required: bool = False,
+) -> Repository:
     username = username or os.getenv("GITHUB_USERNAME")
     password = password or os.getenv("GITHUB_PASSWORD")
     if auth_required and not (username and password):

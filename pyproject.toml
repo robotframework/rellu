@@ -34,7 +34,9 @@ Changelog = "https://github.com/robotframework/rellu/tree/master/doc"
 
 [dependency-groups]
 dev = [
+    "mypy",
     "pytest",
+    "ruff",
 ]
 
 [build-system]
@@ -43,3 +45,18 @@ build-backend = "uv_build"
 
 [tool.uv.build-backend]
 module-root = ""
+
+[tool.ruff]
+include = ["rellu/**/*.py", "tasks.py", "utest/**/*.py"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+files = ["rellu", "tasks.py", "utest"]
+explicit_package_bases = true
+
+[[tool.mypy.overrides]]
+module = "utest.*"
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false

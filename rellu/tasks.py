@@ -15,11 +15,12 @@
 import os
 import shutil
 
-from invoke import task
+from invoke.context import Context
+from invoke.tasks import task
 
 
 @task
-def clean(ctx, remove_dist=True, create_dirs=False):
+def clean(ctx: Context, remove_dist: bool = True, create_dirs: bool = False) -> None:
     """Clean the workspace.
 
     By default deletes 'build' and 'dist' directories and removes '*.pyc',

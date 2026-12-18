@@ -29,7 +29,20 @@ branch of [robotframework/rellu](https://github.com/robotframework/rellu).
    uv run pytest
    ```
 
-5. Commit the changes, push the branch to your fork and open a pull request.
+5. Format, lint and type-check the code:
+
+   ```bash
+   uv run invoke lint
+   ```
+
+   It formats the code with [ruff](https://docs.astral.sh/ruff/), fixes the
+   lint findings ruff can fix and type-checks the code with
+   [mypy](https://mypy.readthedocs.io) in strict mode. Fix the remaining
+   findings by hand. `uv run invoke lint --check` only checks, without
+   changing files, and fails on any finding. The configuration is in
+   `pyproject.toml`.
+
+6. Commit the changes, push the branch to your fork and open a pull request.
 
 Dependencies are declared in `pyproject.toml` and locked in `uv.lock`. If you
 change them, commit also the updated `uv.lock`.

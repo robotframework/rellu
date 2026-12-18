@@ -14,10 +14,9 @@
 
 import re
 
-from invoke import Exit
+from invoke.exceptions import Exit
 
 from .repo import get_repository
-
 
 LABELS = """
 bug                       d73a4a
@@ -56,22 +55,24 @@ no notes                  2cf7c4    Issue does not need to be mentioned in relea
 """
 
 
-def initialize_labels(repository, username=None, password=None):
-    repository = get_repository(repository, username, password, auth_required=True)
+def initialize_labels(
+    repository: str, username: str | None = None, password: str | None = None
+) -> None:
+    repo = get_repository(repository, username, password, auth_required=True)
     labels = [_parse_label(line) for line in LABELS.splitlines() if line.strip()]
     existing_labels = {
-        _normalize(label.name): label.name for label in repository.get_labels()
+        _normalize(label.name): label.name for label in repo.get_labels()
     }
     for name, color, description in labels:
         try:
             normalized = existing_labels[_normalize(name)]
         except KeyError:
-            repository.create_label(name, color, description)
+            repo.create_label(name, color, description)
         else:
-            repository.get_label(normalized).edit(name, color, description)
+            repo.get_label(normalized).edit(name, color, description)
 
 
-def _parse_label(line):
+def _parse_label(line: str) -> list[str]:
     tokens = re.split(r"\s{2,}", line)
     if len(tokens) == 2:
         tokens.append("")
@@ -80,5 +81,5 @@ def _parse_label(line):
     return tokens
 
 
-def _normalize(label):
+def _normalize(label: str) -> str:
     return label.lower().replace(" ", "")
