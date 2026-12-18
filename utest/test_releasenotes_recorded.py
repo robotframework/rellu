@@ -32,24 +32,30 @@ Intro
 
 **EXPLAIN** or remove these.
 
-- Use `priority: high` instead of `prio-high` ([#12](https://github.com/robotframework/rellu/issues/12))
-- Add GitHub recommended labels "good first issue" and "help wanted" ([#13](https://github.com/robotframework/rellu/issues/13))
+### Use `priority: high` instead of `prio-high` ([#12](https://github.com/robotframework/rellu/issues/12))
+
+### Add GitHub recommended labels "good first issue" and "help wanted" ([#13](https://github.com/robotframework/rellu/issues/13))
+
 ## Backwards incompatible changes
 
 **EXPLAIN** or remove these.
 
-- Use `priority: high` instead of `prio-high` ([#12](https://github.com/robotframework/rellu/issues/12))
-- Rename `depr` label to `deprecated` and `bwic` to `backwards incompatible` ([#15](https://github.com/robotframework/rellu/issues/15))
+### Use `priority: high` instead of `prio-high` ([#12](https://github.com/robotframework/rellu/issues/12))
+
+### Rename `depr` label to `deprecated` and `bwic` to `backwards incompatible` ([#15](https://github.com/robotframework/rellu/issues/15))
+
 ## Deprecated features
 
 **EXPLAIN** or remove these.
 
-- Rename `depr` label to `deprecated` and `bwic` to `backwards incompatible` ([#15](https://github.com/robotframework/rellu/issues/15))
+### Rename `depr` label to `deprecated` and `bwic` to `backwards incompatible` ([#15](https://github.com/robotframework/rellu/issues/15))
+
 ## Acknowledgements
 
 **EXPLAIN** or remove these.
 
-- New "acknowledge" label to remind about contributions to be acknowledged ([#14](https://github.com/robotframework/rellu/issues/14))
+### New "acknowledge" label to remind about contributions to be acknowledged ([#14](https://github.com/robotframework/rellu/issues/14))
+
 ## Full list of fixes and enhancements
 
 | ID | Type | Priority | Summary |
@@ -79,26 +85,38 @@ Intro
 
 **EXPLAIN** or remove these.
 
-- When a keyword fails and presenter_mode is enabled the browser is not closed ([#3644](https://github.com/MarketSquare/robotframework-browser/issues/3644))
-- Extending the selector syntax with frame and label selectors ([#5410](https://github.com/MarketSquare/robotframework-browser/issues/5410))
-- Rebuild `Record Selector` on Playwright's element picker and the recorder toolbar ([#5411](https://github.com/MarketSquare/robotframework-browser/issues/5411))
-- Improve "Record Selector" keyword and docs ([#4101](https://github.com/MarketSquare/robotframework-browser/issues/4101))
-- New Browser fails with FileNotFoundError for playwright-log.txt when all output files are disabled ([#5313](https://github.com/MarketSquare/robotframework-browser/issues/5313))
-- Splitting a large response body blocks the Node event loop ([#5349](https://github.com/MarketSquare/robotframework-browser/issues/5349))
-- Let libraries built on Browser hand over their own BrowserContext ([#5317](https://github.com/MarketSquare/robotframework-browser/issues/5317))
-- Ship NodeJS 26 LTS in BrowserBatteries ([#5400](https://github.com/MarketSquare/robotframework-browser/issues/5400))
-- Record keywords in the live browser: `Record Keyword` and `Record Keywords` ([#5408](https://github.com/MarketSquare/robotframework-browser/issues/5408))
+### When a keyword fails and presenter_mode is enabled the browser is not closed ([#3644](https://github.com/MarketSquare/robotframework-browser/issues/3644))
+
+### Extending the selector syntax with frame and label selectors ([#5410](https://github.com/MarketSquare/robotframework-browser/issues/5410))
+
+### Rebuild `Record Selector` on Playwright's element picker and the recorder toolbar ([#5411](https://github.com/MarketSquare/robotframework-browser/issues/5411))
+
+### Improve "Record Selector" keyword and docs ([#4101](https://github.com/MarketSquare/robotframework-browser/issues/4101))
+
+### New Browser fails with FileNotFoundError for playwright-log.txt when all output files are disabled ([#5313](https://github.com/MarketSquare/robotframework-browser/issues/5313))
+
+### Splitting a large response body blocks the Node event loop ([#5349](https://github.com/MarketSquare/robotframework-browser/issues/5349))
+
+### Let libraries built on Browser hand over their own BrowserContext ([#5317](https://github.com/MarketSquare/robotframework-browser/issues/5317))
+
+### Ship NodeJS 26 LTS in BrowserBatteries ([#5400](https://github.com/MarketSquare/robotframework-browser/issues/5400))
+
+### Record keywords in the live browser: `Record Keyword` and `Record Keywords` ([#5408](https://github.com/MarketSquare/robotframework-browser/issues/5408))
+
 ## Backwards incompatible changes
 
 **EXPLAIN** or remove these.
 
-- Ship NodeJS 26 LTS in BrowserBatteries ([#5400](https://github.com/MarketSquare/robotframework-browser/issues/5400))
+### Ship NodeJS 26 LTS in BrowserBatteries ([#5400](https://github.com/MarketSquare/robotframework-browser/issues/5400))
+
 ## Acknowledgements
 
 **EXPLAIN** or remove these.
 
-- When a keyword fails and presenter_mode is enabled the browser is not closed ([#3644](https://github.com/MarketSquare/robotframework-browser/issues/3644))
-- New Browser fails with FileNotFoundError for playwright-log.txt when all output files are disabled ([#5313](https://github.com/MarketSquare/robotframework-browser/issues/5313))
+### When a keyword fails and presenter_mode is enabled the browser is not closed ([#3644](https://github.com/MarketSquare/robotframework-browser/issues/3644))
+
+### New Browser fails with FileNotFoundError for playwright-log.txt when all output files are disabled ([#5313](https://github.com/MarketSquare/robotframework-browser/issues/5313))
+
 ## Full list of fixes and enhancements
 
 | ID | Type | Priority | Summary |
@@ -124,6 +142,129 @@ Intro
 | [#5325](https://github.com/MarketSquare/robotframework-browser/issues/5325) | bug | --- | Processes forked after a gRPC channel opens can crash on macOS |
 
 Altogether 19 issues. View on the [issue tracker](https://github.com/MarketSquare/robotframework-browser/issues?q=milestone%3Av21.0.0).
+
+"""
+    )
+
+
+def link(number):
+    return f"[#{number}](https://github.com/robotframework/rellu/issues/{number})"
+
+
+@pytest.mark.vcr
+def test_release_notes_comments(capsys):
+    notes = generate("robotframework/rellu", "0.0.1")
+    assert (
+        notes
+        == f"""\
+# Notes 0.0.1
+
+Intro
+
+## Most important enhancements
+
+**EXPLAIN** or remove these.
+
+### Test: high priority enhancement with a release notes comment ({link(70)})
+
+Thanks for Tatu Aalto (@aaltat) for implementing this.
+
+Add this to the release notes:
+
+- `rellu` now reads issue comments, see {link(60)}.
+- A comment without the marker stays out.
+
+### Test: backwards incompatible change with two release notes comments ({link(71)})
+
+First release notes comment: this marker sits in the middle of a sentence.
+
+Second release notes comment, with the marker in a different case.
+
+### Test: preview issue with a release notes comment ({link(78)})
+
+Added in beta 1.
+
+## Backwards incompatible changes
+
+**EXPLAIN** or remove these.
+
+### Test: backwards incompatible change with two release notes comments ({link(71)})
+
+First release notes comment: this marker sits in the middle of a sentence.
+
+Second release notes comment, with the marker in a different case.
+
+## Deprecated features
+
+**EXPLAIN** or remove these.
+
+### Test: deprecation without comments ({link(74)})
+
+## Acknowledgements
+
+**EXPLAIN** or remove these.
+
+### Test: acknowledged contribution with mentions ({link(72)})
+
+Many thanks for The Octocat (@octocat) for reporting the issue and @rellu-no-such-user-0001 for fixing it.
+The @robotframework/no-such-team team and foo@example.com are not users.
+
+## Other notable changes
+
+**EXPLAIN** or remove these.
+
+### Test: bug in no explained section with a release notes comment ({link(73)})
+
+# A heading inside the comment
+
+This bug is in no explained section, so it goes under Other notable changes.
+
+## Full list of fixes and enhancements
+
+| ID | Type | Priority | Summary |
+|---|---|---|---|
+| {link(70)} | enhancement | high | Test: high priority enhancement with a release notes comment |
+| {link(71)} | enhancement | high | Test: backwards incompatible change with two release notes comments |
+| {link(78)} | enhancement | high | Test: preview issue with a release notes comment |
+| {link(73)} | bug | medium | Test: bug in no explained section with a release notes comment |
+| {link(72)} | enhancement | medium | Test: acknowledged contribution with mentions |
+| {link(74)} | enhancement | low | Test: deprecation without comments |
+| {link(77)} | enhancement | low | Test: marker that is not a whole word |
+
+Altogether 7 issues. View on the [issue tracker](https://github.com/robotframework/rellu/issues?q=milestone%3Av0.0.1).
+
+"""
+    )
+    warnings = capsys.readouterr().err
+    assert "Issue #75 has a release notes comment" in warnings
+    assert "Issue #76 has a release notes comment" in warnings
+
+
+@pytest.mark.vcr
+def test_release_notes_comments_in_preview():
+    notes = generate("robotframework/rellu", "0.0.1b1")
+    assert (
+        notes
+        == f"""\
+# Notes 0.0.1b1
+
+Intro
+
+## Most important enhancements
+
+**EXPLAIN** or remove these.
+
+### Test: preview issue with a release notes comment ({link(78)}, beta 1)
+
+Added in beta 1.
+
+## Full list of fixes and enhancements
+
+| ID | Type | Priority | Summary | Added |
+|---|---|---|---|---|
+| {link(78)} | enhancement | high | Test: preview issue with a release notes comment | beta 1 |
+
+Altogether 1 issue. View on the [issue tracker](https://github.com/robotframework/rellu/issues?q=milestone%3Av0.0.1).
 
 """
     )

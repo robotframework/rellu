@@ -46,6 +46,22 @@ To be able to **automatically generate release notes**, the project's issue trac
     * Issues belonging to a certain milestone should have that **milestone set**.
     * Issues included in certain preview releases should have a **matching label** set (e.g., **`a1`**, **`b2`**, **`rc3`**).
 
+### Release notes comments
+
+The release notes give each issue in the explained sections (*Most important enhancements*, *Backwards incompatible changes*, *Deprecated features*, *Acknowledgements* and *Other notable changes*) a level-3 heading. To write an explanation under the heading, add an issue comment that contains the **`#releasenotes`** marker:
+
+```markdown
+Thanks to @octocat for reporting the issue and fixing it in #43.
+
+#releasenotes
+```
+
+* The marker can be anywhere in the comment and in any case, but only as a whole word. It is removed from the text, together with the surrounding whitespace and any line it leaves empty.
+* Only comments on the issue itself by the repository's **owners, members and collaborators** count. A release notes comment by someone else is ignored with a warning.
+* All release notes comments of an issue are included, oldest first. `@login` mentions in them become `First Last (@login)` when the user has a display name.
+* An issue that has a release notes comment but belongs to no other explained section is listed under *Other notable changes*.
+* Tasks and issues labelled `no notes` stay out of the release notes even with a release notes comment. rellu warns about them.
+
 ### GitHub token
 
 rellu authenticates to GitHub with a personal access token. Give it with the `token` argument (`--token` in tasks) or set it in the `GITHUB_TOKEN` environment variable. An explicit argument always wins over an environment variable.
@@ -53,7 +69,7 @@ rellu authenticates to GitHub with a personal access token. Give it with the `to
 * The recommended token is a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) limited to the project repository with the **Issues: read and write** permission. Write access is needed only for initializing labels. Read access covers milestones, issues and issue field values.
 * Alternatively, use a [classic personal access token](https://github.com/settings/tokens/new) with the **`public_repo`** scope.
 
-Initializing labels requires a token. Generating release notes works without one, but a token is **required** when the project uses issue fields, such as the **Priority** field, because anonymous requests cannot see issue field values. Without a token, rellu warns and uses priority labels only. A token is recommended anyway because anonymous requests are limited to 60 an hour.
+Initializing labels requires a token. Generating release notes works without one, but a token is **required** when the project uses issue fields, such as the **Priority** field, because anonymous requests cannot see issue field values. Without a token, rellu warns and uses priority labels only. A token is recommended anyway because anonymous requests are limited to 60 an hour, which fetching comments and user names can use up, and because anonymous requests do not see private organization membership, so release notes comments by private members would be ignored.
 
 Username/password authentication is deprecated and will be removed in rellu 3.0. Until then, a given password (the `password` argument or the `GITHUB_PASSWORD` environment variable) is used as the token and the username is ignored. A token wins over a password given the same way.
 
