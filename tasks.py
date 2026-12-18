@@ -1,11 +1,13 @@
-from pathlib import Path
 import sys
+from pathlib import Path
+from typing import TextIO
 
-from invoke import task
+from invoke.context import Context
+from invoke.exceptions import Exit
+from invoke.tasks import task
 
+from rellu import ReleaseNotesGenerator, Version, initialize_labels
 from rellu.tasks import clean  # noqa: F401  (exposed as an Invoke task)
-from rellu import initialize_labels, Version, ReleaseNotesGenerator
-
 
 assert Path.cwd() == Path(__file__).parent
 
@@ -45,7 +47,7 @@ Rellu {version} was released on {date}.
 
 
 @task
-def set_version(ctx, version):
+def set_version(ctx: Context, version: str) -> None:
     """Set project version in ``pyproject.toml`` file.
 
     Args:
@@ -64,19 +66,25 @@ def set_version(ctx, version):
 
     The version is also updated in ``uv.lock``. Commit both files.
     """
-    version = Version(version, VERSION_PATH)
-    version.write()
-    print(version)
+    new_version = Version(version, VERSION_PATH)
+    new_version.write()
+    print(new_version)
 
 
 @task
-def print_version(ctx):
+def print_version(ctx: Context) -> None:
     """Print the current project version."""
     print(Version(path=VERSION_PATH))
 
 
 @task
-def release_notes(ctx, version=None, username=None, password=None, write=False):
+def release_notes(
+    ctx: Context,
+    version: str | None = None,
+    username: str | None = None,
+    password: str | None = None,
+    write: bool = False,
+) -> None:
     """Generates release notes based on issues in the issue tracker.
 
     Args:
@@ -93,8 +101,8 @@ def release_notes(ctx, version=None, username=None, password=None, write=False):
     specified at all, communication with GitHub is anonymous and typically
     pretty slow.
     """
-    version = Version(version, VERSION_PATH)
-    file = RELEASE_NOTES_PATH if write else sys.stdout
+    release_version = Version(version, VERSION_PATH)
+    file: Path | TextIO = RELEASE_NOTES_PATH if write else sys.stdout
     type_order = ["bug", "enhancement", "feature", "task"]
     generator = ReleaseNotesGenerator(
         REPOSITORY,
@@ -102,11 +110,13 @@ def release_notes(ctx, version=None, username=None, password=None, write=False):
         RELEASE_NOTES_INTRO,
         type_order=type_order,
     )
-    generator.generate(version, username, password, file)
+    generator.generate(release_version, username, password, file)
 
 
 @task
-def initialize(ctx, username=None, password=None):
+def initialize(
+    ctx: Context, username: str | None = None, password: str | None = None
+) -> None:
     """Initialize project by setting labels in the issue tracker.
 
     Args:
@@ -120,3 +130,24 @@ def initialize(ctx, username=None, password=None):
     it uses have changed.
     """
     initialize_labels(REPOSITORY, username, password)
+
+
+@task
+def lint(ctx: Context, check: bool = False) -> None:
+    """Format, lint and type-check the code.
+
+    Args:
+        check: Only check, do not change files. Fails if there are files to
+               format, lint findings or type errors.
+
+    By default formats the code with ``ruff format``, fixes what
+    ``ruff check --fix`` can and type-checks with ``mypy``. Fails if lint
+    findings or type errors remain.
+    """
+    if check:
+        commands = ["ruff format --check", "ruff check", "mypy"]
+    else:
+        commands = ["ruff format", "ruff check --fix", "mypy"]
+    failed = [cmd for cmd in commands if not ctx.run(cmd, warn=True, echo=True).ok]
+    if failed:
+        raise Exit(f"Failed: {', '.join(failed)}", code=1)

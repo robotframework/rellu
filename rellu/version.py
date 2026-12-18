@@ -16,13 +16,23 @@ import re
 import subprocess
 import tomllib
 from pathlib import Path
+from typing import ClassVar, Protocol, Self
 
-from invoke import Exit
-
+from invoke.exceptions import Exit
 
 VERSION_PATTERN = r'__version__ = "(.*)"'
 _TABLE_HEADER = re.compile(r"^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$")
 _VERSION_LINE = re.compile(r"""^(\s*version\s*=\s*)(["'])[^"']*\2""")
+
+
+class _Issue(Protocol):
+    """What :meth:`Version.is_included` needs from an issue."""
+
+    @property
+    def milestone(self) -> str: ...
+
+    @property
+    def preview(self) -> str | None: ...
 
 
 class Version:
@@ -33,7 +43,7 @@ class Version:
         r"(?P<pre>(a|b|rc)[12345])?"
         r"(?P<dev>.dev\d+)?$"
     ).match
-    preview_map = {
+    preview_map: ClassVar[dict[str, str]] = {
         "a1": r"alpha 1",
         "a2": r"alpha [12]",
         "a3": r"alpha [123]",
@@ -51,7 +61,12 @@ class Version:
         "rc5": r"(alpha [12345]|beta [12345]|rc [12345])",
     }
 
-    def __init__(self, version=None, path=None, pattern=None):
+    def __init__(
+        self,
+        version: str | None = None,
+        path: str | Path | None = None,
+        pattern: str | None = None,
+    ) -> None:
         """Initialize based on given version of by version read from file.
 
         :param version: Version to use. If not given, version is read from file.
@@ -83,29 +98,30 @@ class Version:
         - Development releases with '.devN' postfix (e.g. 3.2.1.dev1 or
           3.2a1.dev2).
         """
-        if not version:
-            version = Version.from_file(path, pattern).version
-        elif version == "dev":
-            version = Version.from_file(path, pattern).to_dev().version
+        if not version or version == "dev":
+            if path is None:
+                raise Exit("Version must be given when path is not given.")
+            from_file = Version.from_file(path, pattern)
+            version = (from_file.to_dev() if version else from_file).version
         match = self.match(version)
         if not match:
             raise Exit(f"Invalid version {version!r}.")
-        self.release = match.group("release")
-        self.preview = match.group("pre")
-        self.dev = match.group("dev")
+        self.release: str = match.group("release")
+        self.preview: str | None = match.group("pre")
+        self.dev: str | None = match.group("dev")
         self.path = path
         self.pattern = pattern
 
     @property
-    def version(self):
+    def version(self) -> str:
         return self.release + (self.preview or "") + (self.dev or "")
 
     @property
-    def milestone(self):
+    def milestone(self) -> str:
         return "v" + self.release
 
     @classmethod
-    def from_file(cls, path, pattern=None):
+    def from_file(cls, path: str | Path, pattern: str | None = None) -> "Version":
         """Create version read from the given file.
 
         Uses TOML mode when ``path`` is named ``pyproject.toml`` and
@@ -119,26 +135,22 @@ class Version:
         with open(path) as file:
             content = file.read()
         match = re.search(pattern or VERSION_PATTERN, content)
+        if not match:
+            raise Exit(f"Version not found from '{path}'.")
         return Version(match.group(1), path, pattern)
 
-    def to_dev(self):
+    def to_dev(self) -> Self:
         if self.dev:
-            self._increment_dev()
+            self.dev = ".dev" + str(int(self.dev[4:]) + 1)
         else:
             if self.preview:
-                self._increment_preview()
+                self.preview = self.preview[:-1] + str(int(self.preview[-1]) + 1)
             else:
                 self._increment_release()
             self.dev = ".dev1"
         return self
 
-    def _increment_dev(self):
-        self.dev = ".dev" + str(int(self.dev[4:]) + 1)
-
-    def _increment_preview(self):
-        self.preview = self.preview[:-1] + str(int(self.preview[-1]) + 1)
-
-    def _increment_release(self):
+    def _increment_release(self) -> None:
         tokens = self.release.split(".")
         if len(tokens) == 2:
             tokens.append("1")
@@ -146,7 +158,7 @@ class Version:
             tokens[2] = str(int(tokens[2]) + 1)
         self.release = ".".join(tokens)
 
-    def is_included(self, issue):
+    def is_included(self, issue: _Issue) -> bool:
         if issue.milestone != self.milestone:
             return False
         if not self.preview:
@@ -156,7 +168,7 @@ class Version:
         pattern = self.preview_map[self.preview]
         return bool(re.match(f"^{pattern}$", issue.preview))
 
-    def write(self):
+    def write(self) -> None:
         """Write the version to :attr:`path`.
 
         In TOML mode only the ``[project].version`` value of the
@@ -167,31 +179,32 @@ class Version:
         If the file is a ``pyproject.toml`` with ``uv.lock`` next to it, the
         project uses uv and the lock file is updated by running ``uv lock``.
         """
+        if self.path is None:
+            raise Exit("Cannot write version without a path.")
         if _is_pyproject(self.path, self.pattern):
-            self._write_pyproject()
+            self._write_pyproject(self.path)
         else:
-            self._write_pattern()
-        self._update_uv_lock()
+            self._write_pattern(self.path)
+        self._update_uv_lock(Path(self.path))
 
-    def _write_pattern(self):
+    def _write_pattern(self, path: str | Path) -> None:
         pattern = self.pattern or VERSION_PATTERN
-        replacement = pattern.replace('(.*)', self.version)
-        with open(self.path) as file:
+        replacement = pattern.replace("(.*)", self.version)
+        with open(path) as file:
             content = re.sub(pattern, replacement, file.read())
-        with open(self.path, "w") as file:
+        with open(path, "w") as file:
             file.write(content)
 
-    def _write_pyproject(self):
-        with open(self.path, encoding="UTF-8", newline="") as file:
+    def _write_pyproject(self, path: str | Path) -> None:
+        with open(path, encoding="UTF-8", newline="") as file:
             content = file.read()
         content = _replace_pyproject_version(content, self.version)
-        if _read_pyproject_version(content, self.path) != self.version:
-            raise Exit(f"Could not update version in '{self.path}'.")
-        with open(self.path, "w", encoding="UTF-8", newline="") as file:
+        if _read_pyproject_version(content, path) != self.version:
+            raise Exit(f"Could not update version in '{path}'.")
+        with open(path, "w", encoding="UTF-8", newline="") as file:
             file.write(content)
 
-    def _update_uv_lock(self):
-        path = Path(self.path)
+    def _update_uv_lock(self, path: Path) -> None:
         if path.name != "pyproject.toml" or not path.with_name("uv.lock").exists():
             return
         try:
@@ -202,15 +215,15 @@ class Version:
                 f"{err} Run 'uv lock' manually."
             )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.version
 
 
-def _is_pyproject(path, pattern):
+def _is_pyproject(path: str | Path, pattern: str | None) -> bool:
     return pattern is None and Path(path).name == "pyproject.toml"
 
 
-def _read_pyproject_version(content, path):
+def _read_pyproject_version(content: str, path: str | Path) -> str:
     try:
         project = tomllib.loads(content).get("project", {})
     except tomllib.TOMLDecodeError as err:
@@ -225,10 +238,11 @@ def _read_pyproject_version(content, path):
         raise Exit(f"No [project] version in '{path}'. {hint}")
     if not isinstance(project["version"], str):
         raise Exit(f"Version in '{path}' must be a string.")
-    return project["version"]
+    version: str = project["version"]
+    return version
 
 
-def _replace_pyproject_version(content, version):
+def _replace_pyproject_version(content: str, version: str) -> str:
     lines = content.splitlines(keepends=True)
     in_project = False
     for index, line in enumerate(lines):

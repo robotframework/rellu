@@ -2,7 +2,7 @@ import io
 from types import SimpleNamespace
 
 import pytest
-from invoke import Exit
+from invoke.exceptions import Exit
 
 from rellu import releasenotes
 from rellu.releasenotes import Issue, ReleaseNotesGenerator
@@ -76,7 +76,7 @@ def test_unknown_priority_option_without_label_is_not_set(capsys):
 
 def test_unknown_priority_option_warns_only_once(capsys):
     issue = Issue(github_issue(fields=[("Priority", "P0")]), "org/repo")
-    issue.priority, issue.priority
+    assert [issue.priority, issue.priority] == ["---", "---"]
     assert capsys.readouterr().err.count("Warning") == 1
 
 
@@ -105,6 +105,22 @@ def generate_release_notes(monkeypatch, issues, **config):
     generator = ReleaseNotesGenerator("org/repo", "Title", "Intro", **config)
     generator.generate(Version("1.0"), file=output)
     return output.getvalue()
+
+
+def test_release_notes_written_to_formatted_path(monkeypatch, tmp_path, capsys):
+    milestone = SimpleNamespace(title="v1.0")
+    repository = SimpleNamespace(
+        full_name="org/repo",
+        get_milestones=lambda state: [milestone],
+        get_issues=lambda milestone, state: [github_issue(labels=["bug"])],
+    )
+    monkeypatch.setattr(releasenotes, "get_repository", lambda *args: repository)
+    template = tmp_path / "notes-{version}.md"
+    generator = ReleaseNotesGenerator("org/repo", "Title {version}", "Intro")
+    generator.generate(Version("1.0"), file=template)
+    path = tmp_path / "notes-1.0.md"
+    assert path.read_text().startswith("# Title 1.0\n")
+    assert capsys.readouterr().out == f"{path}\n"
 
 
 def test_custom_priority_mapping(monkeypatch):

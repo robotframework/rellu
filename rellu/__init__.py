@@ -25,7 +25,7 @@ ought to contain more details about releasing.
 from importlib import metadata
 
 from .labels import initialize_labels
-from .releasenotes import ReleaseNotesGenerator, Issue
+from .releasenotes import Issue, ReleaseNotesGenerator
 from .version import Version
 
 try:
@@ -33,4 +33,4 @@ try:
 except metadata.PackageNotFoundError:
     __version__ = "0+unknown"
 
-__all__ = ["initialize_labels", "Issue", "ReleaseNotesGenerator", "Version"]
+__all__ = ["Issue", "ReleaseNotesGenerator", "Version", "initialize_labels"]
