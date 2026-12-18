@@ -90,10 +90,18 @@ def test_token_wins_over_deprecated_password(monkeypatch):
     assert used_token() == "arg-token"
 
 
-@pytest.mark.filterwarnings("error")
-def test_environment_token_wins_over_deprecated_password(monkeypatch):
+def test_deprecated_password_argument_wins_over_environment_token(monkeypatch):
     monkeypatch.setenv("GITHUB_TOKEN", "env-token")
-    initialize_labels("org/repo", password="arg-password")
+    with pytest.deprecated_call():
+        initialize_labels("org/repo", password="arg-password")
+    assert used_token() == "arg-password"
+
+
+@pytest.mark.filterwarnings("error")
+def test_environment_token_wins_over_environment_password(monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "env-token")
+    monkeypatch.setenv("GITHUB_PASSWORD", "env-password")
+    initialize_labels("org/repo")
     assert used_token() == "env-token"
 
 
