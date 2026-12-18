@@ -342,3 +342,16 @@ def test_release_notes_comments_on_pull_requests_do_not_count(monkeypatch):
     ]
     notes = generate_release_notes(monkeypatch, issues)
     assert "On a PR." not in notes
+
+
+def test_marker_must_match_exactly(monkeypatch):
+    comments = [
+        comment("Not #releasenotes-foo, #releasenotes_foo nor #releasenotesfoo."),
+        comment("In backticks `#releasenotes` is the marker."),
+        comment("`#releasenotes`"),
+    ]
+    issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(monkeypatch, issues)
+    assert explanation(notes, "Most important enhancements", 1) == (
+        "In backticks is the marker.\n"
+    )
