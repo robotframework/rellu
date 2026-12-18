@@ -130,44 +130,6 @@ repository; re-enable it in the *Actions* tab.
 GitHub Actions and one for the `uv.lock` dependencies, for releases that
 are at least 7 days old. Security updates get pull requests of their own.
 
-## One-time setup
-
-These are done once by a maintainer, in the repository settings on GitHub.
-
-### Require CI to pass before merging
-
-After the CI workflow has run at least once, create a repository ruleset in
-*Settings → Rules → Rulesets → New ruleset → New branch ruleset*:
-
-- *Ruleset name*: `master`.
-- *Enforcement status*: Active.
-- *Bypass list*: empty.
-- *Target branches*: *Add target → Include default branch*.
-- *Require status checks to pass*: enable it and add the `ci-ok` check.
-- Leave *Require a pull request before merging* off. Reviews are not
-  required.
-
-Only `ci-ok` is required, so the ruleset doesn't change when the jobs or the
-Python versions change. When you add a job to the workflow, add it to the
-`needs` of `ci-ok`.
-
-### Token for the live tests
-
-The weekly live tests use the `LIVE_TEST_TOKEN` repository secret, or the
-workflow's default token if the secret is not set. Run the Weekly workflow
-once by hand. If `test_browser_priority_field` fails because the release
-notes of the Browser milestone lack Priority field values, the default token
-does not see issue field values. Then create a
-[fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
-with *Repository access: Public repositories* and no other permissions, add
-it in *Settings → Secrets and variables → Actions* as `LIVE_TEST_TOKEN`, and
-run the workflow again. The token expires, so renew it before it does.
-
-### Dependabot security updates
-
-Enable *Settings → Code security → Dependabot security updates*. Without it
-Dependabot opens only the weekly version updates.
-
 ## Releasing
 
 To be documented as part of [Publish to PyPI when a GitHub Release is published](https://github.com/robotframework/rellu/issues/57).
