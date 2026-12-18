@@ -31,7 +31,8 @@ jobs:
         run: uv sync --locked
       - name: Live GitHub API tests with locked dependencies
         env:
-          # See "Token for the live tests" in CONTRIBUTING.md.
+          # The default token may not see issue field values; set
+          # LIVE_TEST_TOKEN to a read-only personal access token if so.
           GITHUB_TOKEN: ${{ secrets.LIVE_TEST_TOKEN || github.token }}
         run: uv run invoke test --live
       # The steps below run even if the live tests failed, so that a
