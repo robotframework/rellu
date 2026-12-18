@@ -275,8 +275,10 @@ class ReleaseNotesGenerator:
 
 
 RELEASE_NOTES_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+# The marker must match exactly, so `#releasenotes-foo` is not one. It can be
+# in backticks, which are removed with it.
 RELEASE_NOTES_MARKER = re.compile(
-    r"[ \t]*(?<![\w#])#releasenotes(?!\w)[ \t]*", re.IGNORECASE
+    r"[ \t]*(`?)(?<![\w#-])#releasenotes(?![\w-])\1[ \t]*", re.IGNORECASE
 )
 
 
