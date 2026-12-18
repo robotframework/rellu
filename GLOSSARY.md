@@ -26,3 +26,20 @@ _Avoid_: Prio
 
 **Effort field**:
 The organization-level issue field that records how much work an issue takes. It plays no part in release notes.
+
+## Release notes content
+
+**Release notes marker**:
+The hashtag `#releasenotes` written in an issue comment to mark that comment for the release notes.
+_Avoid_: Release notes tag, release notes label
+
+**Release notes comment**:
+An issue comment that contains the release notes marker. Its text, without the marker, is written into the release notes under the issue.
+_Avoid_: Notes comment, marked comment
+
+**Explained section**:
+A release notes section that gives each of its issues a heading for an explanation: Most important enhancements, Backwards incompatible changes, Deprecated features, Acknowledgements and Other notable changes. The full list of fixes and enhancements is not one.
+_Avoid_: Special section, highlighted section
+
+**Other notable changes**:
+The explained section for issues that have a release notes comment but belong to no other explained section.
