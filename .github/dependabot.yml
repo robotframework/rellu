@@ -1,0 +1,30 @@
+version: 2
+
+# Version updates are grouped into one pull request per ecosystem. Security
+# updates are not grouped, so each gets a pull request of its own.
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    # Update only uv.lock; the ranges in pyproject.toml stay as they are.
+    versioning-strategy: lockfile-only
+    groups:
+      uv:
+        applies-to: version-updates
+        patterns: ["*"]

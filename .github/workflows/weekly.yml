@@ -1,0 +1,48 @@
+name: Weekly
+
+# Catches GitHub API drift and breakage from new dependency releases. See
+# "Weekly checks" in CONTRIBUTING.md.
+on:
+  schedule:
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - name: Install locked dependencies
+        run: uv sync --locked
+      - name: Live GitHub API tests with locked dependencies
+        env:
+          # See "Token for the live tests" in CONTRIBUTING.md.
+          GITHUB_TOKEN: ${{ secrets.LIVE_TEST_TOKEN || github.token }}
+        run: uv run invoke test --live
+      # The steps below run even if the live tests failed, so that a
+      # dependency breakage is reported apart from API drift. The live run
+      # re-records the cassettes; restore the committed ones first.
+      - name: Upgrade dependencies (not committed)
+        if: ${{ !cancelled() }}
+        run: |
+          git checkout -- utest/cassettes
+          git clean -fdq utest/cassettes
+          uv sync --upgrade
+      - name: Replay tests with upgraded dependencies
+        if: ${{ !cancelled() }}
+        run: uv run invoke test
