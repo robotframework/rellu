@@ -1,4 +1,3 @@
-import os  # deliberate lint failure, throwaway PR
 # Copyright 2017- Robot Framework Foundation
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
