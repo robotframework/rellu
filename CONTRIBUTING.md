@@ -132,4 +132,150 @@ are at least 7 days old. Security updates get pull requests of their own.
 
 ## Releasing
 
-To be documented as part of [Publish to PyPI when a GitHub Release is published](https://github.com/robotframework/rellu/issues/57).
+### Overview
+
+A release takes these steps:
+
+1. A release-prep pull request sets the version and adds the release notes.
+2. A maintainer tags the merge commit with an annotated tag `v$VERSION`.
+3. The maintainer creates and publishes a GitHub Release for the tag.
+4. Publishing the Release starts the
+   [Release workflow](.github/workflows/release.yml), which builds rellu
+   and publishes it to [PyPI](https://pypi.org/p/rellu) with
+   [Trusted Publishing](https://docs.pypi.org/trusted-publishers/).
+5. A back-to-dev pull request sets the next development version.
+
+rellu itself has no pre-releases: every release is a final `X.Y` or `X.Y.Z`
+version. Nothing is uploaded to PyPI from a laptop, and there is no PyPI
+token to keep.
+
+The examples below use these variables. Set them first:
+
+```bash
+VERSION=2.1
+NEXT=2.2
+```
+
+### Preconditions
+
+- uv, and the dependencies installed with `uv sync`.
+- A GitHub token in the `GITHUB_TOKEN` environment variable for generating
+  the release notes. Use a
+  [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
+  with *Repository access: Public repositories* and no other permissions.
+  Without a token the Priority field values are missing from the notes.
+- Your fork as `origin` and robotframework/rellu as the `upstream` remote:
+
+  ```bash
+  git remote add upstream https://github.com/robotframework/rellu.git
+  ```
+
+- Every issue of the release is closed and in the `v$VERSION` milestone.
+
+### Prepare the release
+
+Create a branch from the latest `master`, set the version and generate the
+release notes:
+
+```bash
+git fetch upstream
+git switch -c release-$VERSION upstream/master
+uv run invoke set-version $VERSION
+uv run invoke release-notes -w
+```
+
+`set-version` updates `pyproject.toml` and `uv.lock`. `release-notes -w`
+writes `doc/rellu-$VERSION.md`. Edit the parts of its intro marked
+**UPDATE**, **ADD** and **REMOVE**, and remove `--pre` from the `pip`
+command. Commit the three files, push the branch to your fork and open a
+pull request. Merge it when `ci-ok` is green.
+
+### Tag
+
+Tag the merge commit of the release-prep pull request with an annotated tag
+and push the tag to `upstream`:
+
+```bash
+git fetch upstream
+git log -1 upstream/master    # check that this is the merge commit
+git tag -a v$VERSION -m "Release $VERSION" upstream/master
+git push upstream v$VERSION
+```
+
+Pushing the tag publishes nothing.
+
+### Create the GitHub Release
+
+1. Open [Releases](https://github.com/robotframework/rellu/releases) and
+   click *Draft a new release*.
+2. In *Choose a tag*, pick the existing tag `v$VERSION`. Never let the page
+   create a new tag.
+3. Set the title to `Rellu $VERSION`.
+4. Paste the whole `doc/rellu-$VERSION.md` as the description and check it
+   in *Preview*.
+5. Leave *Set as a pre-release* unticked and keep *Set as the latest
+   release* ticked.
+6. Click *Publish release*. *Save draft* is fine too, because only
+   publishing starts the Release workflow.
+
+With the [GitHub CLI](https://cli.github.com), this does the same:
+
+```bash
+gh release create v$VERSION --repo robotframework/rellu --verify-tag \
+    --title "Rellu $VERSION" --notes-file doc/rellu-$VERSION.md
+```
+
+### Watch the workflow and verify
+
+Follow the run in the *Actions* tab, or with
+`gh run watch --repo robotframework/rellu`. Its jobs are:
+
+- `check`: fails if the Release is marked as a pre-release, if the tag is
+  not `v` followed by the version in `pyproject.toml`, or if the version is
+  a dev, alpha, beta or release candidate version.
+- `ci`: the [CI workflow](.github/workflows/ci.yml), the same one that pull
+  requests run.
+- `build`: `uv build`, installs the wheel and checks that its
+  `rellu.__version__` matches the tag.
+- `publish`: uploads the built files to PyPI in the `pypi` environment.
+  It runs only if all the jobs above succeeded.
+
+When the run is green, check that the new version on
+[rellu's PyPI page](https://pypi.org/p/rellu) lists the wheel and the sdist
+with their attestations, and that the release installs:
+
+```bash
+uv run --isolated --no-project --refresh --with rellu==$VERSION \
+    python -c "import rellu; print(rellu.__version__)"
+```
+
+### After the release
+
+The release is not done until all of these are done:
+
+- [ ] Open a back-to-dev pull request: on a new branch from the latest
+      `upstream/master`, run `uv run invoke set-version dev`, commit
+      `pyproject.toml` and `uv.lock`, and merge the pull request when
+      `ci-ok` is green.
+- [ ] Close the `v$VERSION`
+      [milestone](https://github.com/robotframework/rellu/milestones).
+- [ ] Create the next milestone, `v$NEXT`.
+
+### If something goes wrong
+
+- **`check`, `ci` or `build` fails.** Nothing reached PyPI. Delete the
+  Release and the tag, fix the problem with a pull request, then tag and
+  create the Release again:
+
+  ```bash
+  gh release delete v$VERSION --repo robotframework/rellu --cleanup-tag --yes
+  git tag -d v$VERSION
+  ```
+
+  If the failure was transient, such as a network error, *Re-run failed
+  jobs* is enough.
+- **`publish` fails transiently.** Use *Re-run failed jobs* on the run. It
+  publishes the files that `build` already built.
+- **A bad release is already on PyPI.** A version cannot be uploaded twice.
+  Yank the release in PyPI's *Manage → Releases → Options → Yank*, fix the
+  problem and release a new patch version.
