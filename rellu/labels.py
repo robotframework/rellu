@@ -16,7 +16,7 @@ import re
 
 from invoke.exceptions import Exit
 
-from .repo import get_repository
+from .repo import get_repository, resolve_token
 
 LABELS = """
 bug                       d73a4a
@@ -56,9 +56,14 @@ no notes                  2cf7c4    Issue does not need to be mentioned in relea
 
 
 def initialize_labels(
-    repository: str, username: str | None = None, password: str | None = None
+    repository: str,
+    username: str | None = None,
+    password: str | None = None,
+    *,
+    token: str | None = None,
 ) -> None:
-    repo = get_repository(repository, username, password, auth_required=True)
+    token = resolve_token(token, password)
+    repo = get_repository(repository, token, auth_required=True)
     labels = [_parse_label(line) for line in LABELS.splitlines() if line.strip()]
     existing_labels = {
         _normalize(label.name): label.name for label in repo.get_labels()

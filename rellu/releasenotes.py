@@ -27,7 +27,7 @@ from github.Milestone import Milestone
 from github.Repository import Repository
 from invoke.exceptions import Exit
 
-from .repo import get_repository
+from .repo import get_repository, resolve_token
 from .version import Version
 
 TYPE_ORDER_LIST = list(string.ascii_lowercase)
@@ -77,12 +77,23 @@ class ReleaseNotesGenerator:
         username: str | None = None,
         password: str | None = None,
         file: str | Path | TextIO = sys.stdout,
+        *,
+        token: str | None = None,
     ) -> None:
         if version.dev:
             raise Exit(
                 f"Cannot create release notes for development version '{version}'."
             )
-        issues = self._get_issues(version, username, password)
+        token = resolve_token(token, password)
+        if not token:
+            print(
+                "Warning: No GitHub token given. Issue field values, such as "
+                "the Priority field, are not visible without a token, so "
+                "priority labels are used instead. Give a token or set "
+                "GITHUB_TOKEN.",
+                file=sys.stderr,
+            )
+        issues = self._get_issues(version, token)
         with self._output_enabled(file, version):
             self._write_intro(version)
             self._write_most_important_enhancements(issues, version)
@@ -92,13 +103,8 @@ class ReleaseNotesGenerator:
             self._write_issue_table(issues, version)
             self._write_targets(issues)
 
-    def _get_issues(
-        self,
-        version: Version,
-        username: str | None = None,
-        password: str | None = None,
-    ) -> list["Issue"]:
-        repository = get_repository(self.repository, username, password)
+    def _get_issues(self, version: Version, token: str | None) -> list["Issue"]:
+        repository = get_repository(self.repository, token)
         issues = self._get_issues_in_milestone(repository, version)
         return sorted(issues)
 
