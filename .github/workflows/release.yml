@@ -1,0 +1,98 @@
+name: Release
+
+# Publishing a GitHub Release builds rellu and publishes it to PyPI with
+# Trusted Publishing. See "Releasing" in CONTRIBUTING.md. The PyPI Trusted
+# Publisher is bound to this file name and to the `pypi` environment, so
+# don't rename either.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  # Fails, instead of skipping, so that a bad Release is visible and nothing
+  # after it runs.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Check the Release, the tag and the version
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          version=$(uv version --short)
+          echo "Tag: $GITHUB_REF_NAME, version: $version"
+          failed=0
+          if [ "$PRERELEASE" = true ]; then
+            echo "::error::The Release is marked as a pre-release. rellu has no pre-releases."
+            failed=1
+          fi
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag '$GITHUB_REF_NAME' does not match version '$version'; expected tag 'v$version'."
+            failed=1
+          fi
+          # Only final X.Y or X.Y.Z versions; no .dev, a, b or rc.
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]]; then
+            echo "::error::Version '$version' is not a final version."
+            failed=1
+          fi
+          exit $failed
+
+  ci:
+    needs: check
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No cache, so that nothing from other runs ends up in the release.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+          python-version: "3.15"
+      - run: uv build
+      - name: Smoke-install the wheel and check its version
+        run: |
+          expected=${GITHUB_REF_NAME#v}
+          uv venv "$RUNNER_TEMP/smoke"
+          uv pip install --python "$RUNNER_TEMP/smoke" dist/*.whl
+          actual=$("$RUNNER_TEMP/smoke/bin/python" -c "import rellu; print(rellu.__version__)")
+          echo "Expected: $expected, installed: $actual"
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Installed rellu.__version__ '$actual' does not match the tag version '$expected'."
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: [check, ci, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/p/rellu
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
