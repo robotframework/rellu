@@ -46,7 +46,7 @@ def generate(*args, **kwargs):
 
 def test_token_argument_is_used():
     initialize_labels("org/repo", token="arg-token")
-    assert used_token() == "wrong-token"  # deliberate test failure
+    assert used_token() == "arg-token"
 
 
 def test_token_from_environment(monkeypatch):

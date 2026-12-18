@@ -23,6 +23,7 @@ classifiers = [
 ]
 dependencies = [
     "invoke>=2.0",
+    "packaging",
     "PyGithub>=2.0",
 ]
 
