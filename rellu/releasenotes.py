@@ -275,10 +275,12 @@ class ReleaseNotesGenerator:
 
 
 RELEASE_NOTES_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
-# The marker must match exactly, so `#releasenotes-foo` is not one. It can be
-# in backticks, which are removed with it.
+# The marker can be singular and have `-` or `_` between the words. A letter,
+# digit, `_`, `-` or `:` cannot follow it directly, so `#releasenotes-foo` and
+# `#releasenotes:` are not markers, but other punctuation can, as in
+# `#releasenotes.`. It can be in backticks, which are removed with it.
 RELEASE_NOTES_MARKER = re.compile(
-    r"[ \t]*(`?)(?<![\w#-])#releasenotes(?![\w-])\1[ \t]*", re.IGNORECASE
+    r"[ \t]*(`?)(?<![\w#-])#release[-_]?notes?(?![\w:-])\1[ \t]*", re.IGNORECASE
 )
 
 

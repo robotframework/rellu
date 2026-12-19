@@ -344,14 +344,47 @@ def test_release_notes_comments_on_pull_requests_do_not_count(monkeypatch):
     assert "On a PR." not in notes
 
 
-def test_marker_must_match_exactly(monkeypatch):
+def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(monkeypatch):
     comments = [
         comment("Not #releasenotes-foo, #releasenotes_foo nor #releasenotesfoo."),
+        comment("#releasenotes: Not a marker."),
+        comment("`#release-notes:` Not a marker in backticks either."),
         comment("In backticks `#releasenotes` is the marker."),
         comment("`#releasenotes`"),
+        comment("`#releasenotes`: Colon after backticks stays."),
     ]
     issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
     notes = generate_release_notes(monkeypatch, issues)
     assert explanation(notes, "Most important enhancements", 1) == (
-        "In backticks is the marker.\n"
+        "In backticks is the marker.\n\n: Colon after backticks stays.\n"
     )
+
+
+def test_marker_can_be_singular_and_separated_by_hyphen_or_underscore(monkeypatch):
+    comments = [
+        comment("Singular. #releasenote"),
+        comment("Hyphen. #release-notes"),
+        comment("Singular hyphen. #release-note"),
+        comment("Underscore. #release_notes"),
+        comment("Singular underscore. #release_note"),
+        comment("Mixed case. #Release-Note"),
+        comment("Upper case. #RELEASE_NOTES"),
+        comment("Not #release-notes-foo, #releasenote_foo nor #release-notesfoo."),
+    ]
+    issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(monkeypatch, issues)
+    assert explanation(notes, "Most important enhancements", 1) == (
+        "Singular.\n\nHyphen.\n\nSingular hyphen.\n\nUnderscore.\n\n"
+        "Singular underscore.\n\nMixed case.\n\nUpper case.\n"
+    )
+
+
+def test_space_separated_forms_are_not_markers(monkeypatch):
+    comments = [
+        comment("See the #release notes."),
+        comment("# releasenotes"),
+        comment("The marker. #releasenotes"),
+    ]
+    issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(monkeypatch, issues)
+    assert explanation(notes, "Most important enhancements", 1) == "The marker.\n"

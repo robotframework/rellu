@@ -30,7 +30,7 @@ The organization-level issue field that records how much work an issue takes. It
 ## Release notes content
 
 **Release notes marker**:
-The hashtag `#releasenotes` written in an issue comment to mark that comment for the release notes.
+The hashtag `#releasenotes` written in an issue comment to mark that comment for the release notes. Its singular form and forms with `-` or `_` between the words, such as `#release-notes`, are accepted too. A letter, digit, `_`, `-` or `:` cannot follow it directly, so `#releasenotes-foo` and `#releasenotes:` are not the marker.
 _Avoid_: Release notes tag, release notes label
 
 **Release notes comment**:
