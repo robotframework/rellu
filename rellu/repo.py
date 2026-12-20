@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import os
+from collections.abc import Iterator, Sequence
 from datetime import UTC, datetime
 from typing import Any, NoReturn
 
@@ -110,6 +111,27 @@ def graphql(
         _fail("GitHub GraphQL request failed:", errors)
     data: dict[str, Any] = body["data"]
     return data
+
+
+def paged(
+    query: str, variables: dict[str, Any], token: str, path: Sequence[str]
+) -> Iterator[dict[str, Any]]:
+    """Send ``query`` once per page and yield the ``data`` of each page.
+
+    ``path`` leads from ``data`` to the paged connection, which must select
+    ``pageInfo { hasNextPage endCursor }``. The query takes the page as a
+    ``$cursor`` variable.
+    """
+    variables = {**variables, "cursor": None}
+    while True:
+        data = graphql(query, variables, token)
+        connection = data
+        for key in path:
+            connection = connection[key]
+        yield data
+        if not connection["pageInfo"]["hasNextPage"]:
+            return
+        variables["cursor"] = connection["pageInfo"]["endCursor"]
 
 
 def _is_rate_limit(response: requests.Response) -> bool:
