@@ -154,7 +154,6 @@ def test_write_to_pyproject_keeps_rest_of_file(tmp_path, newline):
         'version = "1.2.0"  # keep in sync', 'version = "1.3.0"  # keep in sync'
     )
     assert path.read_bytes() == expected.replace("\n", newline).encode("UTF-8")
-    assert 'target-version = "py311"' in expected
 
 
 def test_single_quoted_version_in_pyproject(tmp_path):

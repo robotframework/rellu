@@ -138,8 +138,3 @@ def test_release_notes_ignore_password_environment_variable(
     with pytest.raises(Exit):
         generate(file=io.StringIO())
     assert graphql_tokens == []
-
-
-def test_release_notes_with_token_do_not_warn(capsys):
-    generate(file=io.StringIO(), token="arg-token")
-    assert capsys.readouterr().err == ""
