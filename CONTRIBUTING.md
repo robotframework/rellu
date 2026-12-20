@@ -89,9 +89,9 @@ text differs, the test fails, writes what it got next to the approved file
 as a `.received.txt` file and opens a diff tool if it finds one. If the
 change is intended, approve it by copying the received file over the
 approved one, or with the diff tool. Review changed approved files with
-`git diff` like cassettes. ApprovalTests' pytest plugin is turned off and
-its helper script downloads are disabled in `utest/conftest.py`, so tests
-make no network requests.
+`git diff` like cassettes. ApprovalTests' pytest plugin is turned off in
+`pyproject.toml` and its helper script downloads are disabled in
+`utest/conftest.py`, so tests make no network requests.
 
 Project tasks are implemented with [Invoke](https://www.pyinvoke.org) in
 `tasks.py`. List them with `uv run invoke --list`.

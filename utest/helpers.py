@@ -46,7 +46,12 @@ class FakeDisplayNames:
 
 
 def listed_issue(
-    number=1, type="bug", priority="---", labels=(), comments=(), summary=None
+    number=1,
+    type="bug",
+    priority="---",
+    labels=(),
+    release_notes_comments=(),
+    summary=None,
 ):
     """An issue as the release notes list it, for tests of the rendering."""
     return Issue(
@@ -57,5 +62,5 @@ def listed_issue(
         type=type,
         priority=priority,
         url=f"https://github.com/org/repo/issues/{number}",
-        release_notes_comments=tuple(comments),
+        release_notes_comments=tuple(release_notes_comments),
     )

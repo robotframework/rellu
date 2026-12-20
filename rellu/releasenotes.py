@@ -136,15 +136,12 @@ class ReleaseNotesGenerator:
         headers = ["ID", "Type", "Priority", "Summary"]
         if version.preview:
             headers.append("Added")
-        lines = [
-            "| " + " | ".join(headers) + " |",
-            "|" + "|".join(["---"] * len(headers)) + "|",
-        ]
+        lines = [_row(headers), "|" + "|".join(["---"] * len(headers)) + "|"]
         for issue in issues:
             row = [issue.id, issue.type, issue.priority, issue.summary]
             if version.preview:
                 row.append(issue.preview or "")
-            lines.append("| " + " | ".join(row) + " |")
+            lines.append(_row(row))
         lines.append("")
         lines.append(
             "Altogether {} issue{}. View on the [issue tracker]"
@@ -169,6 +166,10 @@ class ReleaseNotesGenerator:
             ),
             text,
         )
+
+
+def _row(cells: list[str]) -> str:
+    return "| " + " | ".join(cells) + " |"
 
 
 def _header(header: str, level: int = 2) -> str:

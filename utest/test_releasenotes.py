@@ -14,9 +14,11 @@ from utest.helpers import FakeDisplayNames, comment, issue_data, listed_issue
 DATE = datetime.date(2026, 12, 20)
 
 
-def render(*issues, version="1.0", title="Notes {version}", intro="Intro", **config):
+def render(
+    *issues, version="1.0", title="Notes {version}", intro="Intro", date=DATE, **config
+):
     generator = ReleaseNotesGenerator("org/repo", title, intro, **config)
-    return generator._render(list(issues), Version(version), DATE)
+    return generator._render(list(issues), Version(version), date)
 
 
 def section(notes, header):
@@ -37,7 +39,7 @@ def test_release_notes_of_a_release():
             1,
             "bug",
             "critical",
-            comments=["Fixes a crash in #7.\n\nThanks @alice!"],
+            release_notes_comments=["Fixes a crash in #7.\n\nThanks @alice!"],
         ),
         listed_issue(2, "enhancement", "high", labels=["backwards incompatible"]),
         listed_issue(3, "enhancement", "medium", labels=["deprecation"]),
@@ -46,9 +48,9 @@ def test_release_notes_of_a_release():
             "enhancement",
             "low",
             labels=["acknowledge"],
-            comments=["Thanks Alice Smith (@alice) for the idea."],
+            release_notes_comments=["Thanks Alice Smith (@alice) for the idea."],
         ),
-        listed_issue(5, "bug", "low", comments=["Worth a mention."]),
+        listed_issue(5, "bug", "low", release_notes_comments=["Worth a mention."]),
         listed_issue(6, "bug", summary="Plain fix"),
     ]
     verify(
@@ -64,14 +66,17 @@ def test_release_notes_of_a_preview_release():
     issues = [
         listed_issue(1, "enhancement", "high", labels=["alpha 1"]),
         listed_issue(2, "bug", "medium", labels=["beta 1"]),
-        listed_issue(3, "bug", labels=["beta 1"], comments=["Explained."]),
+        listed_issue(
+            3, "bug", labels=["beta 1"], release_notes_comments=["Explained."]
+        ),
     ]
     verify(render(*issues, version="1.0b1"))
 
 
 def test_intro_gets_version_and_date_without_zero_padding():
-    generator = ReleaseNotesGenerator("org/repo", "T", "{version} on {date}.")
-    notes = generator._render([], Version("1.0"), datetime.date(2026, 12, 6))
+    notes = render(
+        title="T", intro="{version} on {date}.", date=datetime.date(2026, 12, 6)
+    )
     assert notes.startswith("# T\n\n1.0 on Sunday December 6, 2026.\n\n")
 
 
@@ -95,7 +100,9 @@ def test_most_important_enhancements_are_critical_and_high_priority():
 
 def test_release_notes_comments_are_written_under_the_issue_heading():
     notes = render(
-        listed_issue(1, priority="high", comments=["First.\n\n- A\n- B", "Second."])
+        listed_issue(
+            1, priority="high", release_notes_comments=["First.\n\n- A\n- B", "Second."]
+        )
     )
     assert section(notes, "Most important enhancements") == (
         "\n**EXPLAIN** or remove these.\n\n"
@@ -106,8 +113,8 @@ def test_release_notes_comments_are_written_under_the_issue_heading():
 
 def test_other_notable_changes_has_commented_issues_from_no_other_section():
     notes = render(
-        listed_issue(1, comments=["Worth a mention."]),
-        listed_issue(2, labels=["acknowledge"], comments=["Thanks."]),
+        listed_issue(1, release_notes_comments=["Worth a mention."]),
+        listed_issue(2, labels=["acknowledge"], release_notes_comments=["Thanks."]),
         listed_issue(3),
     )
     assert section(notes, "Other notable changes") == (
@@ -124,7 +131,11 @@ def test_other_notable_changes_has_commented_issues_from_no_other_section():
 
 def test_issue_in_several_sections_repeats_its_release_notes_comments():
     labels = ["backwards incompatible"]
-    notes = render(listed_issue(4, priority="high", labels=labels, comments=["Twice."]))
+    notes = render(
+        listed_issue(
+            4, priority="high", labels=labels, release_notes_comments=["Twice."]
+        )
+    )
     for header in "Most important enhancements", "Backwards incompatible changes":
         assert section(notes, header).endswith(f"### Issue 4 ({link(4)})\n\nTwice.\n")
 
@@ -155,7 +166,7 @@ def test_preview_release_shows_when_each_issue_was_added():
 
 def test_issue_references_are_linked_everywhere():
     notes = render(
-        listed_issue(1, summary="Fix #2", comments=["See #3."]),
+        listed_issue(1, summary="Fix #2", release_notes_comments=["See #3."]),
         title="Notes for #4",
         intro="Follows #5.",
         default_targets=["Target #6"],
