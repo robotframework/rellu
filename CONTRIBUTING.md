@@ -167,7 +167,9 @@ VERSION=2.1
   [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
   with *Resource owner: robotframework*, access to robotframework/rellu
   only and the *Issues: read* permission. rellu's issues use the Priority
-  field, and a token owned by your own account cannot read it.
+  field, and a token owned by your own account cannot read it. With the
+  [GitHub CLI](https://cli.github.com), `GITHUB_TOKEN=$(gh auth token)` works
+  too.
 - Your fork as `origin` and robotframework/rellu as the `upstream` remote:
 
   ```bash
