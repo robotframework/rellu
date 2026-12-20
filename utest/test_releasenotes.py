@@ -3,115 +3,65 @@ import io
 import pytest
 from invoke.exceptions import Exit
 
-from rellu import milestone, repo
+from rellu import milestone
+from rellu.milestone import Comment, IssueData
 from rellu.releasenotes import ReleaseNotesGenerator
 from rellu.version import Version
 
 
 def comment(body, author_association="MEMBER", login="someone"):
-    return {
-        "body": body,
-        "authorAssociation": author_association,
-        "author": {"login": login},
-    }
+    return Comment(body, login, author_association)
 
 
-def single_select(field, option):
-    return {"name": option, "field": {"name": field}}
+def issue_data(number=1, labels=(), priority=None, comments=(), type=None, title=None):
+    return IssueData(
+        number=number,
+        title=title or f"Issue {number}",
+        milestone="v1.0",
+        labels=tuple(labels),
+        type=type,
+        priority_field=priority,
+        comments=tuple(comments),
+    )
 
 
-def github_issue(number=1, labels=(), fields=(), comments=(), type=None, title=None):
-    return {
-        "number": number,
-        "title": title or f"Issue {number}",
-        "labels": {"nodes": [{"name": label} for label in labels]},
-        "issueType": {"name": type} if type else None,
-        "issueFieldValues": {
-            "nodes": [single_select(name, value) for name, value in fields]
-        },
-        "comments": list(comments),
-    }
+class FakeMilestone:
+    """Stands in for reading the milestone and display names from GitHub."""
 
-
-def github_pull_request(number=1, labels=(), title=None):
-    return {
-        "number": number,
-        "title": title or f"Issue {number}",
-        "labels": {"nodes": [{"name": label} for label in labels]},
-    }
-
-
-class FakeGraphQL:
-    """Stands in for the request function with canned GraphQL responses."""
-
-    def __init__(
-        self,
-        issues=(),
-        pull_requests=(),
-        users=None,
-        milestones=("v1.0",),
-        page_size=100,
-    ):
+    def __init__(self, issues=(), users=None):
         self.issues = list(issues)
-        self.pull_requests = list(pull_requests)
         self.users = users or {}
-        self.milestones = list(milestones)
-        self.page_size = page_size
-        self.requests = []
+        self.reads = []
         self.lookups = []
 
-    def __call__(self, query, variables, token, **kwargs):
-        self.requests.append((query, dict(variables), token, kwargs))
-        if query is milestone.MILESTONES_QUERY:
-            nodes = [
-                {"number": index + 1, "title": title}
-                for index, title in enumerate(self.milestones)
-                if variables["title"] in title
-            ]
-            return {"repository": {"milestones": self._page(nodes, variables)}}
-        if query is milestone.ISSUES_QUERY:
-            issues = self._page(self.issues, variables)
-            issues["nodes"] = [
-                {**issue, "comments": self._comments(issue, {"cursor": None})}
-                for issue in issues["nodes"]
-            ]
-            return {"repository": {"milestone": {"issues": issues}}}
-        if query is milestone.ISSUE_COMMENTS_QUERY:
-            [issue] = [i for i in self.issues if i["number"] == variables["number"]]
-            comments = self._comments(issue, variables)
-            return {"repository": {"issue": {"comments": comments}}}
-        if query is milestone.PULL_REQUESTS_QUERY:
-            pull_requests = self._page(self.pull_requests, variables)
-            return {"repository": {"milestone": {"pullRequests": pull_requests}}}
-        assert "repositoryOwner" in query
-        assert kwargs == {"allow_not_found": True}
-        self.lookups.extend(variables.values())
+    def read_milestone(self, repository, title, token):
+        self.reads.append((repository, title, token))
+        return list(self.issues)
+
+    def display_names(self, logins, token):
+        logins = list(logins)
+        self.lookups.append((logins, token))
+        wanted = {login.lower() for login in logins}
         return {
-            alias: {"name": self.users[login]} if login in self.users else None
-            for alias, login in variables.items()
+            login: name for login, name in self.users.items() if login.lower() in wanted
         }
 
-    def _comments(self, issue, variables):
-        # GitHub gives issue comments 100 at a time, as the queries ask.
-        return self._page(issue["comments"], variables, page_size=100)
-
-    def _page(self, nodes, variables, page_size=None):
-        start = int(variables["cursor"] or 0)
-        end = start + (page_size or self.page_size)
-        return {
-            "nodes": nodes[start:end],
-            "pageInfo": {"hasNextPage": end < len(nodes), "endCursor": str(end)},
-        }
-
-    def queried(self, query):
-        return [variables for sent, variables, _, _ in self.requests if sent is query]
+    @property
+    def logins(self):
+        return [login for logins, _ in self.lookups for login in logins]
 
 
-def generate_release_notes(
-    monkeypatch, issues=(), pull_requests=(), users=None, fake=None, **config
-):
-    fake = fake or FakeGraphQL(issues, pull_requests, users)
-    monkeypatch.setattr(repo, "graphql", fake)
+@pytest.fixture
+def github(monkeypatch):
+    fake = FakeMilestone()
+    monkeypatch.setattr(milestone, "read_milestone", fake.read_milestone)
+    monkeypatch.setattr(milestone, "display_names", fake.display_names)
+    return fake
+
+
+def generate_release_notes(github, issues=(), users=None, **config):
+    github.issues.extend(issues)
+    github.users.update(users or {})
     output = io.StringIO()
     generator = ReleaseNotesGenerator("org/repo", "Title", "Intro", **config)
     generator.generate(Version("1.0"), file=output, token="token")
@@ -124,65 +74,58 @@ def table_row(notes, number):
     return row.removeprefix(f"| {link} | ")
 
 
-def priority_of(monkeypatch, issue, **config):
-    notes = generate_release_notes(monkeypatch, [issue], **config)
-    return table_row(notes, issue["number"]).split(" | ")[1]
+def priority_of(github, issue, **config):
+    notes = generate_release_notes(github, [issue], **config)
+    return table_row(notes, issue.number).split(" | ")[1]
 
 
-def test_priority_from_priority_field(monkeypatch):
-    issue = github_issue(fields=[("Priority", "High")])
-    assert priority_of(monkeypatch, issue) == "high"
+def test_priority_from_priority_field(github):
+    issue = issue_data(priority="High")
+    assert priority_of(github, issue) == "high"
 
 
-def test_urgent_priority_field_maps_to_critical(monkeypatch):
-    issue = github_issue(fields=[("Priority", "Urgent")])
-    assert priority_of(monkeypatch, issue) == "critical"
+def test_urgent_priority_field_maps_to_critical(github):
+    issue = issue_data(priority="Urgent")
+    assert priority_of(github, issue) == "critical"
 
 
-def test_priority_from_label_when_field_not_set(monkeypatch):
-    issue = github_issue(labels=["priority: low"])
-    assert priority_of(monkeypatch, issue) == "low"
+def test_priority_from_label_when_field_not_set(github):
+    issue = issue_data(labels=["priority: low"])
+    assert priority_of(github, issue) == "low"
 
 
-def test_priority_field_wins_over_priority_label(monkeypatch):
-    issue = github_issue(labels=["priority: low"], fields=[("Priority", "High")])
-    assert priority_of(monkeypatch, issue) == "high"
+def test_priority_field_wins_over_priority_label(github):
+    issue = issue_data(labels=["priority: low"], priority="High")
+    assert priority_of(github, issue) == "high"
 
 
-def test_priority_not_set_without_field_or_label(monkeypatch):
-    assert priority_of(monkeypatch, github_issue()) == "---"
+def test_priority_not_set_without_field_or_label(github):
+    assert priority_of(github, issue_data()) == "---"
 
 
-def test_effort_field_is_ignored(monkeypatch):
-    issue = github_issue(fields=[("Effort", "High")])
-    assert priority_of(monkeypatch, issue) == "---"
-
-
-def test_unknown_priority_option_warns_and_falls_back_to_label(monkeypatch, capsys):
-    issue = github_issue(
-        number=7, labels=["priority: low"], fields=[("Priority", "P0")]
-    )
-    assert priority_of(monkeypatch, issue) == "low"
+def test_unknown_priority_option_warns_and_falls_back_to_label(github, capsys):
+    issue = issue_data(number=7, labels=["priority: low"], priority="P0")
+    assert priority_of(github, issue) == "low"
     warning = capsys.readouterr().err
     assert "#7" in warning
     assert "P0" in warning
 
 
-def test_unknown_priority_option_without_label_is_not_set(monkeypatch, capsys):
-    issue = github_issue(fields=[("Priority", "P0")])
-    assert priority_of(monkeypatch, issue) == "---"
+def test_unknown_priority_option_without_label_is_not_set(github, capsys):
+    issue = issue_data(priority="P0")
+    assert priority_of(github, issue) == "---"
     assert "label" not in capsys.readouterr().err
 
 
-def test_unknown_priority_option_warns_only_once(monkeypatch, capsys):
-    issue = github_issue(labels=["enhancement"], fields=[("Priority", "P0")])
-    priority_of(monkeypatch, issue)
+def test_unknown_priority_option_warns_only_once(github, capsys):
+    issue = issue_data(labels=["enhancement"], priority="P0")
+    priority_of(github, issue)
     assert capsys.readouterr().err.count("Warning") == 1
 
 
-def test_issue_type_wins_over_type_labels(monkeypatch):
-    issue = github_issue(labels=["bug"], type="Feature")
-    assert table_row(generate_release_notes(monkeypatch, [issue]), 1).startswith(
+def test_issue_type_wins_over_type_labels(github):
+    issue = issue_data(labels=["bug"], type="Feature")
+    assert table_row(generate_release_notes(github, [issue]), 1).startswith(
         "feature | "
     )
 
@@ -201,8 +144,8 @@ def explanation(notes, header, number):
     return section(notes, header).split(heading)[1].split("\n### ")[0]
 
 
-def test_release_notes_written_to_formatted_path(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(repo, "graphql", FakeGraphQL([github_issue()]))
+def test_release_notes_written_to_formatted_path(github, tmp_path, capsys):
+    github.issues.append(issue_data())
     template = tmp_path / "notes-{version}.md"
     generator = ReleaseNotesGenerator("org/repo", "Title {version}", "Intro")
     generator.generate(Version("1.0"), file=template, token="token")
@@ -211,41 +154,37 @@ def test_release_notes_written_to_formatted_path(monkeypatch, tmp_path, capsys):
     assert capsys.readouterr().out == f"{path}\n"
 
 
-def test_custom_priority_mapping(monkeypatch):
-    issues = [github_issue(labels=["bug"], fields=[("Priority", "P0")])]
-    notes = generate_release_notes(
-        monkeypatch, issues, priority_mapping={"P0": "critical"}
-    )
+def test_custom_priority_mapping(github):
+    issues = [issue_data(labels=["bug"], priority="P0")]
+    notes = generate_release_notes(github, issues, priority_mapping={"P0": "critical"})
     assert "| bug | critical | Issue 1 |" in notes
 
 
-def test_most_important_enhancements_include_priority_field_issues(monkeypatch):
+def test_most_important_enhancements_include_priority_field_issues(github):
     issues = [
-        github_issue(1, labels=["enhancement"], fields=[("Priority", "Urgent")]),
-        github_issue(2, labels=["enhancement", "priority: high"]),
-        github_issue(3, labels=["enhancement"], fields=[("Priority", "Low")]),
+        issue_data(1, labels=["enhancement"], priority="Urgent"),
+        issue_data(2, labels=["enhancement", "priority: high"]),
+        issue_data(3, labels=["enhancement"], priority="Low"),
     ]
-    notes = generate_release_notes(monkeypatch, issues)
+    notes = generate_release_notes(github, issues)
     highlights = section(notes, "Most important enhancements")
     assert "Issue 1" in highlights
     assert "Issue 2" in highlights
     assert "Issue 3" not in highlights
 
 
-def test_custom_priority_mapping_extends_default_mapping(monkeypatch):
-    issues = [github_issue(labels=["bug"], fields=[("Priority", "High")])]
-    notes = generate_release_notes(
-        monkeypatch, issues, priority_mapping={"P0": "critical"}
-    )
+def test_custom_priority_mapping_extends_default_mapping(github):
+    issues = [issue_data(labels=["bug"], priority="High")]
+    notes = generate_release_notes(github, issues, priority_mapping={"P0": "critical"})
     assert "| bug | high | Issue 1 |" in notes
 
 
-def test_explained_section_gives_each_issue_a_heading(monkeypatch):
+def test_explained_section_gives_each_issue_a_heading(github):
     issues = [
-        github_issue(1, labels=["enhancement", "priority: high"]),
-        github_issue(2, labels=["bug", "priority: critical"]),
+        issue_data(1, labels=["enhancement", "priority: high"]),
+        issue_data(2, labels=["bug", "priority: critical"]),
     ]
-    notes = generate_release_notes(monkeypatch, issues)
+    notes = generate_release_notes(github, issues)
     assert section(notes, "Most important enhancements") == (
         "\n**EXPLAIN** or remove these.\n\n"
         "### Issue 2 ([#2](https://github.com/org/repo/issues/2))\n\n"
@@ -253,13 +192,13 @@ def test_explained_section_gives_each_issue_a_heading(monkeypatch):
     )
 
 
-def test_release_notes_comment_is_written_under_issue_heading(monkeypatch):
+def test_release_notes_comment_is_written_under_issue_heading(github):
     comments = [
         comment("Not for the notes."),
         comment("Thanks to everyone.\n\n- First\n- Second\n\n#releasenotes"),
     ]
-    issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(monkeypatch, issues)
+    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(github, issues)
     assert section(notes, "Most important enhancements") == (
         "\n**EXPLAIN** or remove these.\n\n"
         "### Issue 1 ([#1](https://github.com/org/repo/issues/1))\n\n"
@@ -267,21 +206,21 @@ def test_release_notes_comment_is_written_under_issue_heading(monkeypatch):
     )
 
 
-def test_marker_is_found_anywhere_in_any_case_and_removed(monkeypatch):
+def test_marker_is_found_anywhere_in_any_case_and_removed(github):
     comments = [
         comment("The #releasenotes marker mid-sentence."),
         comment("Mixed case.\n\n  #ReleaseNotes  \n\nAfter. #releasenotes"),
         comment("Not a #releasenotesfoo marker, nor foo#releasenotes."),
     ]
-    issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(monkeypatch, issues)
+    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(github, issues)
     assert explanation(notes, "Most important enhancements", 1) == (
         "The marker mid-sentence.\n\nMixed case.\n\n\nAfter.\n"
     )
 
 
 def test_release_notes_comments_only_by_owners_members_and_collaborators(
-    monkeypatch, capsys
+    github, capsys
 ):
     comments = [
         comment("Owner. #releasenotes", "OWNER"),
@@ -290,8 +229,8 @@ def test_release_notes_comments_only_by_owners_members_and_collaborators(
         comment("Contributor. #releasenotes", "CONTRIBUTOR", login="outsider"),
         comment("Plain comment.", "NONE", login="bystander"),
     ]
-    issues = [github_issue(5, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(monkeypatch, issues)
+    issues = [issue_data(5, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(github, issues)
     assert explanation(notes, "Most important enhancements", 5) == (
         "Owner.\n\nMember.\n\nCollaborator.\n"
     )
@@ -301,15 +240,15 @@ def test_release_notes_comments_only_by_owners_members_and_collaborators(
 
 
 def test_other_notable_changes_has_commented_issues_from_no_other_section(
-    monkeypatch,
+    github,
 ):
     comments = [comment("Worth a mention. #releasenotes")]
     issues = [
-        github_issue(1, labels=["bug"], comments=comments),
-        github_issue(2, labels=["bug", "acknowledge"], comments=comments),
-        github_issue(3, labels=["bug"]),
+        issue_data(1, labels=["bug"], comments=comments),
+        issue_data(2, labels=["bug", "acknowledge"], comments=comments),
+        issue_data(3, labels=["bug"]),
     ]
-    notes = generate_release_notes(monkeypatch, issues)
+    notes = generate_release_notes(github, issues)
     assert section(notes, "Other notable changes") == (
         "\n**EXPLAIN** or remove these.\n\n"
         "### Issue 1 ([#1](https://github.com/org/repo/issues/1))\n\n"
@@ -323,24 +262,24 @@ def test_other_notable_changes_has_commented_issues_from_no_other_section(
     ]
 
 
-def test_issue_in_several_sections_repeats_its_release_notes_comments(monkeypatch):
+def test_issue_in_several_sections_repeats_its_release_notes_comments(github):
     comments = [comment("Explained twice. #releasenotes")]
     labels = ["enhancement", "priority: high", "backwards incompatible"]
     notes = generate_release_notes(
-        monkeypatch, [github_issue(4, labels=labels, comments=comments)]
+        github, [issue_data(4, labels=labels, comments=comments)]
     )
     for header in "Most important enhancements", "Backwards incompatible changes":
         assert explanation(notes, header, 4) == "Explained twice.\n"
 
 
-def test_excluded_issue_with_release_notes_comment_warns(monkeypatch, capsys):
+def test_excluded_issue_with_release_notes_comment_warns(github, capsys):
     comments = [comment("Should be here? #releasenotes")]
     issues = [
-        github_issue(1, labels=["task"], comments=comments),
-        github_issue(2, labels=["bug", "no notes"], comments=comments),
-        github_issue(3, labels=["task"], comments=[comment("Plain.")]),
+        issue_data(1, labels=["task"], comments=comments),
+        issue_data(2, labels=["bug", "no notes"], comments=comments),
+        issue_data(3, labels=["task"], comments=[comment("Plain.")]),
     ]
-    notes = generate_release_notes(monkeypatch, issues)
+    notes = generate_release_notes(github, issues)
     assert "Should be here?" not in notes
     assert "Other notable changes" not in notes
     warnings = capsys.readouterr().err
@@ -349,51 +288,50 @@ def test_excluded_issue_with_release_notes_comment_warns(monkeypatch, capsys):
     assert "#3" not in warnings
 
 
-def test_mentions_in_release_notes_comments_get_display_names(monkeypatch):
+def test_mentions_in_release_notes_comments_get_display_names(github):
     text = (
         "Thanks @alice, @nobody, @nameless and @alice again.\n"
         "Not @org/team nor foo@example.com. #releasenotes"
     )
     issues = [
-        github_issue(1, labels=["bug", "acknowledge"], comments=[comment(text)]),
-        github_issue(2, labels=["bug", "acknowledge"], comments=[comment(text)]),
+        issue_data(1, labels=["bug", "acknowledge"], comments=[comment(text)]),
+        issue_data(2, labels=["bug", "acknowledge"], comments=[comment(text)]),
     ]
-    fake = FakeGraphQL(issues, users={"alice": "Alice Smith", "nameless": ""})
-    notes = generate_release_notes(monkeypatch, fake=fake)
+    users = {"alice": "Alice Smith", "nameless": ""}
+    notes = generate_release_notes(github, issues, users)
     assert explanation(notes, "Acknowledgements", 1) == (
         "Thanks Alice Smith (@alice), @nobody, @nameless and "
         "Alice Smith (@alice) again.\n"
         "Not @org/team nor foo@example.com.\n"
     )
-    assert sorted(fake.lookups) == ["alice", "nameless", "nobody"]
+    assert len(github.lookups) == 1
+    assert set(github.logins) == {"alice", "nameless", "nobody"}
 
 
-def test_mentions_outside_release_notes_comments_are_left_alone(monkeypatch):
-    issue = github_issue(1, labels=["bug", "acknowledge"], title="Fix @alice's bug")
-    fake = FakeGraphQL([issue], users={"alice": "Alice"})
-    notes = generate_release_notes(monkeypatch, fake=fake)
+def test_mentions_outside_release_notes_comments_are_left_alone(github):
+    issue = issue_data(1, labels=["bug", "acknowledge"], title="Fix @alice's bug")
+    notes = generate_release_notes(github, [issue], users={"alice": "Alice"})
     assert "### Fix @alice's bug" in notes
-    assert fake.lookups == []
+    assert github.logins == []
 
 
-def test_comment_with_only_the_marker_adds_no_text(monkeypatch):
-    issues = [github_issue(1, labels=["bug"], comments=[comment("#releasenotes")])]
-    notes = generate_release_notes(monkeypatch, issues)
+def test_comment_with_only_the_marker_adds_no_text(github):
+    issues = [issue_data(1, labels=["bug"], comments=[comment("#releasenotes")])]
+    notes = generate_release_notes(github, issues)
     assert "Other notable changes" not in notes
 
 
-def test_pull_requests_are_listed_but_their_comments_do_not_count(monkeypatch):
-    pull_request = github_pull_request(2, labels=["bug", "priority: high"])
-    pull_request["comments"] = {"nodes": [comment("On a PR. #releasenotes")]}
-    notes = generate_release_notes(
-        monkeypatch, [github_issue(1, labels=["bug"])], [pull_request]
-    )
-    assert "On a PR." not in notes
+def test_issues_and_pull_requests_of_the_milestone_are_listed(github):
+    issues = [
+        issue_data(1, labels=["bug"]),
+        issue_data(2, labels=["bug", "priority: high"]),
+    ]
+    notes = generate_release_notes(github, issues)
     assert table_row(notes, 2) == "bug | high | Issue 2 |"
     assert "Altogether 2 issues." in notes
 
 
-def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(monkeypatch):
+def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(github):
     comments = [
         comment("Not #releasenotes-foo, #releasenotes_foo nor #releasenotesfoo."),
         comment("#releasenotes: Not a marker."),
@@ -402,14 +340,14 @@ def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(monkeypatch
         comment("`#releasenotes`"),
         comment("`#releasenotes`: Colon after backticks stays."),
     ]
-    issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(monkeypatch, issues)
+    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(github, issues)
     assert explanation(notes, "Most important enhancements", 1) == (
         "In backticks is the marker.\n\n: Colon after backticks stays.\n"
     )
 
 
-def test_marker_can_be_singular_and_separated_by_hyphen_or_underscore(monkeypatch):
+def test_marker_can_be_singular_and_separated_by_hyphen_or_underscore(github):
     comments = [
         comment("Singular. #releasenote"),
         comment("Hyphen. #release-notes"),
@@ -420,76 +358,50 @@ def test_marker_can_be_singular_and_separated_by_hyphen_or_underscore(monkeypatc
         comment("Upper case. #RELEASE_NOTES"),
         comment("Not #release-notes-foo, #releasenote_foo nor #release-notesfoo."),
     ]
-    issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(monkeypatch, issues)
+    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(github, issues)
     assert explanation(notes, "Most important enhancements", 1) == (
         "Singular.\n\nHyphen.\n\nSingular hyphen.\n\nUnderscore.\n\n"
         "Singular underscore.\n\nMixed case.\n\nUpper case.\n"
     )
 
 
-def test_space_separated_forms_are_not_markers(monkeypatch):
+def test_space_separated_forms_are_not_markers(github):
     comments = [
         comment("See the #release notes."),
         comment("# releasenotes"),
         comment("The marker. #releasenotes"),
     ]
-    issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(monkeypatch, issues)
+    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
+    notes = generate_release_notes(github, issues)
     assert explanation(notes, "Most important enhancements", 1) == "The marker.\n"
 
 
-def test_every_request_uses_the_token(monkeypatch):
-    issue = github_issue(1, labels=["bug"], comments=[comment("@alice #releasenotes")])
-    fake = FakeGraphQL([issue], users={"alice": "Alice"})
-    generate_release_notes(monkeypatch, fake=fake)
-    assert {token for _, _, token, _ in fake.requests} == {"token"}
-    assert len(fake.requests) == 4
+def test_milestone_of_the_version_is_read_with_the_token(github):
+    issue = issue_data(1, labels=["bug"], comments=[comment("@alice #releasenotes")])
+    generate_release_notes(github, [issue], users={"alice": "Alice"})
+    assert github.reads == [("org/repo", "v1.0", "token")]
+    assert github.lookups == [(["alice"], "token")]
 
 
-def test_mentioned_users_are_looked_up_in_one_request(monkeypatch):
+def test_display_names_match_mentions_in_any_case(github):
     issues = [
-        github_issue(1, labels=["bug"], comments=[comment("@alice #releasenotes")]),
-        github_issue(
+        issue_data(1, labels=["bug"], comments=[comment("@alice #releasenotes")]),
+        issue_data(
             2, labels=["bug"], comments=[comment("@Bob and @ALICE #releasenotes")]
         ),
     ]
-    fake = FakeGraphQL(issues, users={"alice": "Alice", "Bob": "Bob Builder"})
-    notes = generate_release_notes(monkeypatch, fake=fake)
-    lookups = [
-        variables
-        for query, variables, _, _ in fake.requests
-        if "repositoryOwner" in query
-    ]
-    assert lookups == [{"u0": "alice", "u1": "Bob"}]
+    users = {"alice": "Alice", "Bob": "Bob Builder"}
+    notes = generate_release_notes(github, issues, users)
+    assert explanation(notes, "Other notable changes", 1) == "Alice (@alice)\n"
     assert explanation(notes, "Other notable changes", 2) == (
         "Bob Builder (@Bob) and Alice (@ALICE)\n"
     )
 
 
-def test_mentioned_user_not_found_stays_a_plain_mention(monkeypatch):
-    issue = github_issue(
+def test_mentioned_user_not_found_stays_a_plain_mention(github):
+    issue = issue_data(
         1, labels=["bug"], comments=[comment("Thanks @ghost-user. #releasenotes")]
     )
-    notes = generate_release_notes(monkeypatch, [issue], users={})
+    notes = generate_release_notes(github, [issue], users={})
     assert explanation(notes, "Other notable changes", 1) == "Thanks @ghost-user.\n"
-
-
-def test_comment_by_deleted_user_is_reported_as_ghost(monkeypatch, capsys):
-    note = comment("Ghosted. #releasenotes", "NONE")
-    note["author"] = None
-    generate_release_notes(
-        monkeypatch, [github_issue(1, labels=["bug"], comments=[note])]
-    )
-    assert "by 'ghost'" in capsys.readouterr().err
-
-
-def test_release_notes_comment_after_first_100_comments_is_found(monkeypatch):
-    comments = [comment(f"Chatter {index}.") for index in range(130)]
-    comments.append(comment("Late but important. #releasenotes"))
-    issues = [github_issue(1, labels=["bug"], comments=comments), github_issue(2)]
-    fake = FakeGraphQL(issues)
-    notes = generate_release_notes(monkeypatch, fake=fake)
-    assert explanation(notes, "Other notable changes", 1) == "Late but important.\n"
-    follow_ups = fake.queried(milestone.ISSUE_COMMENTS_QUERY)
-    assert [(v["number"], v["cursor"]) for v in follow_ups] == [(1, "100")]
