@@ -96,9 +96,7 @@ def release_notes(
                  terminal.
 
     The token can also be specified using the ``GITHUB_TOKEN`` environment
-    variable. Without a token, communication with GitHub is anonymous and
-    rate limited, and issue field values such as the Priority field are not
-    visible.
+    variable. A token is required.
     """
     release_version = Version(version, VERSION_PATH)
     file: Path | TextIO = RELEASE_NOTES_PATH if write else sys.stdout
