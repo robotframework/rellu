@@ -96,11 +96,7 @@ class ReleaseNotesGenerator:
         return _header(self.title.format(version=version), level=1) + intro + "\n\n"
 
     def _explained_sections(self, issues: list[Issue], version: Version) -> str:
-        sections: list[tuple[str, Callable[[Issue], bool]]] = [
-            (
-                "Most important enhancements",
-                lambda issue: issue.priority in ("critical", "high"),
-            ),
+        labelled: list[tuple[str, Callable[[Issue], bool]]] = [
             (
                 "Backwards incompatible changes",
                 lambda issue: "backwards incompatible" in issue.labels,
@@ -109,14 +105,19 @@ class ReleaseNotesGenerator:
             ("Acknowledgements", lambda issue: "acknowledge" in issue.labels),
         ]
 
-        def other_notable(issue: Issue) -> bool:
-            return bool(issue.release_notes_comments) and not any(
-                belongs(issue) for _, belongs in sections
+        # Commented issues that no other section explains are explained here.
+        def most_important(issue: Issue) -> bool:
+            return issue.priority in ("critical", "high") or (
+                bool(issue.release_notes_comments)
+                and not any(belongs(issue) for _, belongs in labelled)
             )
 
         return "".join(
             self._explained_section(header, [i for i in issues if belongs(i)], version)
-            for header, belongs in [*sections, ("Other notable changes", other_notable)]
+            for header, belongs in [
+                ("Most important enhancements", most_important),
+                *labelled,
+            ]
         )
 
     def _explained_section(
