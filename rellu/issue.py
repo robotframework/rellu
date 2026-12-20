@@ -18,12 +18,21 @@ Covers an issue's type and Priority, its release notes comments and the
 display names of the people they mention.
 """
 
+"""What an issue in a milestone contributes to the release notes.
+
+:func:`release_notes_issues` turns the issues of a milestone into finished
+:class:`Issue` objects: their type and Priority, their release notes comments
+and the display names of the people those mention.
+"""
+
 import re
 import string
 import sys
-from collections.abc import Iterable
-from functools import total_ordering
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field, replace
 from typing import ClassVar
+
+from invoke.exceptions import Exit
 
 from . import milestone
 from .milestone import IssueData
@@ -36,6 +45,185 @@ PRIORITY_FIELD_MAPPING = {
     "medium": "medium",
     "low": "low",
 }
+
+
+NOT_SET = "---"
+PRIORITIES = ["critical", "high", "medium", "low", NOT_SET]
+
+
+@dataclass(frozen=True)
+class IssueSettings:
+    """How a project's issues are read for its release notes.
+
+    ``type_order`` replaces the default order of types, which is alphabetical.
+    ``priority_mapping`` maps Priority field options to priorities, on top of
+    the default mapping. Ends the run if it maps to an unknown priority.
+    """
+
+    repository: str
+    type_order: tuple[str, ...] | None = None
+    priority_mapping: Mapping[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        for option, priority in self.priority_mapping.items():
+            if priority not in PRIORITIES[:-1]:
+                raise Exit(
+                    f"Priority field option '{option}' mapped to unknown "
+                    f"priority '{priority}'. Valid priorities are: "
+                    f"{', '.join(PRIORITIES[:-1])}."
+                )
+
+    @property
+    def priorities(self) -> dict[str, str]:
+        """Priority field options, in lower case, mapped to priorities."""
+        custom = {option.lower(): p for option, p in self.priority_mapping.items()}
+        return {**PRIORITY_FIELD_MAPPING, **custom}
+
+
+@dataclass(frozen=True)
+class Issue:
+    """An issue or a pull request as the release notes list it."""
+
+    NOT_SET: ClassVar[str] = NOT_SET
+    PRIORITIES: ClassVar[list[str]] = PRIORITIES
+
+    number: int
+    summary: str
+    milestone: str
+    labels: tuple[str, ...]
+    type: str
+    priority: str
+    url: str
+    release_notes_comments: tuple[str, ...] = ()
+
+    @property
+    def id(self) -> str:
+        return f"#{self.number}"
+
+    @property
+    def preview(self) -> str | None:
+        for label in self.labels:
+            if label.startswith(("alpha ", "beta ", "rc ")):
+                return label
+        return None
+
+
+def release_notes_issues(
+    issue_data: Iterable[IssueData],
+    version: Version,
+    settings: IssueSettings,
+    token: str,
+) -> list[Issue]:
+    """Return the issues of ``version`` that go into its release notes.
+
+    Tasks and issues with the no notes label are left out. Release notes
+    comments get the display names of the people they mention, looked up in
+    one request. The issues are sorted by Priority, type and ID. Warnings about
+    unknown Priority field values, release notes comments by outsiders and
+    excluded issues with release notes comments go to standard error.
+    """
+    issues = []
+    for data in issue_data:
+        issue = _issue(data, settings)
+        if not version.is_included(issue):
+            continue
+        comments = _release_notes_comments(data)
+        if issue.type == "task" or "no notes" in issue.labels:
+            if comments:
+                print(
+                    f"Warning: Issue {issue.id} has a release notes comment, but "
+                    f"the issue is excluded from the release notes because it "
+                    f"is a task or has the 'no notes' label.",
+                    file=sys.stderr,
+                )
+            continue
+        issues.append(replace(issue, release_notes_comments=comments))
+    names = DisplayNames.fetch(
+        [text for issue in issues for text in issue.release_notes_comments], token
+    )
+    resolved = [
+        replace(
+            issue,
+            release_notes_comments=tuple(
+                names.resolve_mentions(text) for text in issue.release_notes_comments
+            ),
+        )
+        for issue in issues
+    ]
+    return sorted(resolved, key=lambda issue: _sort_key(issue, settings))
+
+
+def _issue(data: IssueData, settings: IssueSettings) -> Issue:
+    return Issue(
+        number=data.number,
+        # Avoid escaping problems with zero-width space in cases like `\`.
+        summary=data.title.replace("\\`", "\\\N{ZERO WIDTH SPACE}`"),
+        milestone=data.milestone,
+        labels=tuple(data.labels),
+        type=_type(data),
+        priority=_priority(data, settings.priorities),
+        url=f"https://github.com/{settings.repository}/issues/{data.number}",
+    )
+
+
+def _type(data: IssueData) -> str:
+    if data.type is not None:
+        return data.type.lower()
+    for label in data.labels:
+        if label in ("bug", "enhancement", "task"):
+            return label
+    return NOT_SET
+
+
+def _priority(data: IssueData, priorities: dict[str, str]) -> str:
+    value = data.priority_field
+    if value:
+        try:
+            return priorities[value.lower()]
+        except KeyError:
+            print(
+                f"Warning: Issue #{data.number} has unknown Priority field "
+                f"value '{value}'.",
+                file=sys.stderr,
+            )
+    for label in data.labels:
+        if label in ["priority: " + priority for priority in PRIORITIES]:
+            return label.split(": ")[1]
+    return NOT_SET
+
+
+def _release_notes_comments(data: IssueData) -> tuple[str, ...]:
+    texts = []
+    for comment in data.comments:
+        text = remove_release_notes_marker(comment.body)
+        if not text:
+            continue
+        if comment.author_association not in RELEASE_NOTES_AUTHORS:
+            print(
+                f"Warning: Issue #{data.number} has a release notes comment "
+                f"by '{comment.author}', who is not an owner, member or "
+                f"collaborator of the repository. It is ignored.",
+                file=sys.stderr,
+            )
+            continue
+        texts.append(text)
+    return tuple(texts)
+
+
+def _sort_key(issue: Issue, settings: IssueSettings) -> tuple[int, int, str]:
+    if settings.type_order:
+        try:
+            type_order = settings.type_order.index(issue.type)
+        except ValueError:
+            message = (
+                f"Issue type '{issue.type}' not found in custom "
+                f"order: {list(settings.type_order)}."
+            )
+            raise ValueError(message)
+    else:
+        first_letter = issue.type[0] if issue.type != NOT_SET else "z"
+        type_order = TYPE_ORDER_LIST.index(first_letter)
+    return (PRIORITIES.index(issue.priority), type_order, issue.id)
 
 
 RELEASE_NOTES_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
@@ -101,100 +289,3 @@ class DisplayNames:
             return f"{name} ({match.group()})" if name else match.group()
 
         return self.MENTION.sub(resolve, text)
-
-
-@total_ordering
-class Issue:
-    NOT_SET = "---"
-    PRIORITIES: ClassVar[list[str]] = ["critical", "high", "medium", "low", NOT_SET]
-
-    def __init__(
-        self,
-        issue: IssueData,
-        repository: str,
-        type_order: list[str] | None = None,
-        priority_mapping: dict[str, str] | None = None,
-    ) -> None:
-        self.id = f"#{issue.number}"
-        self.milestone = issue.milestone
-        # Avoid escaping problems with zero-width space in cases like `\`.
-        self.summary = issue.title.replace("\\`", "\\\N{ZERO WIDTH SPACE}`")
-        self.labels = list(issue.labels)
-        self.url = f"https://github.com/{repository}/issues/{issue.number}"
-        self.type = self._get_type(issue)
-        self.priority = self._get_priority(
-            issue, {**PRIORITY_FIELD_MAPPING, **(priority_mapping or {})}
-        )
-        self._custom_type_order = type_order
-        self.release_notes_comments: list[str] = []
-
-    def _get_type(self, issue: IssueData) -> str:
-        if issue.type is not None:
-            return issue.type.lower()
-        label_types = ["bug", "enhancement", "task"]
-        for label in self.labels:
-            if label in label_types:
-                return label
-        return self.NOT_SET
-
-    @property
-    def preview(self) -> str | None:
-        for label in self.labels:
-            if label.startswith(("alpha ", "beta ", "rc ")):
-                return label
-        return None
-
-    def _get_priority(self, issue: IssueData, priority_mapping: dict[str, str]) -> str:
-        value = issue.priority_field
-        if value:
-            try:
-                return priority_mapping[value.lower()]
-            except KeyError:
-                print(
-                    f"Warning: Issue {self.id} has unknown Priority field "
-                    f"value '{value}'.",
-                    file=sys.stderr,
-                )
-        priorities = ["priority: " + prio for prio in self.PRIORITIES]
-        for label in self.labels:
-            if label in priorities:
-                return label.split(": ")[1]
-        return self.NOT_SET
-
-    def included_in_release_notes(self, version: Version) -> bool:
-        if self.type == "task":
-            return False
-        if "no notes" in self.labels:
-            return False
-        return version.is_included(self)
-
-    @property
-    def _type_order(self) -> int:
-        if self._custom_type_order:
-            try:
-                return self._custom_type_order.index(self.type)
-            except ValueError:
-                message = (
-                    f"Issue type '{self.type}' not found in custom "
-                    f"order: {self._custom_type_order}."
-                )
-                raise ValueError(message)
-        firsts_letter = self.type[0] if self.type != self.NOT_SET else "z"
-        return TYPE_ORDER_LIST.index(firsts_letter)
-
-    @property
-    def sort_key(self) -> tuple[int, int, str]:
-        return (
-            self.PRIORITIES.index(self.priority),
-            self._type_order,
-            self.id,
-        )
-
-    def __eq__(self, other: object) -> bool:
-        return isinstance(other, Issue) and self.id == other.id
-
-    def __lt__(self, other: "Issue") -> bool:
-        return self.sort_key < other.sort_key
-
-    def __str__(self) -> str:
-        return f"{self.id} {self.summary}"
