@@ -111,7 +111,8 @@ RESET = {"x-ratelimit-reset": "1798200000"}  # 2026-12-25 12:00:00 UTC
 
 @pytest.mark.parametrize("status", [403, 429])
 def test_rate_limit_status_says_when_it_resets(respond, status):
-    respond(FakeResponse(status, json={"message": "rate limit"}, headers=RESET))
+    headers = {"x-ratelimit-remaining": "0", **RESET}
+    respond(FakeResponse(status, json={"message": "rate limit"}, headers=headers))
     assert exit_message() == (
         "GitHub rate limit hit. It resets at 2026-12-25 12:00:00 UTC."
     )
@@ -130,7 +131,7 @@ def test_rate_limited_error_says_when_it_resets(respond):
 
 
 def test_rate_limit_without_reset_header(respond):
-    respond(FakeResponse(403, json={"message": "rate limit"}))
+    respond(FakeResponse(429, json={"message": "rate limit"}))
     assert exit_message() == (
         "GitHub rate limit hit. GitHub did not say when it resets."
     )
@@ -213,4 +214,27 @@ def test_other_errors_end_the_run_when_not_found_is_let_through(respond):
         "GitHub GraphQL request failed:\n"
         "- Could not resolve to a RepositoryOwner with the login of 'nobody'.\n"
         "- Boom"
+    )
+
+
+def test_secondary_rate_limit_is_a_rate_limit(respond):
+    respond(
+        FakeResponse(403, json={"message": "secondary"}, headers={"retry-after": "60"})
+    )
+    assert exit_message() == (
+        "GitHub rate limit hit. GitHub did not say when it resets."
+    )
+
+
+def test_forbidden_without_rate_limit_is_lack_of_access(respond):
+    respond(
+        FakeResponse(
+            403,
+            json={"message": "Resource protected by organization SAML enforcement."},
+            headers={"x-ratelimit-remaining": "4999", **RESET},
+        )
+    )
+    assert exit_message() == (
+        "The GitHub token lacks access needed for this request:\n"
+        f"- Resource protected by organization SAML enforcement.\n{TOKEN_HELP}"
     )

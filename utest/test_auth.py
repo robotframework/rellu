@@ -19,8 +19,6 @@ class FakeGithub:
         milestone = SimpleNamespace(title="v1.0")
         return SimpleNamespace(
             full_name=name,
-            get_labels=list,
-            create_label=lambda name, color, description: None,
             get_milestones=lambda state: [milestone],
             get_issues=lambda milestone, state: [],
         )
