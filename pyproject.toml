@@ -34,6 +34,7 @@ Changelog = "https://github.com/robotframework/rellu/tree/main/doc"
 
 [dependency-groups]
 dev = [
+    "approvaltests-minimal>=21.1.3",
     "mypy",
     "pytest",
     "pytest-cov",
@@ -52,6 +53,11 @@ module-root = ""
 
 [tool.ruff]
 include = ["rellu/**/*.py", "tasks.py", "utest/**/*.py"]
+
+[tool.pytest.ini_options]
+# The ApprovalTests plugin is not needed. Loaded at startup, it would let
+# ApprovalTests download helper scripts before utest/conftest.py turns that off.
+addopts = ["-p", "no:approvaltests_pytest"]
 
 [tool.mypy]
 python_version = "3.11"

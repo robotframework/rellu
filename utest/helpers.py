@@ -1,5 +1,6 @@
-"""Test helpers shared by the tests that start from IssueData."""
+"""Test helpers shared by the release notes tests."""
 
+from rellu.issue import Issue
 from rellu.milestone import Comment, IssueData
 
 
@@ -42,3 +43,19 @@ class FakeDisplayNames:
     @property
     def logins(self):
         return [login for logins, _ in self.lookups for login in logins]
+
+
+def listed_issue(
+    number=1, type="bug", priority="---", labels=(), comments=(), summary=None
+):
+    """An issue as the release notes list it, for tests of the rendering."""
+    return Issue(
+        number=number,
+        summary=summary or f"Issue {number}",
+        milestone="v1.0",
+        labels=tuple(labels),
+        type=type,
+        priority=priority,
+        url=f"https://github.com/org/repo/issues/{number}",
+        release_notes_comments=tuple(comments),
+    )

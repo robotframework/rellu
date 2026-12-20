@@ -1,0 +1,28 @@
+# Notes 1.0b1
+
+Intro
+
+## Most important enhancements
+
+**EXPLAIN** or remove these.
+
+### Issue 1 ([#1](https://github.com/org/repo/issues/1), alpha 1)
+
+## Other notable changes
+
+**EXPLAIN** or remove these.
+
+### Issue 3 ([#3](https://github.com/org/repo/issues/3), beta 1)
+
+Explained.
+
+## Full list of fixes and enhancements
+
+| ID | Type | Priority | Summary | Added |
+|---|---|---|---|---|
+| [#1](https://github.com/org/repo/issues/1) | enhancement | high | Issue 1 | alpha 1 |
+| [#2](https://github.com/org/repo/issues/2) | bug | medium | Issue 2 | beta 1 |
+| [#3](https://github.com/org/repo/issues/3) | bug | --- | Issue 3 | beta 1 |
+
+Altogether 3 issues. View on the [issue tracker](https://github.com/org/repo/issues?q=milestone%3Av1.0).
+

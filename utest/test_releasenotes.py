@@ -1,12 +1,173 @@
+import datetime
 import io
+import re
 
 import pytest
+from approvaltests import verify
 from invoke.exceptions import Exit
 
 from rellu import milestone
 from rellu.releasenotes import ReleaseNotesGenerator
 from rellu.version import Version
-from utest.helpers import FakeDisplayNames, comment, issue_data
+from utest.helpers import FakeDisplayNames, comment, issue_data, listed_issue
+
+DATE = datetime.date(2026, 12, 20)
+
+
+def render(*issues, version="1.0", title="Notes {version}", intro="Intro", **config):
+    generator = ReleaseNotesGenerator("org/repo", title, intro, **config)
+    return generator._render(list(issues), Version(version), DATE)
+
+
+def section(notes, header):
+    return notes.split(f"## {header}\n")[1].split("\n## ")[0]
+
+
+def headers(notes):
+    return [line for line in notes.splitlines() if line.startswith("## ")]
+
+
+def link(number):
+    return f"[#{number}](https://github.com/org/repo/issues/{number})"
+
+
+def test_release_notes_of_a_release():
+    issues = [
+        listed_issue(
+            1,
+            "bug",
+            "critical",
+            comments=["Fixes a crash in #7.\n\nThanks @alice!"],
+        ),
+        listed_issue(2, "enhancement", "high", labels=["backwards incompatible"]),
+        listed_issue(3, "enhancement", "medium", labels=["deprecation"]),
+        listed_issue(
+            4,
+            "enhancement",
+            "low",
+            labels=["acknowledge"],
+            comments=["Thanks Alice Smith (@alice) for the idea."],
+        ),
+        listed_issue(5, "bug", "low", comments=["Worth a mention."]),
+        listed_issue(6, "bug", summary="Plain fix"),
+    ]
+    verify(
+        render(
+            *issues,
+            intro="Rellu {version} was released on {date}.",
+            default_targets=["[Robot Framework]: https://robotframework.org"],
+        )
+    )
+
+
+def test_release_notes_of_a_preview_release():
+    issues = [
+        listed_issue(1, "enhancement", "high", labels=["alpha 1"]),
+        listed_issue(2, "bug", "medium", labels=["beta 1"]),
+        listed_issue(3, "bug", labels=["beta 1"], comments=["Explained."]),
+    ]
+    verify(render(*issues, version="1.0b1"))
+
+
+def test_intro_gets_version_and_date_without_zero_padding():
+    generator = ReleaseNotesGenerator("org/repo", "T", "{version} on {date}.")
+    notes = generator._render([], Version("1.0"), datetime.date(2026, 12, 6))
+    assert notes.startswith("# T\n\n1.0 on Sunday December 6, 2026.\n\n")
+
+
+def test_explained_section_gives_each_issue_a_heading():
+    notes = render(
+        listed_issue(2, priority="critical"), listed_issue(1, priority="high")
+    )
+    assert section(notes, "Most important enhancements") == (
+        "\n**EXPLAIN** or remove these.\n\n"
+        f"### Issue 2 ({link(2)})\n\n"
+        f"### Issue 1 ({link(1)})\n"
+    )
+
+
+def test_most_important_enhancements_are_critical_and_high_priority():
+    priorities = ["critical", "high", "medium", "low", "---"]
+    notes = render(*(listed_issue(n, priority=p) for n, p in enumerate(priorities, 1)))
+    highlights = section(notes, "Most important enhancements")
+    assert [n for n in range(1, 6) if f"### Issue {n} " in highlights] == [1, 2]
+
+
+def test_release_notes_comments_are_written_under_the_issue_heading():
+    notes = render(
+        listed_issue(1, priority="high", comments=["First.\n\n- A\n- B", "Second."])
+    )
+    assert section(notes, "Most important enhancements") == (
+        "\n**EXPLAIN** or remove these.\n\n"
+        f"### Issue 1 ({link(1)})\n\n"
+        "First.\n\n- A\n- B\n\nSecond.\n"
+    )
+
+
+def test_other_notable_changes_has_commented_issues_from_no_other_section():
+    notes = render(
+        listed_issue(1, comments=["Worth a mention."]),
+        listed_issue(2, labels=["acknowledge"], comments=["Thanks."]),
+        listed_issue(3),
+    )
+    assert section(notes, "Other notable changes") == (
+        "\n**EXPLAIN** or remove these.\n\n"
+        f"### Issue 1 ({link(1)})\n\n"
+        "Worth a mention.\n"
+    )
+    assert headers(notes) == [
+        "## Acknowledgements",
+        "## Other notable changes",
+        "## Full list of fixes and enhancements",
+    ]
+
+
+def test_issue_in_several_sections_repeats_its_release_notes_comments():
+    labels = ["backwards incompatible"]
+    notes = render(listed_issue(4, priority="high", labels=labels, comments=["Twice."]))
+    for header in "Most important enhancements", "Backwards incompatible changes":
+        assert section(notes, header).endswith(f"### Issue 4 ({link(4)})\n\nTwice.\n")
+
+
+def test_issue_table_lists_every_issue():
+    notes = render(listed_issue(1, "bug", "high"))
+    assert section(notes, "Full list of fixes and enhancements") == (
+        "\n| ID | Type | Priority | Summary |\n"
+        "|---|---|---|---|\n"
+        f"| {link(1)} | bug | high | Issue 1 |\n"
+        "\n"
+        "Altogether 1 issue. View on the [issue tracker]"
+        "(https://github.com/org/repo/issues?q=milestone%3Av1.0).\n"
+        "\n"
+    )
+    assert "Altogether 2 issues." in render(listed_issue(1), listed_issue(2))
+
+
+def test_preview_release_shows_when_each_issue_was_added():
+    issue = listed_issue(1, priority="high", labels=["beta 1"])
+    preview = render(issue, version="1.0b1")
+    assert f"### Issue 1 ({link(1)}, beta 1)\n" in preview
+    assert f"| {link(1)} | bug | high | Issue 1 | beta 1 |\n" in preview
+    final = render(issue)
+    assert f"### Issue 1 ({link(1)})\n" in final
+    assert f"| {link(1)} | bug | high | Issue 1 |\n" in final
+
+
+def test_issue_references_are_linked_everywhere():
+    notes = render(
+        listed_issue(1, summary="Fix #2", comments=["See #3."]),
+        title="Notes for #4",
+        intro="Follows #5.",
+        default_targets=["Target #6"],
+    )
+    for number in range(1, 7):
+        assert link(number) in notes
+    assert re.findall(r"(?<!\[)#\d", notes) == []
+
+
+def test_default_targets_end_the_release_notes():
+    notes = render(default_targets=["[a]: https://a", "[b]: https://b"])
+    assert notes.endswith(").\n\n[a]: https://a\n[b]: https://b\n")
 
 
 class FakeMilestone(FakeDisplayNames):
@@ -42,24 +203,10 @@ def generate_release_notes(fake_milestone, issues=(), users=None, **config):
     return output.getvalue()
 
 
-def table_row(notes, number):
-    link = f"[#{number}](https://github.com/org/repo/issues/{number})"
-    [row] = [line for line in notes.splitlines() if line.startswith(f"| {link} |")]
-    return row.removeprefix(f"| {link} | ")
-
-
-def test_priority_mapping_to_unknown_priority_is_rejected():
-    with pytest.raises(Exit):
-        ReleaseNotesGenerator("o/r", "T", "I", priority_mapping={"p0": "urgent"})
-
-
-def section(notes, header):
-    return notes.split(f"## {header}\n")[1].split("\n## ")[0]
-
-
-def explanation(notes, header, number):
-    heading = f"### Issue {number} ([#{number}](https://github.com/org/repo/issues/{number}))\n\n"
-    return section(notes, header).split(heading)[1].split("\n### ")[0]
+def test_release_notes_are_written_to_the_stream(fake_milestone):
+    notes = generate_release_notes(fake_milestone, [issue_data(labels=["bug"])])
+    assert notes.startswith("# Title\n\nIntro\n\n")
+    assert f"| {link(1)} | bug | --- | Issue 1 |\n" in notes
 
 
 def test_release_notes_written_to_formatted_path(fake_milestone, tmp_path, capsys):
@@ -72,95 +219,24 @@ def test_release_notes_written_to_formatted_path(fake_milestone, tmp_path, capsy
     assert capsys.readouterr().out == f"{path}\n"
 
 
-def test_custom_priority_mapping(fake_milestone):
-    issues = [issue_data(labels=["bug"], priority="P0")]
-    notes = generate_release_notes(
-        fake_milestone, issues, priority_mapping={"P0": "critical"}
+def test_rendering_failure_leaves_existing_file_untouched(fake_milestone, tmp_path):
+    fake_milestone.issues.append(issue_data())
+    path = tmp_path / "notes.md"
+    path.write_text("Edited release notes.")
+    generator = ReleaseNotesGenerator("org/repo", "Title", "Intro with a stray {")
+    with pytest.raises(ValueError):
+        generator.generate(Version("1.0"), file=path, token="token")
+    assert path.read_text() == "Edited release notes."
+
+
+def test_development_version_has_no_release_notes(fake_milestone):
+    generator = ReleaseNotesGenerator("org/repo", "Title", "Intro")
+    with pytest.raises(Exit) as error:
+        generator.generate(Version("1.0.dev1"), file=io.StringIO(), token="token")
+    assert error.value.message == (
+        "Cannot create release notes for development version '1.0.dev1'."
     )
-    assert "| bug | critical | Issue 1 |" in notes
-
-
-def test_most_important_enhancements_include_priority_field_issues(fake_milestone):
-    issues = [
-        issue_data(1, labels=["enhancement"], priority="Urgent"),
-        issue_data(2, labels=["enhancement", "priority: high"]),
-        issue_data(3, labels=["enhancement"], priority="Low"),
-    ]
-    notes = generate_release_notes(fake_milestone, issues)
-    highlights = section(notes, "Most important enhancements")
-    assert "Issue 1" in highlights
-    assert "Issue 2" in highlights
-    assert "Issue 3" not in highlights
-
-
-def test_explained_section_gives_each_issue_a_heading(fake_milestone):
-    issues = [
-        issue_data(1, labels=["enhancement", "priority: high"]),
-        issue_data(2, labels=["bug", "priority: critical"]),
-    ]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert section(notes, "Most important enhancements") == (
-        "\n**EXPLAIN** or remove these.\n\n"
-        "### Issue 2 ([#2](https://github.com/org/repo/issues/2))\n\n"
-        "### Issue 1 ([#1](https://github.com/org/repo/issues/1))\n"
-    )
-
-
-def test_release_notes_comment_is_written_under_issue_heading(fake_milestone):
-    comments = [
-        comment("Not for the notes."),
-        comment("Thanks to everyone.\n\n- First\n- Second\n\n#releasenotes"),
-    ]
-    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert section(notes, "Most important enhancements") == (
-        "\n**EXPLAIN** or remove these.\n\n"
-        "### Issue 1 ([#1](https://github.com/org/repo/issues/1))\n\n"
-        "Thanks to everyone.\n\n- First\n- Second\n"
-    )
-
-
-def test_other_notable_changes_has_commented_issues_from_no_other_section(
-    fake_milestone,
-):
-    comments = [comment("Worth a mention. #releasenotes")]
-    issues = [
-        issue_data(1, labels=["bug"], comments=comments),
-        issue_data(2, labels=["bug", "acknowledge"], comments=comments),
-        issue_data(3, labels=["bug"]),
-    ]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert section(notes, "Other notable changes") == (
-        "\n**EXPLAIN** or remove these.\n\n"
-        "### Issue 1 ([#1](https://github.com/org/repo/issues/1))\n\n"
-        "Worth a mention.\n"
-    )
-    headers = [line for line in notes.splitlines() if line.startswith("## ")]
-    assert headers == [
-        "## Acknowledgements",
-        "## Other notable changes",
-        "## Full list of fixes and enhancements",
-    ]
-
-
-def test_issue_in_several_sections_repeats_its_release_notes_comments(fake_milestone):
-    comments = [comment("Explained twice. #releasenotes")]
-    labels = ["enhancement", "priority: high", "backwards incompatible"]
-    notes = generate_release_notes(
-        fake_milestone, [issue_data(4, labels=labels, comments=comments)]
-    )
-    for header in "Most important enhancements", "Backwards incompatible changes":
-        assert explanation(notes, header, 4) == "Explained twice.\n"
-
-
-def test_issues_are_listed_in_the_table(fake_milestone):
-    issues = [
-        issue_data(1, labels=["bug"]),
-        issue_data(2, labels=["bug", "priority: high"]),
-    ]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert table_row(notes, 2) == "bug | high | Issue 2 |"
-    assert "Altogether 2 issues." in notes
+    assert fake_milestone.reads == []
 
 
 def test_milestone_of_the_version_is_read_with_the_token(fake_milestone):
@@ -170,20 +246,24 @@ def test_milestone_of_the_version_is_read_with_the_token(fake_milestone):
     assert fake_milestone.lookups == [(["alice"], "token")]
 
 
-def test_custom_type_order_orders_the_table(fake_milestone):
-    issues = [issue_data(1, labels=["bug"]), issue_data(2, labels=["enhancement"])]
+def test_priority_mapping_to_unknown_priority_is_rejected():
+    with pytest.raises(Exit):
+        ReleaseNotesGenerator("o/r", "T", "I", priority_mapping={"p0": "urgent"})
+
+
+def test_custom_priority_mapping_and_type_order_are_used(fake_milestone):
+    issues = [
+        issue_data(1, labels=["bug"], priority="P0"),
+        issue_data(2, labels=["enhancement"], priority="P0"),
+    ]
     notes = generate_release_notes(
-        fake_milestone, issues, type_order=["enhancement", "bug"]
+        fake_milestone,
+        issues,
+        priority_mapping={"P0": "critical"},
+        type_order=["enhancement", "bug"],
     )
     rows = [line for line in notes.splitlines() if line.startswith("| [#")]
-    assert [row.split(" | ")[1] for row in rows] == ["enhancement", "bug"]
-
-
-def test_rendering_failure_leaves_existing_file_untouched(fake_milestone, tmp_path):
-    fake_milestone.issues.append(issue_data())
-    path = tmp_path / "notes.md"
-    path.write_text("Edited release notes.")
-    generator = ReleaseNotesGenerator("org/repo", "Title", "Intro with a stray {")
-    with pytest.raises(ValueError):
-        generator.generate(Version("1.0"), file=path, token="token")
-    assert path.read_text() == "Edited release notes."
+    assert rows == [
+        f"| {link(2)} | enhancement | critical | Issue 2 |",
+        f"| {link(1)} | bug | critical | Issue 1 |",
+    ]

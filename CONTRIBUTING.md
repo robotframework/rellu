@@ -82,6 +82,17 @@ recording, so the cassettes do not contain the token. Review the changed
 cassettes with `git diff`, and commit them as a separate change explaining
 why they were re-recorded.
 
+Tests of whole release notes compare the rendered text with approved files
+in `utest/approved_files/` using
+[ApprovalTests](https://github.com/approvals/ApprovalTests.Python). When the
+text differs, the test fails, writes what it got next to the approved file
+as a `.received.txt` file and opens a diff tool if it finds one. If the
+change is intended, approve it by copying the received file over the
+approved one, or with the diff tool. Review changed approved files with
+`git diff` like cassettes. ApprovalTests' pytest plugin is turned off and
+its helper script downloads are disabled in `utest/conftest.py`, so tests
+make no network requests.
+
 Project tasks are implemented with [Invoke](https://www.pyinvoke.org) in
 `tasks.py`. List them with `uv run invoke --list`.
 
