@@ -18,17 +18,14 @@ import sys
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
+from dataclasses import dataclass
 from functools import total_ordering
 from pathlib import Path
 from typing import Any, ClassVar, TextIO
 
-from github import Github, UnknownObjectException
-from github.Issue import Issue as GitHubIssue
-from github.Milestone import Milestone
-from github.Repository import Repository
 from invoke.exceptions import Exit
 
-from .repo import get_github, resolve_token
+from .repo import graphql, require_token
 from .version import Version
 
 TYPE_ORDER_LIST = list(string.ascii_lowercase)
@@ -38,6 +35,92 @@ PRIORITY_FIELD_MAPPING = {
     "medium": "medium",
     "low": "low",
 }
+
+MILESTONES_QUERY = """
+query ($owner: String!, $name: String!, $title: String!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    milestones(query: $title, first: 100, after: $cursor) {
+      nodes { number title }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}
+"""
+
+ISSUES_QUERY = """
+query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    milestone(number: $number) {
+      issues(first: 100, after: $cursor) {
+        nodes {
+          number
+          title
+          labels(first: 100) { nodes { name } }
+          issueType { name }
+          issueFieldValues(first: 100) {
+            nodes {
+              ... on IssueFieldSingleSelectValue {
+                name
+                field { ... on IssueFieldSingleSelect { name } }
+              }
+            }
+          }
+          comments(first: 100) {
+            nodes { body authorAssociation author { login } }
+          }
+        }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}
+"""
+
+PULL_REQUESTS_QUERY = """
+query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    milestone(number: $number) {
+      pullRequests(first: 100, after: $cursor) {
+        nodes {
+          number
+          title
+          labels(first: 100) { nodes { name } }
+        }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}
+"""
+
+# One aliased `repositoryOwner` per mentioned login: organizations can be
+# mentioned too. Aliases are generated, because a login is not always a valid
+# GraphQL name, and the logins are passed as variables.
+USERS_QUERY = "query ({variables}) {{\n{lookups}\n}}\n"
+USER_LOOKUP = (
+    "  {alias}: repositoryOwner(login: ${alias}) "
+    "{{ ... on User {{ name }} ... on Organization {{ name }} }}"
+)
+
+
+@dataclass(frozen=True)
+class Comment:
+    body: str
+    author: str
+    author_association: str
+
+
+@dataclass(frozen=True)
+class IssueData:
+    """An issue or a pull request in a milestone, as release notes use it."""
+
+    number: int
+    title: str
+    milestone: str
+    labels: tuple[str, ...]
+    type: str | None = None
+    priority: str | None = None
+    comments: tuple[Comment, ...] = ()
 
 
 class ReleaseNotesGenerator:
@@ -83,18 +166,7 @@ class ReleaseNotesGenerator:
             raise Exit(
                 f"Cannot create release notes for development version '{version}'."
             )
-        token = resolve_token(token)
-        if not token:
-            print(
-                "Warning: No GitHub token given. Issue field values, such as "
-                "the Priority field, are not visible without a token, so "
-                "priority labels are used instead. Private organization "
-                "members are not recognized either, so their release notes "
-                "comments are ignored. Anonymous requests also have a low "
-                "rate limit, which fetching comments and user names can use "
-                "up. Give a token or set GITHUB_TOKEN.",
-                file=sys.stderr,
-            )
+        token = require_token(token)
         issues = self._get_issues(version, token)
         with self._output_enabled(file, version):
             self._write_intro(version)
@@ -102,26 +174,42 @@ class ReleaseNotesGenerator:
             self._write_issue_table(issues, version)
             self._write_targets(issues)
 
-    def _get_issues(self, version: Version, token: str | None) -> list["Issue"]:
-        github = get_github(token)
-        repository = github.get_repo(self.repository)
-        names = DisplayNames(github)
-        issues = self._get_issues_in_milestone(repository, version, names)
+    def _get_issues(self, version: Version, token: str) -> list["Issue"]:
+        owner, _, name = self.repository.partition("/")
+        variables: dict[str, Any] = {"owner": owner, "name": name}
+        number = self._get_milestone(version, variables, token)
+        variables["number"] = number
+        data = [
+            *(
+                _parse_issue(node, version.milestone)
+                for node in _paged(ISSUES_QUERY, variables, token, "issues")
+            ),
+            *(
+                _parse_pull_request(node, version.milestone)
+                for node in _paged(
+                    PULL_REQUESTS_QUERY, variables, token, "pullRequests"
+                )
+            ),
+        ]
+        issues = list(self._get_issues_in_milestone(data, version))
+        names = DisplayNames.fetch(
+            [text for issue in issues for text in issue.release_notes_comments], token
+        )
+        for issue in issues:
+            issue.release_notes_comments = [
+                names.resolve_mentions(text) for text in issue.release_notes_comments
+            ]
         return sorted(issues)
 
     def _get_issues_in_milestone(
-        self, repository: Repository, version: Version, names: "DisplayNames"
+        self, issues: Iterable[IssueData], version: Version
     ) -> Iterator["Issue"]:
-        milestone = self._get_milestone(repository, version)
-        for data in repository.get_issues(milestone=milestone, state="all"):
+        for data in issues:
             issue = Issue(
-                data, repository.full_name, self._type_order, self._priority_mapping
+                data, self.repository, self._type_order, self._priority_mapping
             )
             if issue.included_in_release_notes(version):
-                issue.release_notes_comments = [
-                    names.resolve_mentions(text)
-                    for text in self._get_release_notes_comments(data)
-                ]
+                issue.release_notes_comments = self._get_release_notes_comments(data)
                 yield issue
             elif version.is_included(issue) and self._get_release_notes_comments(data):
                 print(
@@ -131,20 +219,16 @@ class ReleaseNotesGenerator:
                     file=sys.stderr,
                 )
 
-    def _get_release_notes_comments(self, issue: GitHubIssue) -> list[str]:
-        # Only comments on issues count, not on PRs. Read from the already
-        # fetched data, because `pull_request` would refetch the issue.
-        if not issue.comments or issue._rawData.get("pull_request"):
-            return []
+    def _get_release_notes_comments(self, issue: IssueData) -> list[str]:
         texts = []
-        for comment in issue.get_comments():
+        for comment in issue.comments:
             text = remove_release_notes_marker(comment.body)
             if not text:
                 continue
             if comment.author_association not in RELEASE_NOTES_AUTHORS:
                 print(
                     f"Warning: Issue #{issue.number} has a release notes comment "
-                    f"by '{comment.user.login}', who is not an owner, member or "
+                    f"by '{comment.author}', who is not an owner, member or "
                     f"collaborator of the repository. It is ignored.",
                     file=sys.stderr,
                 )
@@ -152,13 +236,17 @@ class ReleaseNotesGenerator:
             texts.append(text)
         return texts
 
-    def _get_milestone(self, repository: Repository, version: Version) -> Milestone:
-        for milestone in repository.get_milestones(state="all"):
-            if milestone.title == version.milestone:
-                return milestone
+    def _get_milestone(
+        self, version: Version, variables: dict[str, Any], token: str
+    ) -> int:
+        variables = {**variables, "title": version.milestone}
+        for milestone in _paged(MILESTONES_QUERY, variables, token, "milestones"):
+            if milestone["title"] == version.milestone:
+                number: int = milestone["number"]
+                return number
         raise Exit(
             f"Milestone '{version.milestone}' not found from "
-            f"repository '{repository.full_name}'."
+            f"repository '{self.repository}'."
         )
 
     @contextmanager
@@ -318,25 +406,83 @@ class DisplayNames:
         r"(?<![\w@/.-])@([a-z\d](?:[a-z\d]|-(?=[a-z\d]))*)(?![\w/@-])", re.IGNORECASE
     )
 
-    def __init__(self, github: Github) -> None:
-        self._github = github
-        self._names: dict[str, str | None] = {}
+    def __init__(self, names: dict[str, str | None]) -> None:
+        self._names = {login.lower(): name for login, name in names.items()}
+
+    @classmethod
+    def fetch(cls, texts: Iterable[str], token: str) -> "DisplayNames":
+        """Look up the names of the users mentioned in ``texts`` in one request."""
+        logins: dict[str, str] = {}
+        for text in texts:
+            for match in cls.MENTION.finditer(text):
+                logins.setdefault(match.group(1).lower(), match.group(1))
+        if not logins:
+            return cls({})
+        aliases = {f"u{index}": login for index, login in enumerate(logins.values())}
+        query = USERS_QUERY.format(
+            variables=", ".join(f"${alias}: String!" for alias in aliases),
+            lookups="\n".join(USER_LOOKUP.format(alias=alias) for alias in aliases),
+        )
+        data = graphql(query, aliases, token, allow_not_found=True)
+        return cls(
+            {login: (data[alias] or {}).get("name") for alias, login in aliases.items()}
+        )
 
     def resolve_mentions(self, text: str) -> str:
         def resolve(match: re.Match[str]) -> str:
-            name = self._get_name(match.group(1))
+            name = self._names.get(match.group(1).lower())
             return f"{name} ({match.group()})" if name else match.group()
 
         return self.MENTION.sub(resolve, text)
 
-    def _get_name(self, login: str) -> str | None:
-        key = login.lower()
-        if key not in self._names:
-            try:
-                self._names[key] = self._github.get_user(login).name
-            except UnknownObjectException:
-                self._names[key] = None
-        return self._names[key]
+
+def _paged(
+    query: str, variables: dict[str, Any], token: str, connection: str
+) -> Iterator[dict[str, Any]]:
+    """Yield the nodes of ``connection`` from all its pages."""
+    variables = {**variables, "cursor": None}
+    while True:
+        node = graphql(query, variables, token)["repository"]
+        page = node.get("milestone", node)[connection]
+        yield from page["nodes"]
+        if not page["pageInfo"]["hasNextPage"]:
+            return
+        variables["cursor"] = page["pageInfo"]["endCursor"]
+
+
+def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
+    priority = None
+    for value in node["issueFieldValues"]["nodes"]:
+        field = value.get("field") or {}
+        if field.get("name", "").lower() == "priority":
+            priority = value["name"]
+    issue_type = node["issueType"]
+    return IssueData(
+        number=node["number"],
+        title=node["title"],
+        milestone=milestone,
+        labels=tuple(label["name"] for label in node["labels"]["nodes"]),
+        type=issue_type["name"] if issue_type else None,
+        priority=priority,
+        comments=tuple(
+            Comment(
+                body=comment["body"],
+                author=(comment["author"] or {}).get("login", "ghost"),
+                author_association=comment["authorAssociation"],
+            )
+            for comment in node["comments"]["nodes"]
+        ),
+    )
+
+
+def _parse_pull_request(node: dict[str, Any], milestone: str) -> IssueData:
+    # Pull requests are listed in release notes, but their comments do not count.
+    return IssueData(
+        number=node["number"],
+        title=node["title"],
+        milestone=milestone,
+        labels=tuple(label["name"] for label in node["labels"]["nodes"]),
+    )
 
 
 @total_ordering
@@ -346,16 +492,16 @@ class Issue:
 
     def __init__(
         self,
-        issue: GitHubIssue,
+        issue: IssueData,
         repository: str,
         type_order: list[str] | None = None,
         priority_mapping: dict[str, str] | None = None,
     ) -> None:
         self.id = f"#{issue.number}"
-        self.milestone = issue.milestone.title
+        self.milestone = issue.milestone
         # Avoid escaping problems with zero-width space in cases like `\`.
         self.summary = issue.title.replace("\\`", "\\\N{ZERO WIDTH SPACE}`")
-        self.labels = [label.name for label in issue.get_labels()]
+        self.labels = list(issue.labels)
         self.url = f"https://github.com/{repository}/issues/{issue.number}"
         self.type = self._get_type(issue)
         self.priority = self._get_priority(
@@ -364,9 +510,9 @@ class Issue:
         self._custom_type_order = type_order
         self.release_notes_comments: list[str] = []
 
-    def _get_type(self, issue: GitHubIssue) -> str:
+    def _get_type(self, issue: IssueData) -> str:
         if issue.type is not None:
-            return issue.type.name.lower()
+            return issue.type.lower()
         label_types = ["bug", "enhancement", "task"]
         for label in self.labels:
             if label in label_types:
@@ -380,15 +526,8 @@ class Issue:
                 return label
         return None
 
-    def _get_priority(
-        self, issue: GitHubIssue, priority_mapping: dict[str, str]
-    ) -> str:
-        # Read from the already fetched data. `raw_data` would refetch the issue.
-        field_values = {
-            field.get("issue_field_name", "").lower(): self._field_value(field)
-            for field in issue._rawData.get("issue_field_values") or []
-        }
-        value = field_values.get("priority")
+    def _get_priority(self, issue: IssueData, priority_mapping: dict[str, str]) -> str:
+        value = issue.priority
         if value:
             try:
                 return priority_mapping[value.lower()]
@@ -403,12 +542,6 @@ class Issue:
             if label in priorities:
                 return label.split(": ")[1]
         return self.NOT_SET
-
-    @staticmethod
-    def _field_value(field: dict[str, Any]) -> Any:
-        # With single select fields, `value` is the option id, not its name.
-        option = field.get("single_select_option")
-        return option.get("name") if option else field.get("value")
 
     def included_in_release_notes(self, version: Version) -> bool:
         if self.type == "task":

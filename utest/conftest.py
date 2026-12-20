@@ -51,4 +51,20 @@ def vcr_config() -> dict[str, Any]:
     return {
         "filter_headers": ["authorization"],
         "before_record_response": drop_noisy_headers,
+        # Every request goes to the same GraphQL URL, so tell them apart by body.
+        "match_on": ["method", "scheme", "host", "port", "path", "query", "body"],
     }
+
+
+@pytest.fixture(autouse=True)
+def replay_token(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Give recorded tests a dummy token when they replay cassettes.
+
+    Live runs, which record, keep the real ``GITHUB_TOKEN``.
+    """
+    if request.node.get_closest_marker("vcr") is None:
+        return
+    if request.getfixturevalue("record_mode") == "none":
+        monkeypatch.setenv("GITHUB_TOKEN", "replay-token")

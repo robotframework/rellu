@@ -17,7 +17,6 @@ from datetime import UTC, datetime
 from typing import Any, NoReturn
 
 import requests
-from github import Auth, Github
 from invoke.exceptions import Exit
 
 GRAPHQL_URL = "https://api.github.com/graphql"
@@ -111,10 +110,6 @@ def graphql(
         _fail("GitHub GraphQL request failed:", errors)
     data: dict[str, Any] = body["data"]
     return data
-
-
-def get_github(token: str | None = None) -> Github:
-    return Github(auth=Auth.Token(token)) if token else Github()
 
 
 def _is_rate_limit(response: requests.Response) -> bool:

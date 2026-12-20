@@ -1,106 +1,185 @@
 import io
-from types import SimpleNamespace
 
 import pytest
-from github import UnknownObjectException
 from invoke.exceptions import Exit
 
 from rellu import releasenotes
-from rellu.releasenotes import Issue, ReleaseNotesGenerator
+from rellu.releasenotes import ReleaseNotesGenerator
 from rellu.version import Version
 
 
 def comment(body, author_association="MEMBER", login="someone"):
-    return SimpleNamespace(
-        body=body,
-        author_association=author_association,
-        user=SimpleNamespace(login=login),
-    )
+    return {
+        "body": body,
+        "authorAssociation": author_association,
+        "author": {"login": login},
+    }
 
 
-def github_issue(number=1, labels=(), fields=(), comments=(), pull_request=None):
-    field_values = [
-        {
-            "issue_field_name": name,
-            "data_type": "single_select",
-            "value": 1000 + index,
-            "single_select_option": {"id": 1000 + index, "name": value},
-        }
-        for index, (name, value) in enumerate(fields)
-    ]
-    return SimpleNamespace(
-        number=number,
-        milestone=SimpleNamespace(title="v1.0"),
-        title=f"Issue {number}",
-        type=None,
-        get_labels=lambda: [SimpleNamespace(name=label) for label in labels],
-        comments=len(comments),
-        get_comments=lambda: list(comments),
-        _rawData={
-            "number": number,
-            "issue_field_values": field_values,
-            "pull_request": pull_request,
+def single_select(field, option):
+    return {"name": option, "field": {"name": field}}
+
+
+def github_issue(number=1, labels=(), fields=(), comments=(), type=None, title=None):
+    return {
+        "number": number,
+        "title": title or f"Issue {number}",
+        "labels": {"nodes": [{"name": label} for label in labels]},
+        "issueType": {"name": type} if type else None,
+        "issueFieldValues": {
+            "nodes": [single_select(name, value) for name, value in fields]
         },
-    )
+        "comments": {"nodes": list(comments)},
+    }
 
 
-def test_priority_from_priority_field():
-    issue = Issue(github_issue(fields=[("Priority", "High")]), "org/repo")
-    assert issue.priority == "high"
+def github_pull_request(number=1, labels=(), title=None):
+    return {
+        "number": number,
+        "title": title or f"Issue {number}",
+        "labels": {"nodes": [{"name": label} for label in labels]},
+    }
 
 
-def test_urgent_priority_field_maps_to_critical():
-    issue = Issue(github_issue(fields=[("Priority", "Urgent")]), "org/repo")
-    assert issue.priority == "critical"
+class FakeGraphQL:
+    """Stands in for the request function with canned GraphQL responses."""
+
+    def __init__(
+        self,
+        issues=(),
+        pull_requests=(),
+        users=None,
+        milestones=("v1.0",),
+        page_size=100,
+    ):
+        self.issues = list(issues)
+        self.pull_requests = list(pull_requests)
+        self.users = users or {}
+        self.milestones = list(milestones)
+        self.page_size = page_size
+        self.requests = []
+        self.lookups = []
+
+    def __call__(self, query, variables, token, **kwargs):
+        self.requests.append((query, dict(variables), token, kwargs))
+        if query is releasenotes.MILESTONES_QUERY:
+            nodes = [
+                {"number": index + 1, "title": title}
+                for index, title in enumerate(self.milestones)
+                if variables["title"] in title
+            ]
+            return {"repository": {"milestones": self._page(nodes, variables)}}
+        if query is releasenotes.ISSUES_QUERY:
+            issues = self._page(self.issues, variables)
+            return {"repository": {"milestone": {"issues": issues}}}
+        if query is releasenotes.PULL_REQUESTS_QUERY:
+            pull_requests = self._page(self.pull_requests, variables)
+            return {"repository": {"milestone": {"pullRequests": pull_requests}}}
+        assert "repositoryOwner" in query
+        assert kwargs == {"allow_not_found": True}
+        self.lookups.extend(variables.values())
+        return {
+            alias: {"name": self.users[login]} if login in self.users else None
+            for alias, login in variables.items()
+        }
+
+    def _page(self, nodes, variables):
+        start = int(variables["cursor"] or 0)
+        end = start + self.page_size
+        return {
+            "nodes": nodes[start:end],
+            "pageInfo": {"hasNextPage": end < len(nodes), "endCursor": str(end)},
+        }
+
+    def queried(self, query):
+        return [variables for sent, variables, _, _ in self.requests if sent is query]
 
 
-def test_priority_from_label_when_field_not_set():
-    issue = Issue(github_issue(labels=["priority: low"]), "org/repo")
-    assert issue.priority == "low"
+def generate_release_notes(
+    monkeypatch, issues=(), pull_requests=(), users=None, fake=None, **config
+):
+    fake = fake or FakeGraphQL(issues, pull_requests, users)
+    monkeypatch.setattr(releasenotes, "graphql", fake)
+    output = io.StringIO()
+    generator = ReleaseNotesGenerator("org/repo", "Title", "Intro", **config)
+    generator.generate(Version("1.0"), file=output, token="token")
+    return output.getvalue()
 
 
-def test_priority_field_wins_over_priority_label():
-    github = github_issue(labels=["priority: low"], fields=[("Priority", "High")])
-    assert Issue(github, "org/repo").priority == "high"
+def table_row(notes, number):
+    link = f"[#{number}](https://github.com/org/repo/issues/{number})"
+    [row] = [line for line in notes.splitlines() if line.startswith(f"| {link} |")]
+    return row.removeprefix(f"| {link} | ")
 
 
-def test_priority_not_set_without_field_or_label():
-    assert Issue(github_issue(), "org/repo").priority == "---"
+def priority_of(monkeypatch, issue, **config):
+    notes = generate_release_notes(monkeypatch, [issue], **config)
+    return table_row(notes, issue["number"]).split(" | ")[1]
 
 
-def test_effort_field_is_ignored():
-    github = github_issue(fields=[("Effort", "High")])
-    assert Issue(github, "org/repo").priority == "---"
+def test_priority_from_priority_field(monkeypatch):
+    issue = github_issue(fields=[("Priority", "High")])
+    assert priority_of(monkeypatch, issue) == "high"
 
 
-def test_unknown_priority_option_warns_and_falls_back_to_label(capsys):
-    github = github_issue(
+def test_urgent_priority_field_maps_to_critical(monkeypatch):
+    issue = github_issue(fields=[("Priority", "Urgent")])
+    assert priority_of(monkeypatch, issue) == "critical"
+
+
+def test_priority_from_label_when_field_not_set(monkeypatch):
+    issue = github_issue(labels=["priority: low"])
+    assert priority_of(monkeypatch, issue) == "low"
+
+
+def test_priority_field_wins_over_priority_label(monkeypatch):
+    issue = github_issue(labels=["priority: low"], fields=[("Priority", "High")])
+    assert priority_of(monkeypatch, issue) == "high"
+
+
+def test_priority_not_set_without_field_or_label(monkeypatch):
+    assert priority_of(monkeypatch, github_issue()) == "---"
+
+
+def test_effort_field_is_ignored(monkeypatch):
+    issue = github_issue(fields=[("Effort", "High")])
+    assert priority_of(monkeypatch, issue) == "---"
+
+
+def test_unknown_priority_option_warns_and_falls_back_to_label(monkeypatch, capsys):
+    issue = github_issue(
         number=7, labels=["priority: low"], fields=[("Priority", "P0")]
     )
-    assert Issue(github, "org/repo").priority == "low"
+    assert priority_of(monkeypatch, issue) == "low"
     warning = capsys.readouterr().err
     assert "#7" in warning
     assert "P0" in warning
 
 
-def test_unknown_priority_option_without_label_is_not_set(capsys):
-    github = github_issue(fields=[("Priority", "P0")])
-    assert Issue(github, "org/repo").priority == "---"
+def test_unknown_priority_option_without_label_is_not_set(monkeypatch, capsys):
+    issue = github_issue(fields=[("Priority", "P0")])
+    assert priority_of(monkeypatch, issue) == "---"
     assert "label" not in capsys.readouterr().err
 
 
-def test_unknown_priority_option_warns_only_once(capsys):
-    issue = Issue(github_issue(fields=[("Priority", "P0")]), "org/repo")
-    assert [issue.priority, issue.priority] == ["---", "---"]
+def test_unknown_priority_option_warns_only_once(monkeypatch, capsys):
+    issue = github_issue(labels=["enhancement"], fields=[("Priority", "P0")])
+    priority_of(monkeypatch, issue)
     assert capsys.readouterr().err.count("Warning") == 1
 
 
-def test_cleared_priority_field_falls_back_to_label():
-    github = github_issue(labels=["priority: low"])
-    github._rawData["issue_field_values"] = [
-        {"issue_field_name": "Priority", "value": None, "single_select_option": None}
-    ]
-    assert Issue(github, "org/repo").priority == "low"
+def test_other_field_types_fall_back_to_label(monkeypatch):
+    issue = github_issue(labels=["priority: low"])
+    # Fields of a type the query has no fragment for come back as empty objects.
+    issue["issueFieldValues"]["nodes"] = [{}]
+    assert priority_of(monkeypatch, issue) == "low"
+
+
+def test_issue_type_wins_over_type_labels(monkeypatch):
+    issue = github_issue(labels=["bug"], type="Feature")
+    assert table_row(generate_release_notes(monkeypatch, [issue]), 1).startswith(
+        "feature | "
+    )
 
 
 def test_priority_mapping_to_unknown_priority_is_rejected():
@@ -112,44 +191,16 @@ def section(notes, header):
     return notes.split(f"## {header}\n")[1].split("\n## ")[0]
 
 
-def fake_github(issues, users=None, lookups=None):
-    milestone = SimpleNamespace(title="v1.0")
-    repository = SimpleNamespace(
-        full_name="org/repo",
-        get_milestones=lambda state: [milestone],
-        get_issues=lambda milestone, state: issues,
-    )
-
-    def get_user(login):
-        if lookups is not None:
-            lookups.append(login)
-        if login not in (users or {}):
-            raise UnknownObjectException(404)
-        return SimpleNamespace(login=login, name=users[login])
-
-    return SimpleNamespace(get_repo=lambda name: repository, get_user=get_user)
-
-
 def explanation(notes, header, number):
     heading = f"### Issue {number} ([#{number}](https://github.com/org/repo/issues/{number}))\n\n"
     return section(notes, header).split(heading)[1].split("\n### ")[0]
 
 
-def generate_release_notes(monkeypatch, issues, users=None, lookups=None, **config):
-    github = fake_github(issues, users, lookups)
-    monkeypatch.setattr(releasenotes, "get_github", lambda *args: github)
-    output = io.StringIO()
-    generator = ReleaseNotesGenerator("org/repo", "Title", "Intro", **config)
-    generator.generate(Version("1.0"), file=output)
-    return output.getvalue()
-
-
 def test_release_notes_written_to_formatted_path(monkeypatch, tmp_path, capsys):
-    github = fake_github([github_issue(labels=["bug"])])
-    monkeypatch.setattr(releasenotes, "get_github", lambda *args: github)
+    monkeypatch.setattr(releasenotes, "graphql", FakeGraphQL([github_issue()]))
     template = tmp_path / "notes-{version}.md"
     generator = ReleaseNotesGenerator("org/repo", "Title {version}", "Intro")
-    generator.generate(Version("1.0"), file=template)
+    generator.generate(Version("1.0"), file=template, token="token")
     path = tmp_path / "notes-1.0.md"
     assert path.read_text().startswith("# Title 1.0\n")
     assert capsys.readouterr().out == f"{path}\n"
@@ -302,26 +353,22 @@ def test_mentions_in_release_notes_comments_get_display_names(monkeypatch):
         github_issue(1, labels=["bug", "acknowledge"], comments=[comment(text)]),
         github_issue(2, labels=["bug", "acknowledge"], comments=[comment(text)]),
     ]
-    lookups: list[str] = []
-    notes = generate_release_notes(
-        monkeypatch,
-        issues,
-        users={"alice": "Alice Smith", "nameless": ""},
-        lookups=lookups,
-    )
+    fake = FakeGraphQL(issues, users={"alice": "Alice Smith", "nameless": ""})
+    notes = generate_release_notes(monkeypatch, fake=fake)
     assert explanation(notes, "Acknowledgements", 1) == (
         "Thanks Alice Smith (@alice), @nobody, @nameless and "
         "Alice Smith (@alice) again.\n"
         "Not @org/team nor foo@example.com.\n"
     )
-    assert sorted(lookups) == ["alice", "nameless", "nobody"]
+    assert sorted(fake.lookups) == ["alice", "nameless", "nobody"]
 
 
 def test_mentions_outside_release_notes_comments_are_left_alone(monkeypatch):
-    issue = github_issue(1, labels=["bug", "acknowledge"])
-    issue.title = "Fix @alice's bug"
-    notes = generate_release_notes(monkeypatch, [issue], users={"alice": "Alice"})
+    issue = github_issue(1, labels=["bug", "acknowledge"], title="Fix @alice's bug")
+    fake = FakeGraphQL([issue], users={"alice": "Alice"})
+    notes = generate_release_notes(monkeypatch, fake=fake)
     assert "### Fix @alice's bug" in notes
+    assert fake.lookups == []
 
 
 def test_comment_with_only_the_marker_adds_no_text(monkeypatch):
@@ -330,18 +377,15 @@ def test_comment_with_only_the_marker_adds_no_text(monkeypatch):
     assert "Other notable changes" not in notes
 
 
-def test_release_notes_comments_on_pull_requests_do_not_count(monkeypatch):
-    pull_request = {"url": "https://api.github.com/repos/org/repo/pulls/1"}
-    issues = [
-        github_issue(
-            1,
-            labels=["bug"],
-            comments=[comment("On a PR. #releasenotes")],
-            pull_request=pull_request,
-        )
-    ]
-    notes = generate_release_notes(monkeypatch, issues)
+def test_pull_requests_are_listed_but_their_comments_do_not_count(monkeypatch):
+    pull_request = github_pull_request(2, labels=["bug", "priority: high"])
+    pull_request["comments"] = {"nodes": [comment("On a PR. #releasenotes")]}
+    notes = generate_release_notes(
+        monkeypatch, [github_issue(1, labels=["bug"])], [pull_request]
+    )
     assert "On a PR." not in notes
+    assert table_row(notes, 2) == "bug | high | Issue 2 |"
+    assert "Altogether 2 issues." in notes
 
 
 def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(monkeypatch):
@@ -388,3 +432,107 @@ def test_space_separated_forms_are_not_markers(monkeypatch):
     issues = [github_issue(1, labels=["bug", "priority: high"], comments=comments)]
     notes = generate_release_notes(monkeypatch, issues)
     assert explanation(notes, "Most important enhancements", 1) == "The marker.\n"
+
+
+def test_issues_and_pull_requests_past_the_first_page_are_listed(monkeypatch):
+    issues = [github_issue(number, labels=["bug"]) for number in range(1, 6)]
+    pull_requests = [github_pull_request(number) for number in range(6, 9)]
+    fake = FakeGraphQL(issues, pull_requests)
+    fake.page_size = 2
+    notes = generate_release_notes(monkeypatch, fake=fake)
+    assert "Altogether 8 issues." in notes
+    for number in range(1, 9):
+        table_row(notes, number)
+    for query in releasenotes.ISSUES_QUERY, releasenotes.PULL_REQUESTS_QUERY:
+        cursors = [variables["cursor"] for variables in fake.queried(query)]
+        assert cursors == (
+            [None, "2", "4"] if query is releasenotes.ISSUES_QUERY else [None, "2"]
+        )
+
+
+def test_issues_are_fetched_from_the_milestone_with_the_exact_title(monkeypatch):
+    fake = FakeGraphQL([github_issue()], milestones=["v1.0.1", "v1.0", "v1.0rc"])
+    generate_release_notes(monkeypatch, fake=fake)
+    [lookup] = fake.queried(releasenotes.MILESTONES_QUERY)
+    assert lookup == {"owner": "org", "name": "repo", "title": "v1.0", "cursor": None}
+    numbers = [
+        variables["number"] for variables in fake.queried(releasenotes.ISSUES_QUERY)
+    ]
+    assert numbers == [2]
+
+
+def test_milestone_past_the_first_page_is_found(monkeypatch):
+    fake = FakeGraphQL(
+        [github_issue()], milestones=[f"v1.0.{n}" for n in range(5)] + ["v1.0"]
+    )
+    fake.page_size = 2
+    generate_release_notes(monkeypatch, fake=fake)
+    numbers = [
+        variables["number"] for variables in fake.queried(releasenotes.ISSUES_QUERY)
+    ]
+    assert numbers == [6]
+
+
+def test_missing_milestone_ends_the_run(monkeypatch):
+    fake = FakeGraphQL([github_issue()], milestones=["v1.0.1", "v2.0"])
+    with pytest.raises(Exit) as error:
+        generate_release_notes(monkeypatch, fake=fake)
+    assert error.value.message == (
+        "Milestone 'v1.0' not found from repository 'org/repo'."
+    )
+    assert fake.queried(releasenotes.ISSUES_QUERY) == []
+
+
+def test_every_request_uses_the_token(monkeypatch):
+    issue = github_issue(1, labels=["bug"], comments=[comment("@alice #releasenotes")])
+    fake = FakeGraphQL([issue], users={"alice": "Alice"})
+    generate_release_notes(monkeypatch, fake=fake)
+    assert {token for _, _, token, _ in fake.requests} == {"token"}
+    assert len(fake.requests) == 4
+
+
+def test_mentioned_users_are_looked_up_in_one_request(monkeypatch):
+    issues = [
+        github_issue(1, labels=["bug"], comments=[comment("@alice #releasenotes")]),
+        github_issue(
+            2, labels=["bug"], comments=[comment("@Bob and @ALICE #releasenotes")]
+        ),
+    ]
+    fake = FakeGraphQL(issues, users={"alice": "Alice", "Bob": "Bob Builder"})
+    notes = generate_release_notes(monkeypatch, fake=fake)
+    lookups = [
+        variables
+        for query, variables, _, _ in fake.requests
+        if "repositoryOwner" in query
+    ]
+    assert lookups == [{"u0": "alice", "u1": "Bob"}]
+    assert explanation(notes, "Other notable changes", 2) == (
+        "Bob Builder (@Bob) and Alice (@ALICE)\n"
+    )
+
+
+def test_mentioned_user_not_found_stays_a_plain_mention(monkeypatch):
+    issue = github_issue(
+        1, labels=["bug"], comments=[comment("Thanks @ghost-user. #releasenotes")]
+    )
+    notes = generate_release_notes(monkeypatch, [issue], users={})
+    assert explanation(notes, "Other notable changes", 1) == "Thanks @ghost-user.\n"
+
+
+def test_mentioned_organization_gets_its_name(monkeypatch):
+    issue = github_issue(
+        1, labels=["bug"], comments=[comment("Sponsored by @acme. #releasenotes")]
+    )
+    notes = generate_release_notes(monkeypatch, [issue], users={"acme": "Acme Inc."})
+    assert explanation(notes, "Other notable changes", 1) == (
+        "Sponsored by Acme Inc. (@acme).\n"
+    )
+
+
+def test_comment_by_deleted_user_is_reported_as_ghost(monkeypatch, capsys):
+    note = comment("Ghosted. #releasenotes", "NONE")
+    note["author"] = None
+    generate_release_notes(
+        monkeypatch, [github_issue(1, labels=["bug"], comments=[note])]
+    )
+    assert "by 'ghost'" in capsys.readouterr().err
