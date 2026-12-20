@@ -4,53 +4,25 @@ import pytest
 from invoke.exceptions import Exit
 
 from rellu import milestone
-from rellu.milestone import Comment, IssueData
 from rellu.releasenotes import ReleaseNotesGenerator
 from rellu.version import Version
+from utest.helpers import FakeDisplayNames, comment, issue_data
 
 
-def comment(body, author_association="MEMBER", login="someone"):
-    return Comment(body, login, author_association)
-
-
-def issue_data(number=1, labels=(), priority=None, comments=(), type=None, title=None):
-    return IssueData(
-        number=number,
-        title=title or f"Issue {number}",
-        milestone="v1.0",
-        labels=tuple(labels),
-        type=type,
-        priority_field=priority,
-        comments=tuple(comments),
-    )
-
-
-class FakeMilestone:
+class FakeMilestone(FakeDisplayNames):
     """Stands in for reading the milestone and display names from GitHub."""
 
     def __init__(self, issues=(), users=None):
+        super().__init__(users)
         self.issues = list(issues)
-        self.users = users or {}
         self.reads = []
-        self.lookups = []
 
     def read_milestone(self, repository, title, token):
         self.reads.append((repository, title, token))
         return list(self.issues)
 
     def display_names(self, logins, token):
-        logins = list(logins)
-        self.lookups.append((logins, token))
-        # Like the real lookup: each login once, as first written, case ignored.
-        names = {login.lower(): name for login, name in self.users.items()}
-        unique: dict[str, str] = {}
-        for login in logins:
-            unique.setdefault(login.lower(), login)
-        return {login: names.get(key) for key, login in unique.items()}
-
-    @property
-    def logins(self):
-        return [login for logins, _ in self.lookups for login in logins]
+        return self(logins, token)
 
 
 @pytest.fixture
