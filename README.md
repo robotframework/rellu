@@ -71,8 +71,6 @@ rellu authenticates to GitHub with a personal access token. Give it with the `to
 
 Initializing labels requires a token. Generating release notes works without one, but a token is **required** when the project uses issue fields, such as the **Priority** field, because anonymous requests cannot see issue field values. Without a token, rellu warns and uses priority labels only. A token is recommended anyway because anonymous requests are limited to 60 an hour, which fetching comments and user names can use up, and because anonymous requests do not see private organization membership, so release notes comments by private members would be ignored.
 
-Username/password authentication is deprecated and will be removed in rellu 3.0. Until then, a given password (the `password` argument or the `GITHUB_PASSWORD` environment variable) is used as the token and the username is ignored. A token wins over a password given the same way.
-
 ## 🤝 Contributing
 
 See [`CONTRIBUTING.md`](https://github.com/robotframework/rellu/blob/main/CONTRIBUTING.md) for how to set up a development environment and propose changes.

@@ -75,17 +75,15 @@ class ReleaseNotesGenerator:
     def generate(
         self,
         version: Version,
-        username: str | None = None,
-        password: str | None = None,
-        file: str | Path | TextIO = sys.stdout,
         *,
+        file: str | Path | TextIO = sys.stdout,
         token: str | None = None,
     ) -> None:
         if version.dev:
             raise Exit(
                 f"Cannot create release notes for development version '{version}'."
             )
-        token = resolve_token(token, password)
+        token = resolve_token(token)
         if not token:
             print(
                 "Warning: No GitHub token given. Issue field values, such as "

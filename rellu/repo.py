@@ -13,48 +13,15 @@
 # limitations under the License.
 
 import os
-import warnings
 
 from github import Auth, Github
 from github.Repository import Repository
 from invoke.exceptions import Exit
 
 
-def resolve_token(token: str | None = None, password: str | None = None) -> str | None:
-    """Resolve the GitHub token to use.
-
-    Explicit arguments win over environment variables, and a token wins over
-    a password from the same source. The order is the ``token`` argument,
-    the deprecated ``password`` argument, ``GITHUB_TOKEN`` and the deprecated
-    ``GITHUB_PASSWORD``. A password is used as the token. Username is not
-    needed with a token and is ignored.
-
-    Meant to be called directly by the public API function so that the
-    deprecation warning points to the caller's code.
-    """
-    if token:
-        return token
-    if password:
-        _warn_password_deprecated()
-        return password
-    token = os.getenv("GITHUB_TOKEN")
-    if token:
-        return token
-    password = os.getenv("GITHUB_PASSWORD")
-    if password:
-        _warn_password_deprecated()
-        return password
-    return None
-
-
-def _warn_password_deprecated() -> None:
-    warnings.warn(
-        "GitHub username/password is deprecated and will be removed in "
-        "rellu 3.0. The password is used as a token. Give a token or set "
-        "GITHUB_TOKEN instead.",
-        DeprecationWarning,
-        stacklevel=4,
-    )
+def resolve_token(token: str | None = None) -> str | None:
+    """Resolve the GitHub token: the ``token`` argument, then ``GITHUB_TOKEN``."""
+    return token or os.getenv("GITHUB_TOKEN") or None
 
 
 def get_github(token: str | None = None) -> Github:
