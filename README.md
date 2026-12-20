@@ -48,7 +48,7 @@ To be able to **automatically generate release notes**, the project's issue trac
 
 ### Release notes comments
 
-The release notes give each issue in the explained sections (*Most important enhancements*, *Backwards incompatible changes*, *Deprecated features*, *Acknowledgements* and *Other notable changes*) a level-3 heading. To write an explanation under the heading, add an issue comment that contains the **`#releasenotes`** marker:
+The release notes give each issue in the explained sections (*Most important enhancements*, *Backwards incompatible changes*, *Deprecated features* and *Acknowledgements*) a level-3 heading. To write an explanation under the heading, add an issue comment that contains the **`#releasenotes`** marker:
 
 ```markdown
 Thanks to @octocat for reporting the issue and fixing it in #43.
@@ -59,7 +59,7 @@ Thanks to @octocat for reporting the issue and fixing it in #43.
 * The marker can be anywhere in the comment, in any case and also in backticks. It can also be singular and have a `-` or `_` between the words, so `#releasenote`, `#release-notes` and `#release_note` work too. A letter, digit, `_`, `-` or `:` cannot follow it directly: `#releasenotes-foo` and `#releasenotes:` are not the marker, nor is `#release notes`, but `#releasenotes.` at the end of a sentence is. It is removed from the text, together with the surrounding whitespace and any line it leaves empty.
 * Only comments on the issue itself by the repository's **owners, members and collaborators** count. A release notes comment by someone else is ignored with a warning.
 * All release notes comments of an issue are included, oldest first. `@login` mentions in them become `First Last (@login)` when the user has a display name.
-* An issue that has a release notes comment but belongs to no other explained section is listed under *Other notable changes*.
+* An issue that has a release notes comment but belongs to no other explained section is listed under *Most important enhancements*.
 * Tasks and issues labelled `no notes` stay out of the release notes even with a release notes comment. rellu warns about them.
 
 ### GitHub token

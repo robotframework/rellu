@@ -45,11 +45,11 @@ An issue comment that contains the release notes marker. Its text, without the m
 _Avoid_: Notes comment, marked comment
 
 **Explained section**:
-A release notes section that gives each of its issues a heading for an explanation: Most important enhancements, Backwards incompatible changes, Deprecated features, Acknowledgements and Other notable changes. The full list of fixes and enhancements is not one.
+A release notes section that gives each of its issues a heading for an explanation: Most important enhancements, Backwards incompatible changes, Deprecated features and Acknowledgements. The full list of fixes and enhancements is not one.
 _Avoid_: Special section, highlighted section
 
-**Other notable changes**:
-The explained section for issues that have a release notes comment but belong to no other explained section.
+**Most important enhancements**:
+The explained section for critical and high priority issues, and for issues that have a release notes comment but belong to no other explained section.
 
 **Display name**:
 The name of a user or organization, written before a mention in a release notes comment as `Name (@login)`. A login with no name, or no account, stays a plain mention.

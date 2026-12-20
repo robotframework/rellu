@@ -111,20 +111,22 @@ def test_release_notes_comments_are_written_under_the_issue_heading():
     )
 
 
-def test_other_notable_changes_has_commented_issues_from_no_other_section():
+def test_most_important_enhancements_has_commented_issues_from_no_other_section():
     notes = render(
         listed_issue(1, release_notes_comments=["Worth a mention."]),
         listed_issue(2, labels=["acknowledge"], release_notes_comments=["Thanks."]),
         listed_issue(3),
+        listed_issue(4, priority="high"),
     )
-    assert section(notes, "Other notable changes") == (
+    assert section(notes, "Most important enhancements") == (
         "\n**EXPLAIN** or remove these.\n\n"
         f"### Issue 1 ({link(1)})\n\n"
-        "Worth a mention.\n"
+        "Worth a mention.\n\n"
+        f"### Issue 4 ({link(4)})\n"
     )
     assert headers(notes) == [
+        "## Most important enhancements",
         "## Acknowledgements",
-        "## Other notable changes",
         "## Full list of fixes and enhancements",
     ]
 

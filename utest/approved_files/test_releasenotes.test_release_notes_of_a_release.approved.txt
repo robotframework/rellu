@@ -14,6 +14,10 @@ Thanks @alice!
 
 ### Issue 2 ([#2](https://github.com/org/repo/issues/2))
 
+### Issue 5 ([#5](https://github.com/org/repo/issues/5))
+
+Worth a mention.
+
 ## Backwards incompatible changes
 
 **EXPLAIN** or remove these.
@@ -33,14 +37,6 @@ Thanks @alice!
 ### Issue 4 ([#4](https://github.com/org/repo/issues/4))
 
 Thanks Alice Smith (@alice) for the idea.
-
-## Other notable changes
-
-**EXPLAIN** or remove these.
-
-### Issue 5 ([#5](https://github.com/org/repo/issues/5))
-
-Worth a mention.
 
 ## Full list of fixes and enhancements
 

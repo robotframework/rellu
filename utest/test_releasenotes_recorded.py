@@ -184,6 +184,12 @@ Second release notes comment, with the marker in a different case.
 
 Added in beta 1.
 
+### Test: bug in no explained section with a release notes comment ({link(73)})
+
+# A heading inside the comment
+
+This bug is in no explained section, so it goes under Other notable changes.
+
 ## Backwards incompatible changes
 
 **EXPLAIN** or remove these.
@@ -208,16 +214,6 @@ Second release notes comment, with the marker in a different case.
 
 Many thanks for The Octocat (@octocat) for reporting the issue and @rellu-no-such-user-0001 for fixing it.
 The @robotframework/no-such-team team and foo@example.com are not users.
-
-## Other notable changes
-
-**EXPLAIN** or remove these.
-
-### Test: bug in no explained section with a release notes comment ({link(73)})
-
-# A heading inside the comment
-
-This bug is in no explained section, so it goes under Other notable changes.
 
 ## Full list of fixes and enhancements
 
