@@ -27,3 +27,12 @@ def test_version_is_placeholder_when_not_installed(reload_rellu):
     with pytest.MonkeyPatch.context() as monkeypatch:
         monkeypatch.setattr(metadata, "version", not_installed)
         assert reload_rellu().__version__ == "0+unknown"
+
+
+def test_public_interface():
+    assert sorted(rellu.__all__) == [
+        "ReleaseNotesGenerator",
+        "Version",
+        "initialize_labels",
+    ]
+    assert not hasattr(rellu, "Issue")
