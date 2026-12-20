@@ -86,6 +86,8 @@ def graphql(
     if response.status_code != 200 or not isinstance(body, dict):
         raise Exit(f"GitHub GraphQL request failed with HTTP {response.status_code}.")
     errors = body.get("errors") or []
+    if errors and _is_rate_limit(response):
+        _rate_limited(response)
     if any(error.get("type") == "RATE_LIMITED" for error in errors):
         _rate_limited(response)
     if any(error.get("type") in ACCESS_ERRORS for error in errors):

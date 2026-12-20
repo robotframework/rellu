@@ -130,6 +130,27 @@ def test_rate_limited_error_says_when_it_resets(respond):
     )
 
 
+@pytest.mark.parametrize(
+    "headers", [{"x-ratelimit-remaining": "0", **RESET}, {"retry-after": "60"}]
+)
+def test_errors_with_status_200_and_rate_limit_headers_are_a_rate_limit(
+    respond, headers
+):
+    # GitHub documents only the status, an error message and the headers.
+    respond(
+        FakeResponse(
+            json={"errors": [error("API rate limit exceeded")]}, headers=headers
+        )
+    )
+    assert exit_message().startswith("GitHub rate limit hit.")
+
+
+def test_data_with_no_requests_left_is_returned(respond):
+    headers = {"x-ratelimit-remaining": "0", **RESET}
+    respond(FakeResponse(json={"data": {"viewer": None}}, headers=headers))
+    assert repo.graphql("query { viewer { login } }", {}, "token") == {"viewer": None}
+
+
 def test_rate_limit_without_reset_header(respond):
     respond(FakeResponse(429, json={"message": "rate limit"}))
     assert exit_message() == (
