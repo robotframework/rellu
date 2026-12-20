@@ -5,7 +5,7 @@ import pytest
 
 # Keep ApprovalTests from downloading helper scripts from GitHub when it is
 # imported. It must be set before any test module imports ApprovalTests.
-os.environ.setdefault("APPROVALTESTS_DISABLE_SCRIPT_DOWNLOADS", "1")
+os.environ["APPROVALTESTS_DISABLE_SCRIPT_DOWNLOADS"] = "1"
 
 # Response headers that change on every request or say nothing about the API
 # behaviour under test. Dropping them keeps re-recorded cassettes diffable.
