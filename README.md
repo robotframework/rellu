@@ -73,14 +73,18 @@ The recommended token is a [fine-grained personal access token](https://github.c
 | Generating release notes | **Metadata: read** and **Issues: read** |
 | Initializing labels | **Metadata: read** and **Issues: write** |
 
-Metadata read is selected automatically. Issues read covers milestones, issues, comments and issue field values such as the **Priority** field. Alternatively, use a [classic personal access token](https://github.com/settings/tokens/new) with the **`public_repo`** scope.
+Metadata read is selected automatically. Issues read covers milestones, issues, comments and issue field values such as the **Priority** field.
+
+The token's **resource owner** must be the user or organization that owns the project repository. A token owned by your own account can read only public data of an organization's repository, and that does not include issue field values, so release notes for a project that uses the Priority field fail with the *lacks access* message below. The organization may need to approve the token: until an organization administrator approves it, it can read only public data too.
+
+Alternatively, use a [classic personal access token](https://github.com/settings/tokens/new) with the **`public_repo`** scope.
 
 When the token is missing or GitHub refuses it, rellu ends the run with one of these messages:
 
 * **GitHub token required: give --token or set GITHUB_TOKEN.** No token was given.
 * **GitHub rejected the token: it is invalid or expired.** The token is mistyped, revoked or past its expiration date. Create a new one.
-* **The GitHub token lacks access needed for this request.** The token is valid but lacks a permission, for example Issues write when initializing labels. GitHub's own explanation follows the message.
-* **GitHub repository not found.** The repository name is wrong, or a fine-grained token is not given access to the repository.
+* **The GitHub token lacks access needed for this request.** The token is valid but lacks a permission, for example Issues write when initializing labels, or its resource owner is not the owner of the project repository. GitHub's own explanation follows the message.
+* **GitHub repository not found.** The repository name is wrong, or the repository is private and the token cannot see it.
 * **GitHub rate limit hit.** The token has used up its GraphQL rate limit, 5,000 points an hour. The message tells when the limit resets, if GitHub said it. Generating release notes takes only a few requests, so the limit is usually used up by other tools sharing the token.
 
 ## 🤝 Contributing
