@@ -24,6 +24,7 @@ classifiers = [
 dependencies = [
     "invoke>=2.0",
     "PyGithub>=2.0",
+    "requests>=2.32",
 ]
 
 [project.urls]
@@ -39,6 +40,7 @@ dev = [
     "pytest-cov",
     "pytest-recording",
     "ruff",
+    "types-requests",
     "vcrpy",
 ]
 

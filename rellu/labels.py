@@ -13,10 +13,11 @@
 # limitations under the License.
 
 import re
+from typing import Any
 
 from invoke.exceptions import Exit
 
-from .repo import get_repository, resolve_token
+from .repo import graphql, require_token
 
 LABELS = """
 bug                       d73a4a
@@ -55,24 +56,67 @@ no notes                  2cf7c4    Issue does not need to be mentioned in relea
 """
 
 
+LABELS_QUERY = """
+query ($owner: String!, $name: String!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    id
+    labels(first: 100, after: $cursor) {
+      nodes { id name }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}
+"""
+
+CREATE_LABEL = """
+mutation ($repositoryId: ID!, $name: String!, $color: String!, $description: String!) {
+  createLabel(input: {repositoryId: $repositoryId, name: $name, color: $color, description: $description}) {
+    label { id }
+  }
+}
+"""
+
+UPDATE_LABEL = """
+mutation ($id: ID!, $name: String!, $color: String!, $description: String!) {
+  updateLabel(input: {id: $id, name: $name, color: $color, description: $description}) {
+    label { id }
+  }
+}
+"""
+
+
 def initialize_labels(
     repository: str,
     *,
     token: str | None = None,
 ) -> None:
-    token = resolve_token(token)
-    repo = get_repository(repository, token, auth_required=True)
+    token = require_token(token)
     labels = [_parse_label(line) for line in LABELS.splitlines() if line.strip()]
-    existing_labels = {
-        _normalize(label.name): label.name for label in repo.get_labels()
-    }
+    repository_id, existing = _get_existing_labels(repository, token)
     for name, color, description in labels:
+        variables = {"name": name, "color": color, "description": description}
         try:
-            normalized = existing_labels[_normalize(name)]
+            variables["id"] = existing[_normalize(name)]
         except KeyError:
-            repo.create_label(name, color, description)
+            variables["repositoryId"] = repository_id
+            graphql(CREATE_LABEL, variables, token)
         else:
-            repo.get_label(normalized).edit(name, color, description)
+            graphql(UPDATE_LABEL, variables, token)
+
+
+def _get_existing_labels(repository: str, token: str) -> tuple[str, dict[str, str]]:
+    """Return the repository ID and a normalized name -> label ID map."""
+    owner, _, name = repository.partition("/")
+    variables: dict[str, Any] = {"owner": owner, "name": name, "cursor": None}
+    existing: dict[str, str] = {}
+    while True:
+        repo = graphql(LABELS_QUERY, variables, token)["repository"]
+        labels = repo["labels"]
+        for label in labels["nodes"]:
+            existing[_normalize(label["name"])] = label["id"]
+        if not labels["pageInfo"]["hasNextPage"]:
+            return repo["id"], existing
+        variables["cursor"] = labels["pageInfo"]["endCursor"]
 
 
 def _parse_label(line: str) -> list[str]:
