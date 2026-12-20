@@ -66,9 +66,9 @@ its responses recorded.
 `uv run invoke test --live` runs the tests against the real GitHub API and
 re-records the cassettes. Use it to record new tests and to detect drift
 between the recordings and GitHub. It requires a GitHub token in the
-`GITHUB_TOKEN` environment variable, because issue field values such as the
-Priority field are not visible to anonymous requests. A read-only token is
-enough. If you have the [GitHub CLI](https://cli.github.com), you can use:
+`GITHUB_TOKEN` environment variable, because rellu talks to GitHub only
+through the GraphQL API, which does not allow anonymous requests. A read-only
+token is enough. If you have the [GitHub CLI](https://cli.github.com), you can use:
 
 ```bash
 GITHUB_TOKEN=$(gh auth token) uv run invoke test --live
@@ -163,7 +163,6 @@ VERSION=2.1
   the release notes. Use a
   [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
   with *Repository access: Public repositories* and no other permissions.
-  Without a token the Priority field values are missing from the notes.
 - Your fork as `origin` and robotframework/rellu as the `upstream` remote:
 
   ```bash

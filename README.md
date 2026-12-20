@@ -25,7 +25,7 @@ These utilities can be used by custom `Invoke` tasks and are directly importable
 
 ## 🔗 Dependencies
 
-`Rellu` is designed to be used **together with [`Invoke`](https://www.pyinvoke.org)**, which is also utilized internally. Its other runtime dependency is **[`PyGithub`](https://pygithub.readthedocs.io)**. Both are installed automatically with `rellu`.
+`Rellu` is designed to be used **together with [`Invoke`](https://www.pyinvoke.org)**, which is also utilized internally. Its other runtime dependency is **[`Requests`](https://requests.readthedocs.io)**, which it uses to talk to the GitHub GraphQL API. Both are installed automatically with `rellu`.
 
 ### System Requirements:
 
@@ -64,12 +64,24 @@ Thanks to @octocat for reporting the issue and fixing it in #43.
 
 ### GitHub token
 
-rellu authenticates to GitHub with a personal access token. Give it with the `token` argument (`--token` in tasks) or set it in the `GITHUB_TOKEN` environment variable. An explicit argument always wins over an environment variable.
+rellu talks to GitHub through the GraphQL API, which requires authentication, so a personal access token is **required** for both generating release notes and initializing labels. Give it with the `token` argument (`--token` in tasks) or set it in the `GITHUB_TOKEN` environment variable. An explicit argument always wins over an environment variable.
 
-* The recommended token is a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) limited to the project repository with the **Issues: read and write** permission. Write access is needed only for initializing labels. Read access covers milestones, issues and issue field values.
-* Alternatively, use a [classic personal access token](https://github.com/settings/tokens/new) with the **`public_repo`** scope.
+The recommended token is a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) limited to the project repository. It needs these repository permissions:
 
-Initializing labels requires a token. Generating release notes works without one, but a token is **required** when the project uses issue fields, such as the **Priority** field, because anonymous requests cannot see issue field values. Without a token, rellu warns and uses priority labels only. A token is recommended anyway because anonymous requests are limited to 60 an hour, which fetching comments and user names can use up, and because anonymous requests do not see private organization membership, so release notes comments by private members would be ignored.
+| Task | Permissions |
+| --- | --- |
+| Generating release notes | **Metadata: read** and **Issues: read** |
+| Initializing labels | **Metadata: read** and **Issues: write** |
+
+Metadata read is selected automatically. Issues read covers milestones, issues, comments and issue field values such as the **Priority** field. Alternatively, use a [classic personal access token](https://github.com/settings/tokens/new) with the **`public_repo`** scope.
+
+When the token is missing or GitHub refuses it, rellu ends the run with one of these messages:
+
+* **GitHub token required: give --token or set GITHUB_TOKEN.** No token was given.
+* **GitHub rejected the token: it is invalid or expired.** The token is mistyped, revoked or past its expiration date. Create a new one.
+* **The GitHub token lacks access needed for this request.** The token is valid but lacks a permission, for example Issues write when initializing labels. GitHub's own explanation follows the message.
+* **GitHub repository not found.** The repository name is wrong, or a fine-grained token is not given access to the repository.
+* **GitHub rate limit hit.** The token has used up its GraphQL rate limit, 5,000 points an hour. The message tells when the limit resets, if GitHub said it. Generating release notes takes only a few requests, so the limit is usually used up by other tools sharing the token.
 
 ## 🤝 Contributing
 
