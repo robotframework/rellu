@@ -7,7 +7,7 @@ from rellu import (
     ReleaseNotesGenerator,
     Version,
     initialize_labels,
-    releasenotes,
+    milestone,
     repo,
 )
 
@@ -26,15 +26,15 @@ def graphql_tokens(monkeypatch):
         tokens.append(token)
         page_info = {"hasNextPage": False, "endCursor": None}
         page = {"nodes": [], "pageInfo": page_info}
-        if query is releasenotes.MILESTONES_QUERY:
+        if query is milestone.MILESTONES_QUERY:
             milestones = {
                 "nodes": [{"number": 1, "title": "v1.0"}],
                 "pageInfo": page_info,
             }
             return {"repository": {"milestones": milestones}}
-        if query is releasenotes.ISSUES_QUERY:
+        if query is milestone.ISSUES_QUERY:
             return {"repository": {"milestone": {"issues": page}}}
-        if query is releasenotes.PULL_REQUESTS_QUERY:
+        if query is milestone.PULL_REQUESTS_QUERY:
             return {"repository": {"milestone": {"pullRequests": page}}}
         return {"repository": {"id": "R1", "labels": page}}
 

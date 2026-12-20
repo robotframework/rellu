@@ -18,15 +18,15 @@ import sys
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from contextlib import ExitStack, contextmanager
-from dataclasses import dataclass
 from functools import total_ordering
 from pathlib import Path
-from typing import Any, ClassVar, TextIO
+from typing import ClassVar, TextIO
 
 from invoke.exceptions import Exit
 
-from . import repo
-from .repo import paged, require_token
+from . import milestone
+from .milestone import IssueData
+from .repo import require_token
 from .version import Version
 
 TYPE_ORDER_LIST = list(string.ascii_lowercase)
@@ -36,111 +36,6 @@ PRIORITY_FIELD_MAPPING = {
     "medium": "medium",
     "low": "low",
 }
-
-MILESTONES_QUERY = """
-query ($owner: String!, $name: String!, $title: String!, $cursor: String) {
-  repository(owner: $owner, name: $name) {
-    milestones(query: $title, first: 100, after: $cursor) {
-      nodes { number title }
-      pageInfo { hasNextPage endCursor }
-    }
-  }
-}
-"""
-
-ISSUES_QUERY = """
-query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
-  repository(owner: $owner, name: $name) {
-    milestone(number: $number) {
-      issues(first: 100, after: $cursor) {
-        nodes {
-          number
-          title
-          labels(first: 100) { nodes { name } }
-          issueType { name }
-          issueFieldValues(first: 100) {
-            nodes {
-              ... on IssueFieldSingleSelectValue {
-                name
-                field { ... on IssueFieldSingleSelect { name } }
-              }
-              ... on IssueFieldTextValue {
-                value
-                field { ... on IssueFieldText { name } }
-              }
-            }
-          }
-          comments(first: 100) {
-            nodes { body authorAssociation author { login } }
-            pageInfo { hasNextPage endCursor }
-          }
-        }
-        pageInfo { hasNextPage endCursor }
-      }
-    }
-  }
-}
-"""
-
-# The rest of the comments of an issue with more than 100 comments.
-ISSUE_COMMENTS_QUERY = """
-query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
-  repository(owner: $owner, name: $name) {
-    issue(number: $number) {
-      comments(first: 100, after: $cursor) {
-        nodes { body authorAssociation author { login } }
-        pageInfo { hasNextPage endCursor }
-      }
-    }
-  }
-}
-"""
-
-PULL_REQUESTS_QUERY = """
-query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
-  repository(owner: $owner, name: $name) {
-    milestone(number: $number) {
-      pullRequests(first: 100, after: $cursor) {
-        nodes {
-          number
-          title
-          labels(first: 100) { nodes { name } }
-        }
-        pageInfo { hasNextPage endCursor }
-      }
-    }
-  }
-}
-"""
-
-# One aliased `repositoryOwner` per mentioned login: organizations can be
-# mentioned too. Aliases are generated, because a login is not always a valid
-# GraphQL name, and the logins are passed as variables.
-USERS_QUERY = "query ({variables}) {{\n{lookups}\n}}\n"
-USER_LOOKUP = (
-    "  {alias}: repositoryOwner(login: ${alias}) "
-    "{{ ... on User {{ name }} ... on Organization {{ name }} }}"
-)
-
-
-@dataclass(frozen=True)
-class Comment:
-    body: str
-    author: str
-    author_association: str
-
-
-@dataclass(frozen=True)
-class IssueData:
-    """An issue or a pull request in a milestone, as release notes use it."""
-
-    number: int
-    title: str
-    milestone: str
-    labels: tuple[str, ...]
-    type: str | None = None
-    priority_field: str | None = None
-    comments: tuple[Comment, ...] = ()
 
 
 class ReleaseNotesGenerator:
@@ -195,24 +90,7 @@ class ReleaseNotesGenerator:
             self._write_targets(issues)
 
     def _get_issues(self, version: Version, token: str) -> list["Issue"]:
-        owner, _, name = self.repository.partition("/")
-        variables: dict[str, Any] = {"owner": owner, "name": name}
-        number = self._get_milestone(version, variables, token)
-        variables["number"] = number
-        data = [
-            *(
-                _parse_issue(
-                    _with_all_comments(node, variables, token), version.milestone
-                )
-                for node in _milestone_nodes(ISSUES_QUERY, variables, token, "issues")
-            ),
-            *(
-                _parse_pull_request(node, version.milestone)
-                for node in _milestone_nodes(
-                    PULL_REQUESTS_QUERY, variables, token, "pullRequests"
-                )
-            ),
-        ]
+        data = milestone.read_milestone(self.repository, version.milestone, token)
         issues = list(self._get_issues_in_milestone(data, version))
         names = DisplayNames.fetch(
             [text for issue in issues for text in issue.release_notes_comments], token
@@ -257,21 +135,6 @@ class ReleaseNotesGenerator:
                 continue
             texts.append(text)
         return texts
-
-    def _get_milestone(
-        self, version: Version, variables: dict[str, Any], token: str
-    ) -> int:
-        variables = {**variables, "title": version.milestone}
-        path = ["repository", "milestones"]
-        for data in paged(MILESTONES_QUERY, variables, token, path):
-            for milestone in data["repository"]["milestones"]["nodes"]:
-                if milestone["title"] == version.milestone:
-                    number: int = milestone["number"]
-                    return number
-        raise Exit(
-            f"Milestone '{version.milestone}' not found from "
-            f"repository '{self.repository}'."
-        )
 
     @contextmanager
     def _output_enabled(
@@ -436,21 +299,10 @@ class DisplayNames:
     @classmethod
     def fetch(cls, texts: Iterable[str], token: str) -> "DisplayNames":
         """Look up the names of the users mentioned in ``texts`` in one request."""
-        logins: dict[str, str] = {}
-        for text in texts:
-            for match in cls.MENTION.finditer(text):
-                logins.setdefault(match.group(1).lower(), match.group(1))
-        if not logins:
-            return cls({})
-        aliases = {f"u{index}": login for index, login in enumerate(logins.values())}
-        query = USERS_QUERY.format(
-            variables=", ".join(f"${alias}: String!" for alias in aliases),
-            lookups="\n".join(USER_LOOKUP.format(alias=alias) for alias in aliases),
-        )
-        data = repo.graphql(query, aliases, token, allow_not_found=True)
-        return cls(
-            {login: (data[alias] or {}).get("name") for alias, login in aliases.items()}
-        )
+        logins = [
+            match.group(1) for text in texts for match in cls.MENTION.finditer(text)
+        ]
+        return cls(milestone.display_names(logins, token))
 
     def resolve_mentions(self, text: str) -> str:
         def resolve(match: re.Match[str]) -> str:
@@ -458,75 +310,6 @@ class DisplayNames:
             return f"{name} ({match.group()})" if name else match.group()
 
         return self.MENTION.sub(resolve, text)
-
-
-def _milestone_nodes(
-    query: str, variables: dict[str, Any], token: str, connection: str
-) -> Iterator[dict[str, Any]]:
-    """Yield the issues or pull requests of the milestone from all pages."""
-    path = ["repository", "milestone", connection]
-    for data in paged(query, variables, token, path):
-        yield from data["repository"]["milestone"][connection]["nodes"]
-
-
-def _with_all_comments(
-    node: dict[str, Any], variables: dict[str, Any], token: str
-) -> dict[str, Any]:
-    """Return the issue node with the comments past the first page added.
-
-    ``variables`` give the repository's ``owner`` and ``name``.
-    """
-    comments = node["comments"]
-    if not comments["pageInfo"]["hasNextPage"]:
-        return node
-    variables = {
-        **variables,
-        "number": node["number"],
-        "cursor": comments["pageInfo"]["endCursor"],
-    }
-    path = ["repository", "issue", "comments"]
-    rest = [
-        comment
-        for data in paged(ISSUE_COMMENTS_QUERY, variables, token, path)
-        for comment in data["repository"]["issue"]["comments"]["nodes"]
-    ]
-    return {**node, "comments": {"nodes": [*comments["nodes"], *rest]}}
-
-
-def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
-    priority_field = None
-    for value in node["issueFieldValues"]["nodes"]:
-        field = value.get("field") or {}
-        if field.get("name", "").lower() == "priority":
-            # A single select option has a name, a text field a value.
-            priority_field = value.get("name") or value.get("value")
-    issue_type = node["issueType"]
-    return IssueData(
-        number=node["number"],
-        title=node["title"],
-        milestone=milestone,
-        labels=tuple(label["name"] for label in node["labels"]["nodes"]),
-        type=issue_type["name"] if issue_type else None,
-        priority_field=priority_field,
-        comments=tuple(
-            Comment(
-                body=comment["body"],
-                author=(comment["author"] or {}).get("login", "ghost"),
-                author_association=comment["authorAssociation"],
-            )
-            for comment in node["comments"]["nodes"]
-        ),
-    )
-
-
-def _parse_pull_request(node: dict[str, Any], milestone: str) -> IssueData:
-    # Pull requests are listed in release notes, but their comments do not count.
-    return IssueData(
-        number=node["number"],
-        title=node["title"],
-        milestone=milestone,
-        labels=tuple(label["name"] for label in node["labels"]["nodes"]),
-    )
 
 
 @total_ordering
