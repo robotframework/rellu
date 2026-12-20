@@ -57,12 +57,10 @@ no notes                  2cf7c4    Issue does not need to be mentioned in relea
 
 def initialize_labels(
     repository: str,
-    username: str | None = None,
-    password: str | None = None,
     *,
     token: str | None = None,
 ) -> None:
-    token = resolve_token(token, password)
+    token = resolve_token(token)
     repo = get_repository(repository, token, auth_required=True)
     labels = [_parse_label(line) for line in LABELS.splitlines() if line.strip()]
     existing_labels = {

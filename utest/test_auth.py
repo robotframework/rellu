@@ -70,39 +70,22 @@ def test_initialize_labels_requires_token():
     assert FakeGithub.instances == []
 
 
-def test_deprecated_password_is_used_as_token():
-    with pytest.deprecated_call(match="token"):
-        initialize_labels("org/repo", "user", "password-token")
-    assert used_token() == "password-token"
-
-
-def test_deprecated_password_from_environment_is_used_as_token(monkeypatch):
+def test_password_environment_variable_is_ignored(monkeypatch):
     monkeypatch.setenv("GITHUB_PASSWORD", "password-token")
-    with pytest.deprecated_call(match="GITHUB_TOKEN"):
+    with pytest.raises(Exit):
         initialize_labels("org/repo")
-    assert used_token() == "password-token"
+    assert FakeGithub.instances == []
 
 
-@pytest.mark.filterwarnings("error")
-def test_token_wins_over_deprecated_password(monkeypatch):
-    monkeypatch.setenv("GITHUB_PASSWORD", "env-password")
-    initialize_labels("org/repo", password="arg-password", token="arg-token")
-    assert used_token() == "arg-token"
+@pytest.mark.parametrize("name", ["username", "password"])
+def test_initialize_labels_rejects_username_and_password(name):
+    with pytest.raises(TypeError):
+        initialize_labels("org/repo", **{name: "value"})
 
 
-def test_deprecated_password_argument_wins_over_environment_token(monkeypatch):
-    monkeypatch.setenv("GITHUB_TOKEN", "env-token")
-    with pytest.deprecated_call():
-        initialize_labels("org/repo", password="arg-password")
-    assert used_token() == "arg-password"
-
-
-@pytest.mark.filterwarnings("error")
-def test_environment_token_wins_over_environment_password(monkeypatch):
-    monkeypatch.setenv("GITHUB_TOKEN", "env-token")
-    monkeypatch.setenv("GITHUB_PASSWORD", "env-password")
-    initialize_labels("org/repo")
-    assert used_token() == "env-token"
+def test_initialize_labels_rejects_positional_credentials():
+    with pytest.raises(TypeError):
+        initialize_labels("org/repo", "user", "password-token")  # type: ignore[call-arg]
 
 
 def test_release_notes_use_token_argument(monkeypatch):
@@ -111,12 +94,24 @@ def test_release_notes_use_token_argument(monkeypatch):
     assert used_token() == "arg-token"
 
 
-def test_release_notes_positional_arguments_keep_their_meaning():
-    output = io.StringIO()
-    with pytest.deprecated_call():
-        generate("user", "password-token", output)
-    assert used_token() == "password-token"
-    assert output.getvalue().startswith("# Title\n")
+@pytest.mark.parametrize("name", ["username", "password"])
+def test_release_notes_reject_username_and_password(name):
+    with pytest.raises(TypeError):
+        generate(file=io.StringIO(), **{name: "value"})
+
+
+def test_release_notes_reject_positional_arguments_after_version():
+    with pytest.raises(TypeError):
+        generate("user", "password-token", io.StringIO())
+    with pytest.raises(TypeError):
+        generate(io.StringIO())
+
+
+def test_release_notes_ignore_password_environment_variable(monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_PASSWORD", "password-token")
+    generate(file=io.StringIO())
+    assert used_token() is None
+    assert "No GitHub token given" in capsys.readouterr().err
 
 
 def test_release_notes_without_token_warn_about_issue_fields(capsys):
