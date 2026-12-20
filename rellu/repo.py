@@ -120,9 +120,10 @@ def paged(
 
     ``path`` leads from ``data`` to the paged connection, which must select
     ``pageInfo { hasNextPage endCursor }``. The query takes the page as a
-    ``$cursor`` variable.
+    ``$cursor`` variable, which starts from the first page unless ``variables``
+    gives a cursor.
     """
-    variables = {**variables, "cursor": None}
+    variables = {"cursor": None, **variables}
     while True:
         data = graphql(query, variables, token)
         connection = data

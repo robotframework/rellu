@@ -72,8 +72,23 @@ query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
           }
           comments(first: 100) {
             nodes { body authorAssociation author { login } }
+            pageInfo { hasNextPage endCursor }
           }
         }
+        pageInfo { hasNextPage endCursor }
+      }
+    }
+  }
+}
+"""
+
+# The rest of the comments of an issue with more than 100 comments.
+ISSUE_COMMENTS_QUERY = """
+query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    issue(number: $number) {
+      comments(first: 100, after: $cursor) {
+        nodes { body authorAssociation author { login } }
         pageInfo { hasNextPage endCursor }
       }
     }
@@ -186,7 +201,7 @@ class ReleaseNotesGenerator:
         variables["number"] = number
         data = [
             *(
-                _parse_issue(node, version.milestone)
+                _parse_issue(node, version.milestone, owner, name, token)
                 for node in _milestone_nodes(ISSUES_QUERY, variables, token, "issues")
             ),
             *(
@@ -452,7 +467,28 @@ def _milestone_nodes(
         yield from data["repository"]["milestone"][connection]["nodes"]
 
 
-def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
+def _issue_comments(
+    node: dict[str, Any], owner: str, name: str, token: str
+) -> Iterator[dict[str, Any]]:
+    """Yield all comments of the issue, fetching those past the first page."""
+    comments = node["comments"]
+    yield from comments["nodes"]
+    if not comments["pageInfo"]["hasNextPage"]:
+        return
+    variables = {
+        "owner": owner,
+        "name": name,
+        "number": node["number"],
+        "cursor": comments["pageInfo"]["endCursor"],
+    }
+    path = ["repository", "issue", "comments"]
+    for data in paged(ISSUE_COMMENTS_QUERY, variables, token, path):
+        yield from data["repository"]["issue"]["comments"]["nodes"]
+
+
+def _parse_issue(
+    node: dict[str, Any], milestone: str, owner: str, name: str, token: str
+) -> IssueData:
     priority_field = None
     for value in node["issueFieldValues"]["nodes"]:
         field = value.get("field") or {}
@@ -473,7 +509,7 @@ def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
                 author=(comment["author"] or {}).get("login", "ghost"),
                 author_association=comment["authorAssociation"],
             )
-            for comment in node["comments"]["nodes"]
+            for comment in _issue_comments(node, owner, name, token)
         ),
     )
 

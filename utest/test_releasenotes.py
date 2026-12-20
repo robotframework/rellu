@@ -29,7 +29,7 @@ def github_issue(number=1, labels=(), fields=(), comments=(), type=None, title=N
         "issueFieldValues": {
             "nodes": [single_select(name, value) for name, value in fields]
         },
-        "comments": {"nodes": list(comments)},
+        "comments": list(comments),
     }
 
 
@@ -71,7 +71,15 @@ class FakeGraphQL:
             return {"repository": {"milestones": self._page(nodes, variables)}}
         if query is releasenotes.ISSUES_QUERY:
             issues = self._page(self.issues, variables)
+            issues["nodes"] = [
+                {**issue, "comments": self._comments(issue, {"cursor": None})}
+                for issue in issues["nodes"]
+            ]
             return {"repository": {"milestone": {"issues": issues}}}
+        if query is releasenotes.ISSUE_COMMENTS_QUERY:
+            [issue] = [i for i in self.issues if i["number"] == variables["number"]]
+            comments = self._comments(issue, variables)
+            return {"repository": {"issue": {"comments": comments}}}
         if query is releasenotes.PULL_REQUESTS_QUERY:
             pull_requests = self._page(self.pull_requests, variables)
             return {"repository": {"milestone": {"pullRequests": pull_requests}}}
@@ -83,9 +91,13 @@ class FakeGraphQL:
             for alias, login in variables.items()
         }
 
-    def _page(self, nodes, variables):
+    def _comments(self, issue, variables):
+        # GitHub gives issue comments 100 at a time, as the queries ask.
+        return self._page(issue["comments"], variables, page_size=100)
+
+    def _page(self, nodes, variables, page_size=None):
         start = int(variables["cursor"] or 0)
-        end = start + self.page_size
+        end = start + (page_size or self.page_size)
         return {
             "nodes": nodes[start:end],
             "pageInfo": {"hasNextPage": end < len(nodes), "endCursor": str(end)},
@@ -544,3 +556,21 @@ def test_comment_by_deleted_user_is_reported_as_ghost(monkeypatch, capsys):
         monkeypatch, [github_issue(1, labels=["bug"], comments=[note])]
     )
     assert "by 'ghost'" in capsys.readouterr().err
+
+
+def test_release_notes_comment_after_first_100_comments_is_found(monkeypatch):
+    comments = [comment(f"Chatter {index}.") for index in range(130)]
+    comments.append(comment("Late but important. #releasenotes"))
+    issues = [github_issue(1, labels=["bug"], comments=comments), github_issue(2)]
+    fake = FakeGraphQL(issues)
+    notes = generate_release_notes(monkeypatch, fake=fake)
+    assert explanation(notes, "Other notable changes", 1) == "Late but important.\n"
+    follow_ups = fake.queried(releasenotes.ISSUE_COMMENTS_QUERY)
+    assert [(v["number"], v["cursor"]) for v in follow_ups] == [(1, "100")]
+
+
+def test_issues_with_at_most_100_comments_cause_no_extra_request(monkeypatch):
+    comments = [comment(f"Chatter {index}.") for index in range(100)]
+    fake = FakeGraphQL([github_issue(1, labels=["bug"], comments=comments)])
+    generate_release_notes(monkeypatch, fake=fake)
+    assert fake.queried(releasenotes.ISSUE_COMMENTS_QUERY) == []
