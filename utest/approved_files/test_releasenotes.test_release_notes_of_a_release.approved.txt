@@ -1,0 +1,58 @@
+# Notes 1.0
+
+Rellu 1.0 was released on Sunday December 20, 2026.
+
+## Most important enhancements
+
+**EXPLAIN** or remove these.
+
+### Issue 1 ([#1](https://github.com/org/repo/issues/1))
+
+Fixes a crash in [#7](https://github.com/org/repo/issues/7).
+
+Thanks @alice!
+
+### Issue 2 ([#2](https://github.com/org/repo/issues/2))
+
+## Backwards incompatible changes
+
+**EXPLAIN** or remove these.
+
+### Issue 2 ([#2](https://github.com/org/repo/issues/2))
+
+## Deprecated features
+
+**EXPLAIN** or remove these.
+
+### Issue 3 ([#3](https://github.com/org/repo/issues/3))
+
+## Acknowledgements
+
+**EXPLAIN** or remove these.
+
+### Issue 4 ([#4](https://github.com/org/repo/issues/4))
+
+Thanks Alice Smith (@alice) for the idea.
+
+## Other notable changes
+
+**EXPLAIN** or remove these.
+
+### Issue 5 ([#5](https://github.com/org/repo/issues/5))
+
+Worth a mention.
+
+## Full list of fixes and enhancements
+
+| ID | Type | Priority | Summary |
+|---|---|---|---|
+| [#1](https://github.com/org/repo/issues/1) | bug | critical | Issue 1 |
+| [#2](https://github.com/org/repo/issues/2) | enhancement | high | Issue 2 |
+| [#3](https://github.com/org/repo/issues/3) | enhancement | medium | Issue 3 |
+| [#4](https://github.com/org/repo/issues/4) | enhancement | low | Issue 4 |
+| [#5](https://github.com/org/repo/issues/5) | bug | low | Issue 5 |
+| [#6](https://github.com/org/repo/issues/6) | bug | --- | Plain fix |
+
+Altogether 6 issues. View on the [issue tracker](https://github.com/org/repo/issues?q=milestone%3Av1.0).
+
+[Robot Framework]: https://robotframework.org
