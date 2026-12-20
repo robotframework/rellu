@@ -118,7 +118,7 @@ def initialize(ctx: Context, token: str | None = None) -> None:
         token: GitHub token.
 
     The token can also be specified using the ``GITHUB_TOKEN`` environment
-    variable.
+    variable. A token is required.
 
     Should be executed when taking ``rellu`` tooling to use or when labels
     it uses have changed.
