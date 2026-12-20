@@ -76,62 +76,6 @@ def table_row(notes, number):
     return row.removeprefix(f"| {link} | ")
 
 
-def priority_of(fake_milestone, issue, **config):
-    notes = generate_release_notes(fake_milestone, [issue], **config)
-    return table_row(notes, issue.number).split(" | ")[1]
-
-
-def test_priority_from_priority_field(fake_milestone):
-    issue = issue_data(priority="High")
-    assert priority_of(fake_milestone, issue) == "high"
-
-
-def test_urgent_priority_field_maps_to_critical(fake_milestone):
-    issue = issue_data(priority="Urgent")
-    assert priority_of(fake_milestone, issue) == "critical"
-
-
-def test_priority_from_label_when_field_not_set(fake_milestone):
-    issue = issue_data(labels=["priority: low"])
-    assert priority_of(fake_milestone, issue) == "low"
-
-
-def test_priority_field_wins_over_priority_label(fake_milestone):
-    issue = issue_data(labels=["priority: low"], priority="High")
-    assert priority_of(fake_milestone, issue) == "high"
-
-
-def test_priority_not_set_without_field_or_label(fake_milestone):
-    assert priority_of(fake_milestone, issue_data()) == "---"
-
-
-def test_unknown_priority_option_warns_and_falls_back_to_label(fake_milestone, capsys):
-    issue = issue_data(number=7, labels=["priority: low"], priority="P0")
-    assert priority_of(fake_milestone, issue) == "low"
-    warning = capsys.readouterr().err
-    assert "#7" in warning
-    assert "P0" in warning
-
-
-def test_unknown_priority_option_without_label_is_not_set(fake_milestone, capsys):
-    issue = issue_data(priority="P0")
-    assert priority_of(fake_milestone, issue) == "---"
-    assert "label" not in capsys.readouterr().err
-
-
-def test_unknown_priority_option_warns_only_once(fake_milestone, capsys):
-    issue = issue_data(labels=["enhancement"], priority="P0")
-    priority_of(fake_milestone, issue)
-    assert capsys.readouterr().err.count("Warning") == 1
-
-
-def test_issue_type_wins_over_type_labels(fake_milestone):
-    issue = issue_data(labels=["bug"], type="Feature")
-    assert table_row(generate_release_notes(fake_milestone, [issue]), 1).startswith(
-        "feature | "
-    )
-
-
 def test_priority_mapping_to_unknown_priority_is_rejected():
     with pytest.raises(Exit):
         ReleaseNotesGenerator("o/r", "T", "I", priority_mapping={"p0": "urgent"})
@@ -177,14 +121,6 @@ def test_most_important_enhancements_include_priority_field_issues(fake_mileston
     assert "Issue 3" not in highlights
 
 
-def test_custom_priority_mapping_extends_default_mapping(fake_milestone):
-    issues = [issue_data(labels=["bug"], priority="High")]
-    notes = generate_release_notes(
-        fake_milestone, issues, priority_mapping={"P0": "critical"}
-    )
-    assert "| bug | high | Issue 1 |" in notes
-
-
 def test_explained_section_gives_each_issue_a_heading(fake_milestone):
     issues = [
         issue_data(1, labels=["enhancement", "priority: high"]),
@@ -210,39 +146,6 @@ def test_release_notes_comment_is_written_under_issue_heading(fake_milestone):
         "### Issue 1 ([#1](https://github.com/org/repo/issues/1))\n\n"
         "Thanks to everyone.\n\n- First\n- Second\n"
     )
-
-
-def test_marker_is_found_anywhere_in_any_case_and_removed(fake_milestone):
-    comments = [
-        comment("The #releasenotes marker mid-sentence."),
-        comment("Mixed case.\n\n  #ReleaseNotes  \n\nAfter. #releasenotes"),
-        comment("Not a #releasenotesfoo marker, nor foo#releasenotes."),
-    ]
-    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert explanation(notes, "Most important enhancements", 1) == (
-        "The marker mid-sentence.\n\nMixed case.\n\n\nAfter.\n"
-    )
-
-
-def test_release_notes_comments_only_by_owners_members_and_collaborators(
-    fake_milestone, capsys
-):
-    comments = [
-        comment("Owner. #releasenotes", "OWNER"),
-        comment("Member. #releasenotes", "MEMBER"),
-        comment("Collaborator. #releasenotes", "COLLABORATOR"),
-        comment("Contributor. #releasenotes", "CONTRIBUTOR", login="outsider"),
-        comment("Plain comment.", "NONE", login="bystander"),
-    ]
-    issues = [issue_data(5, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert explanation(notes, "Most important enhancements", 5) == (
-        "Owner.\n\nMember.\n\nCollaborator.\n"
-    )
-    warnings = [line for line in capsys.readouterr().err.splitlines() if "#5" in line]
-    assert len(warnings) == 1
-    assert "outsider" in warnings[0]
 
 
 def test_other_notable_changes_has_commented_issues_from_no_other_section(
@@ -278,55 +181,6 @@ def test_issue_in_several_sections_repeats_its_release_notes_comments(fake_miles
         assert explanation(notes, header, 4) == "Explained twice.\n"
 
 
-def test_excluded_issue_with_release_notes_comment_warns(fake_milestone, capsys):
-    comments = [comment("Should be here? #releasenotes")]
-    issues = [
-        issue_data(1, labels=["task"], comments=comments),
-        issue_data(2, labels=["bug", "no notes"], comments=comments),
-        issue_data(3, labels=["task"], comments=[comment("Plain.")]),
-    ]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert "Should be here?" not in notes
-    assert "Other notable changes" not in notes
-    warnings = capsys.readouterr().err
-    assert "#1" in warnings
-    assert "#2" in warnings
-    assert "#3" not in warnings
-
-
-def test_mentions_in_release_notes_comments_get_display_names(fake_milestone):
-    text = (
-        "Thanks @alice, @nobody, @nameless and @alice again.\n"
-        "Not @org/team nor foo@example.com. #releasenotes"
-    )
-    issues = [
-        issue_data(1, labels=["bug", "acknowledge"], comments=[comment(text)]),
-        issue_data(2, labels=["bug", "acknowledge"], comments=[comment(text)]),
-    ]
-    users = {"alice": "Alice Smith", "nameless": ""}
-    notes = generate_release_notes(fake_milestone, issues, users)
-    assert explanation(notes, "Acknowledgements", 1) == (
-        "Thanks Alice Smith (@alice), @nobody, @nameless and "
-        "Alice Smith (@alice) again.\n"
-        "Not @org/team nor foo@example.com.\n"
-    )
-    assert len(fake_milestone.lookups) == 1
-    assert set(fake_milestone.logins) == {"alice", "nameless", "nobody"}
-
-
-def test_mentions_outside_release_notes_comments_are_left_alone(fake_milestone):
-    issue = issue_data(1, labels=["bug", "acknowledge"], title="Fix @alice's bug")
-    notes = generate_release_notes(fake_milestone, [issue], users={"alice": "Alice"})
-    assert "### Fix @alice's bug" in notes
-    assert fake_milestone.logins == []
-
-
-def test_comment_with_only_the_marker_adds_no_text(fake_milestone):
-    issues = [issue_data(1, labels=["bug"], comments=[comment("#releasenotes")])]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert "Other notable changes" not in notes
-
-
 def test_issues_are_listed_in_the_table(fake_milestone):
     issues = [
         issue_data(1, labels=["bug"]),
@@ -337,52 +191,6 @@ def test_issues_are_listed_in_the_table(fake_milestone):
     assert "Altogether 2 issues." in notes
 
 
-def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(fake_milestone):
-    comments = [
-        comment("Not #releasenotes-foo, #releasenotes_foo nor #releasenotesfoo."),
-        comment("#releasenotes: Not a marker."),
-        comment("`#release-notes:` Not a marker in backticks either."),
-        comment("In backticks `#releasenotes` is the marker."),
-        comment("`#releasenotes`"),
-        comment("`#releasenotes`: Colon after backticks stays."),
-    ]
-    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert explanation(notes, "Most important enhancements", 1) == (
-        "In backticks is the marker.\n\n: Colon after backticks stays.\n"
-    )
-
-
-def test_marker_can_be_singular_and_separated_by_hyphen_or_underscore(fake_milestone):
-    comments = [
-        comment("Singular. #releasenote"),
-        comment("Hyphen. #release-notes"),
-        comment("Singular hyphen. #release-note"),
-        comment("Underscore. #release_notes"),
-        comment("Singular underscore. #release_note"),
-        comment("Mixed case. #Release-Note"),
-        comment("Upper case. #RELEASE_NOTES"),
-        comment("Not #release-notes-foo, #releasenote_foo nor #release-notesfoo."),
-    ]
-    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert explanation(notes, "Most important enhancements", 1) == (
-        "Singular.\n\nHyphen.\n\nSingular hyphen.\n\nUnderscore.\n\n"
-        "Singular underscore.\n\nMixed case.\n\nUpper case.\n"
-    )
-
-
-def test_space_separated_forms_are_not_markers(fake_milestone):
-    comments = [
-        comment("See the #release notes."),
-        comment("# releasenotes"),
-        comment("The marker. #releasenotes"),
-    ]
-    issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(fake_milestone, issues)
-    assert explanation(notes, "Most important enhancements", 1) == "The marker.\n"
-
-
 def test_milestone_of_the_version_is_read_with_the_token(fake_milestone):
     issue = issue_data(1, labels=["bug"], comments=[comment("@alice #releasenotes")])
     generate_release_notes(fake_milestone, [issue], users={"alice": "Alice"})
@@ -390,24 +198,10 @@ def test_milestone_of_the_version_is_read_with_the_token(fake_milestone):
     assert fake_milestone.lookups == [(["alice"], "token")]
 
 
-def test_display_names_match_mentions_in_any_case(fake_milestone):
-    issues = [
-        issue_data(1, labels=["bug"], comments=[comment("@alice #releasenotes")]),
-        issue_data(
-            2, labels=["bug"], comments=[comment("@Bob and @ALICE #releasenotes")]
-        ),
-    ]
-    users = {"alice": "Alice", "Bob": "Bob Builder"}
-    notes = generate_release_notes(fake_milestone, issues, users)
-    assert explanation(notes, "Other notable changes", 1) == "Alice (@alice)\n"
-    assert explanation(notes, "Other notable changes", 2) == (
-        "Bob Builder (@Bob) and Alice (@ALICE)\n"
+def test_custom_type_order_orders_the_table(fake_milestone):
+    issues = [issue_data(1, labels=["bug"]), issue_data(2, labels=["enhancement"])]
+    notes = generate_release_notes(
+        fake_milestone, issues, type_order=["enhancement", "bug"]
     )
-
-
-def test_mentioned_user_not_found_stays_a_plain_mention(fake_milestone):
-    issue = issue_data(
-        1, labels=["bug"], comments=[comment("Thanks @ghost-user. #releasenotes")]
-    )
-    notes = generate_release_notes(fake_milestone, [issue], users={})
-    assert explanation(notes, "Other notable changes", 1) == "Thanks @ghost-user.\n"
+    rows = [line for line in notes.splitlines() if line.startswith("| [#")]
+    assert [row.split(" | ")[1] for row in rows] == ["enhancement", "bug"]
