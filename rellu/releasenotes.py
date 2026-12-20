@@ -201,7 +201,9 @@ class ReleaseNotesGenerator:
         variables["number"] = number
         data = [
             *(
-                _parse_issue(node, version.milestone, owner, name, token)
+                _parse_issue(
+                    _with_all_comments(node, variables, token), version.milestone
+                )
                 for node in _milestone_nodes(ISSUES_QUERY, variables, token, "issues")
             ),
             *(
@@ -467,28 +469,31 @@ def _milestone_nodes(
         yield from data["repository"]["milestone"][connection]["nodes"]
 
 
-def _issue_comments(
-    node: dict[str, Any], owner: str, name: str, token: str
-) -> Iterator[dict[str, Any]]:
-    """Yield all comments of the issue, fetching those past the first page."""
+def _with_all_comments(
+    node: dict[str, Any], variables: dict[str, Any], token: str
+) -> dict[str, Any]:
+    """Return the issue node with the comments past the first page added.
+
+    ``variables`` give the repository's ``owner`` and ``name``.
+    """
     comments = node["comments"]
-    yield from comments["nodes"]
     if not comments["pageInfo"]["hasNextPage"]:
-        return
+        return node
     variables = {
-        "owner": owner,
-        "name": name,
+        **variables,
         "number": node["number"],
         "cursor": comments["pageInfo"]["endCursor"],
     }
     path = ["repository", "issue", "comments"]
-    for data in paged(ISSUE_COMMENTS_QUERY, variables, token, path):
-        yield from data["repository"]["issue"]["comments"]["nodes"]
+    rest = [
+        comment
+        for data in paged(ISSUE_COMMENTS_QUERY, variables, token, path)
+        for comment in data["repository"]["issue"]["comments"]["nodes"]
+    ]
+    return {**node, "comments": {"nodes": [*comments["nodes"], *rest]}}
 
 
-def _parse_issue(
-    node: dict[str, Any], milestone: str, owner: str, name: str, token: str
-) -> IssueData:
+def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
     priority_field = None
     for value in node["issueFieldValues"]["nodes"]:
         field = value.get("field") or {}
@@ -509,7 +514,7 @@ def _parse_issue(
                 author=(comment["author"] or {}).get("login", "ghost"),
                 author_association=comment["authorAssociation"],
             )
-            for comment in _issue_comments(node, owner, name, token)
+            for comment in node["comments"]["nodes"]
         ),
     )
 
