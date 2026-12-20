@@ -11,3 +11,8 @@ Default triage labels, except `wontfix` maps to the existing `wont fix` label. S
 ### Domain docs
 
 Single-context: `GLOSSARY.md` at the root, ADRs in `docs/adr/`. See `docs/agents/domain.md`.
+
+## Pointers
+
+- Tests (cassettes, `invoke test --live`, the weekly live job) and the fork-based pull request flow: see CONTRIBUTING.md.
+- `origin` is usually a fork. Branch from `upstream/main`, push to `origin`, and open pull requests against robotframework/rellu.
