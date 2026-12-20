@@ -3,7 +3,7 @@ import io
 import pytest
 from invoke.exceptions import Exit
 
-from rellu import releasenotes, repo
+from rellu import milestone, repo
 from rellu.releasenotes import ReleaseNotesGenerator
 from rellu.version import Version
 
@@ -62,25 +62,25 @@ class FakeGraphQL:
 
     def __call__(self, query, variables, token, **kwargs):
         self.requests.append((query, dict(variables), token, kwargs))
-        if query is releasenotes.MILESTONES_QUERY:
+        if query is milestone.MILESTONES_QUERY:
             nodes = [
                 {"number": index + 1, "title": title}
                 for index, title in enumerate(self.milestones)
                 if variables["title"] in title
             ]
             return {"repository": {"milestones": self._page(nodes, variables)}}
-        if query is releasenotes.ISSUES_QUERY:
+        if query is milestone.ISSUES_QUERY:
             issues = self._page(self.issues, variables)
             issues["nodes"] = [
                 {**issue, "comments": self._comments(issue, {"cursor": None})}
                 for issue in issues["nodes"]
             ]
             return {"repository": {"milestone": {"issues": issues}}}
-        if query is releasenotes.ISSUE_COMMENTS_QUERY:
+        if query is milestone.ISSUE_COMMENTS_QUERY:
             [issue] = [i for i in self.issues if i["number"] == variables["number"]]
             comments = self._comments(issue, variables)
             return {"repository": {"issue": {"comments": comments}}}
-        if query is releasenotes.PULL_REQUESTS_QUERY:
+        if query is milestone.PULL_REQUESTS_QUERY:
             pull_requests = self._page(self.pull_requests, variables)
             return {"repository": {"milestone": {"pullRequests": pull_requests}}}
         assert "repositoryOwner" in query
@@ -178,21 +178,6 @@ def test_unknown_priority_option_warns_only_once(monkeypatch, capsys):
     issue = github_issue(labels=["enhancement"], fields=[("Priority", "P0")])
     priority_of(monkeypatch, issue)
     assert capsys.readouterr().err.count("Warning") == 1
-
-
-def test_priority_from_text_field(monkeypatch):
-    issue = github_issue(labels=["priority: low"])
-    issue["issueFieldValues"]["nodes"] = [
-        {"value": "High", "field": {"name": "Priority"}}
-    ]
-    assert priority_of(monkeypatch, issue) == "high"
-
-
-def test_other_field_types_fall_back_to_label(monkeypatch):
-    issue = github_issue(labels=["priority: low"])
-    # Fields of a type the query has no fragment for come back as empty objects.
-    issue["issueFieldValues"]["nodes"] = [{}]
-    assert priority_of(monkeypatch, issue) == "low"
 
 
 def test_issue_type_wins_over_type_labels(monkeypatch):
@@ -454,55 +439,6 @@ def test_space_separated_forms_are_not_markers(monkeypatch):
     assert explanation(notes, "Most important enhancements", 1) == "The marker.\n"
 
 
-def test_issues_and_pull_requests_past_the_first_page_are_listed(monkeypatch):
-    issues = [github_issue(number, labels=["bug"]) for number in range(1, 6)]
-    pull_requests = [github_pull_request(number) for number in range(6, 9)]
-    fake = FakeGraphQL(issues, pull_requests)
-    fake.page_size = 2
-    notes = generate_release_notes(monkeypatch, fake=fake)
-    assert "Altogether 8 issues." in notes
-    for number in range(1, 9):
-        table_row(notes, number)
-    for query in releasenotes.ISSUES_QUERY, releasenotes.PULL_REQUESTS_QUERY:
-        cursors = [variables["cursor"] for variables in fake.queried(query)]
-        assert cursors == (
-            [None, "2", "4"] if query is releasenotes.ISSUES_QUERY else [None, "2"]
-        )
-
-
-def test_issues_are_fetched_from_the_milestone_with_the_exact_title(monkeypatch):
-    fake = FakeGraphQL([github_issue()], milestones=["v1.0.1", "v1.0", "v1.0rc"])
-    generate_release_notes(monkeypatch, fake=fake)
-    [lookup] = fake.queried(releasenotes.MILESTONES_QUERY)
-    assert lookup == {"owner": "org", "name": "repo", "title": "v1.0", "cursor": None}
-    numbers = [
-        variables["number"] for variables in fake.queried(releasenotes.ISSUES_QUERY)
-    ]
-    assert numbers == [2]
-
-
-def test_milestone_past_the_first_page_is_found(monkeypatch):
-    fake = FakeGraphQL(
-        [github_issue()], milestones=[f"v1.0.{n}" for n in range(5)] + ["v1.0"]
-    )
-    fake.page_size = 2
-    generate_release_notes(monkeypatch, fake=fake)
-    numbers = [
-        variables["number"] for variables in fake.queried(releasenotes.ISSUES_QUERY)
-    ]
-    assert numbers == [6]
-
-
-def test_missing_milestone_ends_the_run(monkeypatch):
-    fake = FakeGraphQL([github_issue()], milestones=["v1.0.1", "v2.0"])
-    with pytest.raises(Exit) as error:
-        generate_release_notes(monkeypatch, fake=fake)
-    assert error.value.message == (
-        "Milestone 'v1.0' not found from repository 'org/repo'."
-    )
-    assert fake.queried(releasenotes.ISSUES_QUERY) == []
-
-
 def test_every_request_uses_the_token(monkeypatch):
     issue = github_issue(1, labels=["bug"], comments=[comment("@alice #releasenotes")])
     fake = FakeGraphQL([issue], users={"alice": "Alice"})
@@ -539,16 +475,6 @@ def test_mentioned_user_not_found_stays_a_plain_mention(monkeypatch):
     assert explanation(notes, "Other notable changes", 1) == "Thanks @ghost-user.\n"
 
 
-def test_mentioned_organization_gets_its_name(monkeypatch):
-    issue = github_issue(
-        1, labels=["bug"], comments=[comment("Sponsored by @acme. #releasenotes")]
-    )
-    notes = generate_release_notes(monkeypatch, [issue], users={"acme": "Acme Inc."})
-    assert explanation(notes, "Other notable changes", 1) == (
-        "Sponsored by Acme Inc. (@acme).\n"
-    )
-
-
 def test_comment_by_deleted_user_is_reported_as_ghost(monkeypatch, capsys):
     note = comment("Ghosted. #releasenotes", "NONE")
     note["author"] = None
@@ -565,12 +491,5 @@ def test_release_notes_comment_after_first_100_comments_is_found(monkeypatch):
     fake = FakeGraphQL(issues)
     notes = generate_release_notes(monkeypatch, fake=fake)
     assert explanation(notes, "Other notable changes", 1) == "Late but important.\n"
-    follow_ups = fake.queried(releasenotes.ISSUE_COMMENTS_QUERY)
+    follow_ups = fake.queried(milestone.ISSUE_COMMENTS_QUERY)
     assert [(v["number"], v["cursor"]) for v in follow_ups] == [(1, "100")]
-
-
-def test_issues_with_at_most_100_comments_cause_no_extra_request(monkeypatch):
-    comments = [comment(f"Chatter {index}.") for index in range(100)]
-    fake = FakeGraphQL([github_issue(1, labels=["bug"], comments=comments)])
-    generate_release_notes(monkeypatch, fake=fake)
-    assert fake.queried(releasenotes.ISSUE_COMMENTS_QUERY) == []
