@@ -7,8 +7,8 @@ from rellu import (
     ReleaseNotesGenerator,
     Version,
     initialize_labels,
-    labels,
     releasenotes,
+    repo,
 )
 
 
@@ -38,8 +38,7 @@ def graphql_tokens(monkeypatch):
             return {"repository": {"milestone": {"pullRequests": page}}}
         return {"repository": {"id": "R1", "labels": page}}
 
-    monkeypatch.setattr(labels, "graphql", fake_graphql)
-    monkeypatch.setattr(releasenotes, "graphql", fake_graphql)
+    monkeypatch.setattr(repo, "graphql", fake_graphql)
     return tokens
 
 

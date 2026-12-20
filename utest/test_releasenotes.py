@@ -3,7 +3,7 @@ import io
 import pytest
 from invoke.exceptions import Exit
 
-from rellu import releasenotes
+from rellu import releasenotes, repo
 from rellu.releasenotes import ReleaseNotesGenerator
 from rellu.version import Version
 
@@ -99,7 +99,7 @@ def generate_release_notes(
     monkeypatch, issues=(), pull_requests=(), users=None, fake=None, **config
 ):
     fake = fake or FakeGraphQL(issues, pull_requests, users)
-    monkeypatch.setattr(releasenotes, "graphql", fake)
+    monkeypatch.setattr(repo, "graphql", fake)
     output = io.StringIO()
     generator = ReleaseNotesGenerator("org/repo", "Title", "Intro", **config)
     generator.generate(Version("1.0"), file=output, token="token")
@@ -205,7 +205,7 @@ def explanation(notes, header, number):
 
 
 def test_release_notes_written_to_formatted_path(monkeypatch, tmp_path, capsys):
-    monkeypatch.setattr(releasenotes, "graphql", FakeGraphQL([github_issue()]))
+    monkeypatch.setattr(repo, "graphql", FakeGraphQL([github_issue()]))
     template = tmp_path / "notes-{version}.md"
     generator = ReleaseNotesGenerator("org/repo", "Title {version}", "Intro")
     generator.generate(Version("1.0"), file=template, token="token")

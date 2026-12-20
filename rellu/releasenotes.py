@@ -25,7 +25,8 @@ from typing import Any, ClassVar, TextIO
 
 from invoke.exceptions import Exit
 
-from .repo import graphql, require_token
+from . import repo
+from .repo import paged, require_token
 from .version import Version
 
 TYPE_ORDER_LIST = list(string.ascii_lowercase)
@@ -186,11 +187,11 @@ class ReleaseNotesGenerator:
         data = [
             *(
                 _parse_issue(node, version.milestone)
-                for node in _paged(ISSUES_QUERY, variables, token, "issues")
+                for node in _milestone_nodes(ISSUES_QUERY, variables, token, "issues")
             ),
             *(
                 _parse_pull_request(node, version.milestone)
-                for node in _paged(
+                for node in _milestone_nodes(
                     PULL_REQUESTS_QUERY, variables, token, "pullRequests"
                 )
             ),
@@ -244,10 +245,12 @@ class ReleaseNotesGenerator:
         self, version: Version, variables: dict[str, Any], token: str
     ) -> int:
         variables = {**variables, "title": version.milestone}
-        for milestone in _paged(MILESTONES_QUERY, variables, token, "milestones"):
-            if milestone["title"] == version.milestone:
-                number: int = milestone["number"]
-                return number
+        path = ["repository", "milestones"]
+        for data in paged(MILESTONES_QUERY, variables, token, path):
+            for milestone in data["repository"]["milestones"]["nodes"]:
+                if milestone["title"] == version.milestone:
+                    number: int = milestone["number"]
+                    return number
         raise Exit(
             f"Milestone '{version.milestone}' not found from "
             f"repository '{self.repository}'."
@@ -427,7 +430,7 @@ class DisplayNames:
             variables=", ".join(f"${alias}: String!" for alias in aliases),
             lookups="\n".join(USER_LOOKUP.format(alias=alias) for alias in aliases),
         )
-        data = graphql(query, aliases, token, allow_not_found=True)
+        data = repo.graphql(query, aliases, token, allow_not_found=True)
         return cls(
             {login: (data[alias] or {}).get("name") for alias, login in aliases.items()}
         )
@@ -440,19 +443,13 @@ class DisplayNames:
         return self.MENTION.sub(resolve, text)
 
 
-def _paged(
+def _milestone_nodes(
     query: str, variables: dict[str, Any], token: str, connection: str
 ) -> Iterator[dict[str, Any]]:
-    """Yield the nodes of ``connection`` from all its pages."""
-    variables = {**variables, "cursor": None}
-    while True:
-        repository = graphql(query, variables, token)["repository"]
-        # Issues and pull requests are under the milestone, milestones directly.
-        page = repository.get("milestone", repository)[connection]
-        yield from page["nodes"]
-        if not page["pageInfo"]["hasNextPage"]:
-            return
-        variables["cursor"] = page["pageInfo"]["endCursor"]
+    """Yield the issues or pull requests of the milestone from all pages."""
+    path = ["repository", "milestone", connection]
+    for data in paged(query, variables, token, path):
+        yield from data["repository"]["milestone"][connection]["nodes"]
 
 
 def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:

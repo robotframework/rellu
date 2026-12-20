@@ -1,6 +1,6 @@
 import pytest
 
-from rellu import initialize_labels, labels
+from rellu import initialize_labels, labels, repo
 
 
 class FakeGraphQL:
@@ -59,7 +59,7 @@ class FakeGraphQL:
 def github(monkeypatch):
     def use(*existing, page_size=100):
         fake = FakeGraphQL(existing, page_size)
-        monkeypatch.setattr(labels, "graphql", fake)
+        monkeypatch.setattr(repo, "graphql", fake)
         initialize_labels("org/repo", token="token")
         return fake
 

@@ -13,11 +13,11 @@
 # limitations under the License.
 
 import re
-from typing import Any
 
 from invoke.exceptions import Exit
 
-from .repo import graphql, require_token
+from . import repo
+from .repo import paged, require_token
 
 LABELS = """
 bug                       d73a4a
@@ -99,24 +99,22 @@ def initialize_labels(
             variables["id"] = existing[_normalize(name)]
         except KeyError:
             variables["repositoryId"] = repository_id
-            graphql(CREATE_LABEL, variables, token)
+            repo.graphql(CREATE_LABEL, variables, token)
         else:
-            graphql(UPDATE_LABEL, variables, token)
+            repo.graphql(UPDATE_LABEL, variables, token)
 
 
 def _get_existing_labels(repository: str, token: str) -> tuple[str, dict[str, str]]:
     """Return the repository ID and a normalized name -> label ID map."""
     owner, _, name = repository.partition("/")
-    variables: dict[str, Any] = {"owner": owner, "name": name, "cursor": None}
+    variables = {"owner": owner, "name": name}
+    repository_id = ""
     existing: dict[str, str] = {}
-    while True:
-        repo = graphql(LABELS_QUERY, variables, token)["repository"]
-        labels = repo["labels"]
-        for label in labels["nodes"]:
+    for data in paged(LABELS_QUERY, variables, token, ["repository", "labels"]):
+        repository_id = data["repository"]["id"]
+        for label in data["repository"]["labels"]["nodes"]:
             existing[_normalize(label["name"])] = label["id"]
-        if not labels["pageInfo"]["hasNextPage"]:
-            return repo["id"], existing
-        variables["cursor"] = labels["pageInfo"]["endCursor"]
+    return repository_id, existing
 
 
 def _parse_label(line: str) -> list[str]:
