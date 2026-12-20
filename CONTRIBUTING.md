@@ -68,7 +68,8 @@ re-records the cassettes. Use it to record new tests and to detect drift
 between the recordings and GitHub. It requires a GitHub token in the
 `GITHUB_TOKEN` environment variable, because rellu talks to GitHub only
 through the GraphQL API, which does not allow anonymous requests. A read-only
-token is enough. If you have the [GitHub CLI](https://cli.github.com), you can use:
+token is enough. If you have the [GitHub CLI](https://cli.github.com), you
+can use:
 
 ```bash
 GITHUB_TOKEN=$(gh auth token) uv run invoke test --live
