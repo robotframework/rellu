@@ -38,7 +38,8 @@ interactions:
       100) { nodes { name } }\n          issueType { name }\n          issueFieldValues(first:
       100) {\n            nodes {\n              ... on IssueFieldSingleSelectValue
       {\n                name\n                field { ... on IssueFieldSingleSelect
-      { name } }\n              }\n            }\n          }\n          comments(first:
+      { name } }\n              }\n              ... on IssueFieldTextValue {\n                value\n                field
+      { ... on IssueFieldText { name } }\n              }\n            }\n          }\n          comments(first:
       100) {\n            nodes { body authorAssociation author { login } }\n          }\n        }\n        pageInfo
       { hasNextPage endCursor }\n      }\n    }\n  }\n}\n", "variables": {"owner":
       "robotframework", "name": "rellu", "number": 7, "cursor": null}}'
@@ -50,7 +51,7 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '868'
+      - '1010'
       Content-Type:
       - application/json
       User-Agent:
