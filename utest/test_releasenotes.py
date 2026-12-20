@@ -177,3 +177,13 @@ def test_custom_type_order_orders_the_table(fake_milestone):
     )
     rows = [line for line in notes.splitlines() if line.startswith("| [#")]
     assert [row.split(" | ")[1] for row in rows] == ["enhancement", "bug"]
+
+
+def test_rendering_failure_leaves_existing_file_untouched(fake_milestone, tmp_path):
+    fake_milestone.issues.append(issue_data())
+    path = tmp_path / "notes.md"
+    path.write_text("Edited release notes.")
+    generator = ReleaseNotesGenerator("org/repo", "Title", "Intro with a stray {")
+    with pytest.raises(ValueError):
+        generator.generate(Version("1.0"), file=path, token="token")
+    assert path.read_text() == "Edited release notes."

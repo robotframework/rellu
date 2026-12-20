@@ -12,11 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import datetime
 import re
 import sys
-import time
-from collections.abc import Callable, Iterable, Iterator, Sequence
-from contextlib import ExitStack, contextmanager
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import TextIO
 
@@ -42,7 +41,6 @@ class ReleaseNotesGenerator:
         self.title = title
         self.intro = intro
         self.default_targets = default_targets
-        self._output: TextIO | None = None
         self._settings = IssueSettings(
             repository,
             tuple(type_order) if type_order else None,
@@ -62,38 +60,42 @@ class ReleaseNotesGenerator:
             )
         token = require_token(token)
         issues = self._get_issues(version, token)
-        with self._output_enabled(file, version):
-            self._write_intro(version)
-            self._write_explained_sections(issues, version)
-            self._write_issue_table(issues, version)
-            self._write_targets(issues)
+        # Rendered in full before the file is opened, so that an error while
+        # rendering leaves an existing file as it was.
+        text = self._render(issues, version, datetime.date.today())
+        if isinstance(file, (str, Path)):
+            path = str(file).format(version=version)
+            with open(path, "w") as output:
+                output.write(text)
+            print(path)
+        else:
+            file.write(text)
 
     def _get_issues(self, version: Version, token: str) -> list[Issue]:
         issue_data = milestone.read_milestone(self.repository, version.milestone, token)
         return release_notes_issues(issue_data, version, self._settings, token)
 
-    @contextmanager
-    def _output_enabled(
-        self, file: str | Path | TextIO, version: Version
-    ) -> Iterator[None]:
-        with ExitStack() as stack:
-            if isinstance(file, (str, Path)):
-                path = str(file).format(version=version)
-                self._output = stack.enter_context(open(path, "w"))
-                stack.callback(print, path)
-            else:
-                self._output = file
-            try:
-                yield
-            finally:
-                self._output = None
+    def _render(
+        self, issues: list[Issue], version: Version, date: datetime.date
+    ) -> str:
+        """Return the release notes of ``version`` as Markdown."""
+        text = "".join(
+            [
+                self._intro(version, date),
+                self._explained_sections(issues, version),
+                self._issue_table(issues, version),
+                self._targets(),
+            ]
+        )
+        return self._link_issues(text)
 
-    def _write_intro(self, version: Version) -> None:
-        self._write_header(self.title.format(version=version), level=1)
-        intro = self.intro.format(version=version, date=time.strftime("%A %B %-d, %Y"))
-        self._write(intro, newlines=2)
+    def _intro(self, version: Version, date: datetime.date) -> str:
+        # Not `%-d`, which is not portable.
+        formatted_date = f"{date:%A %B} {date.day}, {date.year}"
+        intro = self.intro.format(version=version, date=formatted_date)
+        return _header(self.title.format(version=version), level=1) + intro + "\n\n"
 
-    def _write_explained_sections(self, issues: list[Issue], version: Version) -> None:
+    def _explained_sections(self, issues: list[Issue], version: Version) -> str:
         sections: list[tuple[str, Callable[[Issue], bool]]] = [
             (
                 "Most important enhancements",
@@ -112,26 +114,39 @@ class ReleaseNotesGenerator:
                 belongs(issue) for _, belongs in sections
             )
 
-        for header, belongs in [*sections, ("Other notable changes", other_notable)]:
-            self._write_issues(header, [i for i in issues if belongs(i)], version)
+        return "".join(
+            self._explained_section(header, [i for i in issues if belongs(i)], version)
+            for header, belongs in [*sections, ("Other notable changes", other_notable)]
+        )
 
-    def _write_issue_table(self, issues: list[Issue], version: Version) -> None:
-        self._write_header("Full list of fixes and enhancements")
+    def _explained_section(
+        self, header: str, issues: list[Issue], version: Version
+    ) -> str:
+        if not issues:
+            return ""
+        parts = [_header(header), "**EXPLAIN** or remove these.\n\n"]
+        for issue in issues:
+            preview = f", {issue.preview}" if version.preview and issue.preview else ""
+            parts.append(_header(f"{issue.summary} ({issue.id}{preview})", level=3))
+            if issue.release_notes_comments:
+                parts.append("\n\n".join(issue.release_notes_comments) + "\n\n")
+        return "".join(parts)
+
+    def _issue_table(self, issues: list[Issue], version: Version) -> str:
         headers = ["ID", "Type", "Priority", "Summary"]
         if version.preview:
             headers.append("Added")
-
-        self._write("| " + " | ".join(headers) + " |")
-        self._write("|" + "|".join(["---"] * len(headers)) + "|")
-
+        lines = [
+            "| " + " | ".join(headers) + " |",
+            "|" + "|".join(["---"] * len(headers)) + "|",
+        ]
         for issue in issues:
             row = [issue.id, issue.type, issue.priority, issue.summary]
             if version.preview:
                 row.append(issue.preview or "")
-            self._write("| " + " | ".join(row) + " |")
-
-        self._write()
-        self._write(
+            lines.append("| " + " | ".join(row) + " |")
+        lines.append("")
+        lines.append(
             "Altogether {} issue{}. View on the [issue tracker]"
             "(https://github.com/{}/issues?q=milestone%3A{}).".format(
                 len(issues),
@@ -140,42 +155,21 @@ class ReleaseNotesGenerator:
                 version.milestone,
             )
         )
+        return _header("Full list of fixes and enhancements") + "\n".join(lines) + "\n"
 
-    def _write_targets(self, issues: list[Issue]) -> None:
-        self._write()
-        for target in self.default_targets:
-            self._write(target)
+    def _targets(self) -> str:
+        return "\n" + "".join(f"{target}\n" for target in self.default_targets)
 
-    def _write_header(self, header: str, level: int = 2) -> None:
-        hashes = "#" * level
-        self._write(f"{hashes} {header}", newlines=2)
+    def _link_issues(self, text: str) -> str:
+        """Replace issue references like ``#123`` with Markdown links."""
+        return re.sub(
+            r"#(\d+)",
+            lambda m: (
+                f"[#{m.group(1)}](https://github.com/{self.repository}/issues/{m.group(1)})"
+            ),
+            text,
+        )
 
-    def _write_issues(
-        self, header: str, issues: Iterable[Issue], version: Version
-    ) -> None:
-        if not issues:
-            return
-        self._write_header(header)
-        self._write("**EXPLAIN** or remove these.", newlines=2)
-        for issue in issues:
-            preview = f", {issue.preview}" if version.preview and issue.preview else ""
-            self._write_header(f"{issue.summary} ({issue.id}{preview})", level=3)
-            if issue.release_notes_comments:
-                self._write("\n\n".join(issue.release_notes_comments), newlines=2)
 
-    def _write(
-        self, message: str = "", newlines: int = 1, link_issues: bool = True
-    ) -> None:
-        message += "\n" * newlines
-        if link_issues:
-            # Replace issue references like #123 with markdown links.
-            message = re.sub(
-                r"(#\d+)",
-                lambda m: (
-                    f"[{m.group(1)}](https://github.com/{self.repository}/issues/{m.group(1).lstrip('#')})"
-                ),
-                message,
-            )
-        if self._output is None:
-            raise RuntimeError("Output is written only inside '_output_enabled'.")
-        self._output.write(message)
+def _header(header: str, level: int = 2) -> str:
+    return f"{'#' * level} {header}\n\n"
