@@ -24,8 +24,9 @@ ought to contain more details about releasing.
 
 from importlib import metadata
 
+from .issue import Issue
 from .labels import initialize_labels
-from .releasenotes import Issue, ReleaseNotesGenerator
+from .releasenotes import ReleaseNotesGenerator
 from .version import Version
 
 try:
