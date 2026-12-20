@@ -14,12 +14,6 @@
 
 """What an issue in a milestone contributes to the release notes.
 
-Covers an issue's type and Priority, its release notes comments and the
-display names of the people they mention.
-"""
-
-"""What an issue in a milestone contributes to the release notes.
-
 :func:`release_notes_issues` turns the issues of a milestone into finished
 :class:`Issue` objects: their type and Priority, their release notes comments
 and the display names of the people those mention.
@@ -30,7 +24,7 @@ import string
 import sys
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
-from typing import ClassVar
+from types import MappingProxyType
 
 from invoke.exceptions import Exit
 
@@ -38,17 +32,23 @@ from . import milestone
 from .milestone import IssueData
 from .version import Version
 
-TYPE_ORDER_LIST = list(string.ascii_lowercase)
+ALPHABETICAL_TYPE_ORDER = list(string.ascii_lowercase)
 PRIORITY_FIELD_MAPPING = {
     "urgent": "critical",
     "high": "high",
     "medium": "medium",
     "low": "low",
 }
-
-
 NOT_SET = "---"
 PRIORITIES = ["critical", "high", "medium", "low", NOT_SET]
+RELEASE_NOTES_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
+# The marker can be singular and have `-` or `_` between the words. A letter,
+# digit, `_`, `-` or `:` cannot follow it directly, so `#releasenotes-foo` and
+# `#releasenotes:` are not markers, but other punctuation can, as in
+# `#releasenotes.`. It can be in backticks, which are removed with it.
+RELEASE_NOTES_MARKER = re.compile(
+    r"[ \t]*(`?)(?<![\w#-])#release[-_]?notes?(?![\w:-])\1[ \t]*", re.IGNORECASE
+)
 
 
 @dataclass(frozen=True)
@@ -63,6 +63,8 @@ class IssueSettings:
     repository: str
     type_order: tuple[str, ...] | None = None
     priority_mapping: Mapping[str, str] = field(default_factory=dict)
+    priorities: Mapping[str, str] = field(init=False, repr=False, compare=False)
+    """Priority field options, in lower case, mapped to priorities."""
 
     def __post_init__(self) -> None:
         for option, priority in self.priority_mapping.items():
@@ -72,20 +74,18 @@ class IssueSettings:
                     f"priority '{priority}'. Valid priorities are: "
                     f"{', '.join(PRIORITIES[:-1])}."
                 )
-
-    @property
-    def priorities(self) -> dict[str, str]:
-        """Priority field options, in lower case, mapped to priorities."""
+        # Frozen: keep copies, so later changes to the caller's dict do not leak.
         custom = {option.lower(): p for option, p in self.priority_mapping.items()}
-        return {**PRIORITY_FIELD_MAPPING, **custom}
+        merged = {**PRIORITY_FIELD_MAPPING, **custom}
+        object.__setattr__(
+            self, "priority_mapping", MappingProxyType(dict(self.priority_mapping))
+        )
+        object.__setattr__(self, "priorities", MappingProxyType(merged))
 
 
 @dataclass(frozen=True)
 class Issue:
     """An issue or a pull request as the release notes list it."""
-
-    NOT_SET: ClassVar[str] = NOT_SET
-    PRIORITIES: ClassVar[list[str]] = PRIORITIES
 
     number: int
     summary: str
@@ -122,9 +122,9 @@ def release_notes_issues(
     unknown Priority field values, release notes comments by outsiders and
     excluded issues with release notes comments go to standard error.
     """
-    issues = []
+    selected = []
     for data in issue_data:
-        issue = _issue(data, settings)
+        issue = _issue_without_comments(data, settings)
         if not version.is_included(issue):
             continue
         comments = _release_notes_comments(data)
@@ -137,23 +137,23 @@ def release_notes_issues(
                     file=sys.stderr,
                 )
             continue
-        issues.append(replace(issue, release_notes_comments=comments))
+        selected.append((issue, comments))
     names = DisplayNames.fetch(
-        [text for issue in issues for text in issue.release_notes_comments], token
+        [text for _, comments in selected for text in comments], token
     )
     resolved = [
         replace(
             issue,
             release_notes_comments=tuple(
-                names.resolve_mentions(text) for text in issue.release_notes_comments
+                names.resolve_mentions(text) for text in comments
             ),
         )
-        for issue in issues
+        for issue, comments in selected
     ]
     return sorted(resolved, key=lambda issue: _sort_key(issue, settings))
 
 
-def _issue(data: IssueData, settings: IssueSettings) -> Issue:
+def _issue_without_comments(data: IssueData, settings: IssueSettings) -> Issue:
     return Issue(
         number=data.number,
         # Avoid escaping problems with zero-width space in cases like `\`.
@@ -175,7 +175,7 @@ def _type(data: IssueData) -> str:
     return NOT_SET
 
 
-def _priority(data: IssueData, priorities: dict[str, str]) -> str:
+def _priority(data: IssueData, priorities: Mapping[str, str]) -> str:
     value = data.priority_field
     if value:
         try:
@@ -222,18 +222,8 @@ def _sort_key(issue: Issue, settings: IssueSettings) -> tuple[int, int, str]:
             raise ValueError(message)
     else:
         first_letter = issue.type[0] if issue.type != NOT_SET else "z"
-        type_order = TYPE_ORDER_LIST.index(first_letter)
+        type_order = ALPHABETICAL_TYPE_ORDER.index(first_letter)
     return (PRIORITIES.index(issue.priority), type_order, issue.id)
-
-
-RELEASE_NOTES_AUTHORS = {"OWNER", "MEMBER", "COLLABORATOR"}
-# The marker can be singular and have `-` or `_` between the words. A letter,
-# digit, `_`, `-` or `:` cannot follow it directly, so `#releasenotes-foo` and
-# `#releasenotes:` are not markers, but other punctuation can, as in
-# `#releasenotes.`. It can be in backticks, which are removed with it.
-RELEASE_NOTES_MARKER = re.compile(
-    r"[ \t]*(`?)(?<![\w#-])#release[-_]?notes?(?![\w:-])\1[ \t]*", re.IGNORECASE
-)
 
 
 def remove_release_notes_marker(text: str) -> str | None:

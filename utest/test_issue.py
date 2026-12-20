@@ -3,44 +3,8 @@ from invoke.exceptions import Exit
 
 from rellu import milestone
 from rellu.issue import Issue, IssueSettings, release_notes_issues
-from rellu.milestone import Comment, IssueData
 from rellu.version import Version
-
-
-def comment(body, author_association="MEMBER", login="someone"):
-    return Comment(body, login, author_association)
-
-
-def issue_data(number=1, labels=(), priority=None, comments=(), type=None, title=None):
-    return IssueData(
-        number=number,
-        title=title or f"Issue {number}",
-        milestone="v1.0",
-        labels=tuple(labels),
-        type=type,
-        priority_field=priority,
-        comments=tuple(comments),
-    )
-
-
-class FakeDisplayNames:
-    """Stands in for looking up display names from GitHub."""
-
-    def __init__(self, users=None):
-        self.users = users or {}
-        self.lookups = []
-
-    def __call__(self, logins, token):
-        logins = list(logins)
-        self.lookups.append((logins, token))
-        names = {login.lower(): name for login, name in self.users.items()}
-        unique: dict[str, str] = {}
-        for login in logins:
-            unique.setdefault(login.lower(), login)
-        return {login: names.get(key) for key, login in unique.items()}
-
-    def logins(self):
-        return [login for logins, _ in self.lookups for login in logins]
+from utest.helpers import FakeDisplayNames, comment, issue_data
 
 
 @pytest.fixture
@@ -347,10 +311,20 @@ def test_mentions_outside_release_notes_comments_are_not_looked_up(display_names
         comments=[comment("Thanks @bob."), comment("Done. #releasenotes")],
     )
     assert one(data).summary == "Fix @alice's bug"
-    assert display_names.logins() == []
+    assert display_names.logins == []
 
 
 def test_comments_of_left_out_issues_are_not_looked_up(display_names):
     note = [comment("Thanks @alice. #releasenotes")]
     issues(issue_data(1, labels=["task"], comments=note))
-    assert display_names.logins() == []
+    assert display_names.logins == []
+
+
+def test_settings_keep_the_priority_mapping_they_were_given(display_names):
+    mapping = {"P0": "critical"}
+    settings = IssueSettings("org/repo", priority_mapping=mapping)
+    mapping["P0"] = "low"
+    [issue] = release_notes_issues(
+        [issue_data(priority="P0")], Version("1.0"), settings, "token"
+    )
+    assert issue.priority == "critical"
