@@ -24,6 +24,10 @@ _Avoid_: Priority field
 The issue's priority as rellu resolves it: critical, high, medium, low, or not set. It comes from the Priority field when that is set, and otherwise from a priority label.
 _Avoid_: Prio
 
+**No notes label**:
+The label `no notes`. An issue with it is left out of the release notes, even when it has a release notes comment. Issues of type `task` are left out the same way. Other labels, such as `wont fix`, do not affect what goes into the release notes.
+_Avoid_: Skip label, hidden label
+
 **Effort field**:
 The organization-level issue field that records how much work an issue takes. It plays no part in release notes.
 
