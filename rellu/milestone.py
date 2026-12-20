@@ -135,22 +135,22 @@ class IssueData:
     comments: tuple[Comment, ...] = ()
 
 
-def read_milestone(repository: str, milestone: str, token: str) -> list[IssueData]:
-    """Read the issues and pull requests of the milestone titled ``milestone``.
+def read_milestone(repository: str, title: str, token: str) -> list[IssueData]:
+    """Read the issues and pull requests of the milestone titled ``title``.
 
     Issues come first, then pull requests. Ends the run if the repository has
     no milestone with exactly that title.
     """
     owner, _, name = repository.partition("/")
     variables: dict[str, Any] = {"owner": owner, "name": name}
-    variables["number"] = _milestone_number(repository, milestone, variables, token)
+    variables["number"] = _milestone_number(repository, title, variables, token)
     return [
         *(
-            _parse_issue(_with_all_comments(node, variables, token), milestone)
+            _parse_issue(_with_all_comments(node, variables, token), title)
             for node in _milestone_nodes(ISSUES_QUERY, variables, token, "issues")
         ),
         *(
-            _parse_pull_request(node, milestone)
+            _parse_pull_request(node, title)
             for node in _milestone_nodes(
                 PULL_REQUESTS_QUERY, variables, token, "pullRequests"
             )
@@ -179,16 +179,16 @@ def display_names(logins: Iterable[str], token: str) -> dict[str, str | None]:
 
 
 def _milestone_number(
-    repository: str, milestone: str, variables: dict[str, Any], token: str
+    repository: str, title: str, variables: dict[str, Any], token: str
 ) -> int:
-    variables = {**variables, "title": milestone}
+    variables = {**variables, "title": title}
     path = ["repository", "milestones"]
     for data in paged(MILESTONES_QUERY, variables, token, path):
         for node in data["repository"]["milestones"]["nodes"]:
-            if node["title"] == milestone:
+            if node["title"] == title:
                 number: int = node["number"]
                 return number
-    raise Exit(f"Milestone '{milestone}' not found from repository '{repository}'.")
+    raise Exit(f"Milestone '{title}' not found from repository '{repository}'.")
 
 
 def _milestone_nodes(
@@ -224,7 +224,7 @@ def _with_all_comments(
     return {**node, "comments": {"nodes": [*comments["nodes"], *rest]}}
 
 
-def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
+def _parse_issue(node: dict[str, Any], milestone_title: str) -> IssueData:
     priority_field = None
     for value in node["issueFieldValues"]["nodes"]:
         field = value.get("field") or {}
@@ -235,7 +235,7 @@ def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
     return IssueData(
         number=node["number"],
         title=node["title"],
-        milestone=milestone,
+        milestone=milestone_title,
         labels=tuple(label["name"] for label in node["labels"]["nodes"]),
         type=issue_type["name"] if issue_type else None,
         priority_field=priority_field,
@@ -250,11 +250,11 @@ def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
     )
 
 
-def _parse_pull_request(node: dict[str, Any], milestone: str) -> IssueData:
+def _parse_pull_request(node: dict[str, Any], milestone_title: str) -> IssueData:
     # Pull requests are listed in release notes, but their comments do not count.
     return IssueData(
         number=node["number"],
         title=node["title"],
-        milestone=milestone,
+        milestone=milestone_title,
         labels=tuple(label["name"] for label in node["labels"]["nodes"]),
     )

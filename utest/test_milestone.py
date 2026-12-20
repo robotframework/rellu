@@ -5,7 +5,7 @@ from rellu import milestone, repo
 from rellu.milestone import Comment, IssueData
 
 
-def comment(body, author_association="MEMBER", login="someone"):
+def github_comment(body, author_association="MEMBER", login="someone"):
     return {
         "body": body,
         "authorAssociation": author_association,
@@ -129,7 +129,7 @@ def read_one(github, issue):
 
 
 def test_issues_and_pull_requests_of_the_milestone_are_read(github):
-    issue = github_issue(1, labels=["bug"], comments=[comment("Hi.")])
+    issue = github_issue(1, labels=["bug"], comments=[github_comment("Hi.")])
     pull_request = github_pull_request(2, title="PR 2")
     assert read(github, issue, pull_requests=[pull_request]) == [
         IssueData(
@@ -170,7 +170,7 @@ def test_issue_type_is_read(github):
 
 
 def test_comment_by_deleted_user_has_ghost_as_author(github):
-    note = comment("Ghosted.", "NONE")
+    note = github_comment("Ghosted.", "NONE")
     note["author"] = None
     [read_comment] = read_one(github, github_issue(comments=[note])).comments
     assert read_comment == Comment("Ghosted.", "ghost", "NONE")
@@ -178,7 +178,7 @@ def test_comment_by_deleted_user_has_ghost_as_author(github):
 
 def test_pull_request_comments_are_not_read(github):
     pull_request = github_pull_request(2)
-    pull_request["comments"] = {"nodes": [comment("On a PR. #releasenotes")]}
+    pull_request["comments"] = {"nodes": [github_comment("On a PR. #releasenotes")]}
     [data] = read(github, pull_requests=[pull_request])
     assert data.comments == ()
 
@@ -224,7 +224,7 @@ def test_missing_milestone_ends_the_run(github):
 
 
 def test_comments_past_the_first_100_are_read(github):
-    comments = [comment(f"Chatter {index}.") for index in range(130)]
+    comments = [github_comment(f"Chatter {index}.") for index in range(130)]
     issues = [github_issue(1, comments=comments), github_issue(2)]
     first, second = read(github, *issues)
     assert [c.body for c in first.comments] == [c["body"] for c in comments]
@@ -234,7 +234,7 @@ def test_comments_past_the_first_100_are_read(github):
 
 
 def test_issues_with_at_most_100_comments_cause_no_extra_request(github):
-    comments = [comment(f"Chatter {index}.") for index in range(100)]
+    comments = [github_comment(f"Chatter {index}.") for index in range(100)]
     read(github, github_issue(comments=comments))
     assert github.queried(milestone.ISSUE_COMMENTS_QUERY) == []
 
