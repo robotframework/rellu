@@ -3,8 +3,8 @@ interactions:
     body: '{"query": "\nquery ($owner: String!, $name: String!, $title: String!, $cursor:
       String) {\n  repository(owner: $owner, name: $name) {\n    milestones(query:
       $title, first: 100, after: $cursor) {\n      nodes { number title }\n      pageInfo
-      { hasNextPage endCursor }\n    }\n  }\n}\n", "variables": {"owner": "robotframework",
-      "name": "rellu", "title": "v0.0.1", "cursor": null}}'
+      { hasNextPage endCursor }\n    }\n  }\n}\n", "variables": {"cursor": null, "owner":
+      "robotframework", "name": "rellu", "title": "v0.0.1"}}'
     headers:
       Accept:
       - '*/*'
@@ -40,9 +40,10 @@ interactions:
       {\n                name\n                field { ... on IssueFieldSingleSelect
       { name } }\n              }\n              ... on IssueFieldTextValue {\n                value\n                field
       { ... on IssueFieldText { name } }\n              }\n            }\n          }\n          comments(first:
-      100) {\n            nodes { body authorAssociation author { login } }\n          }\n        }\n        pageInfo
-      { hasNextPage endCursor }\n      }\n    }\n  }\n}\n", "variables": {"owner":
-      "robotframework", "name": "rellu", "number": 16, "cursor": null}}'
+      100) {\n            nodes { body authorAssociation author { login } }\n            pageInfo
+      { hasNextPage endCursor }\n          }\n        }\n        pageInfo { hasNextPage
+      endCursor }\n      }\n    }\n  }\n}\n", "variables": {"cursor": null, "owner":
+      "robotframework", "name": "rellu", "number": 16}}'
     headers:
       Accept:
       - '*/*'
@@ -51,7 +52,7 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '1011'
+      - '1059'
       Content-Type:
       - application/json
       User-Agent:
@@ -66,34 +67,34 @@ interactions:
         comment without the marker. It must not be in the release notes.","authorAssociation":"MEMBER","author":{"login":"aaltat"}},{"body":"Thanks
         for @aaltat for implementing this.\n\nAdd this to the release notes:\n\n-
         `rellu` now reads issue comments, see #60.\n- A comment without the marker
-        stays out.\n\n#releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}]}},{"number":71,"title":"Test:
+        stays out.\n\n#releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8Rf8="}}},{"number":71,"title":"Test:
         backwards incompatible change with two release notes comments","labels":{"nodes":[{"name":"enhancement"},{"name":"backwards
         incompatible"},{"name":"priority: high"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"First
         release notes comment: this #releasenotes marker sits in the middle of a sentence.","authorAssociation":"MEMBER","author":{"login":"aaltat"}},{"body":"Second
-        release notes comment, with the marker in a different case.\n\n#ReleaseNotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}]}},{"number":72,"title":"Test:
+        release notes comment, with the marker in a different case.\n\n#ReleaseNotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8S4g="}}},{"number":72,"title":"Test:
         acknowledged contribution with mentions","labels":{"nodes":[{"name":"enhancement"},{"name":"acknowledge"},{"name":"priority:
         medium"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"Many
         thanks for @octocat for reporting the issue and @rellu-no-such-user-0001 for
         fixing it.\nThe @robotframework/no-such-team team and foo@example.com are
-        not users.\n\n#releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}]}},{"number":73,"title":"Test:
+        not users.\n\n#releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8T6I="}}},{"number":73,"title":"Test:
         bug in no explained section with a release notes comment","labels":{"nodes":[{"name":"bug"},{"name":"priority:
         medium"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"#
         A heading inside the comment\n\nThis bug is in no explained section, so it
-        goes under Other notable changes.\n\n#releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}]}},{"number":74,"title":"Test:
+        goes under Other notable changes.\n\n#releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8U6A="}}},{"number":74,"title":"Test:
         deprecation without comments","labels":{"nodes":[{"name":"enhancement"},{"name":"deprecation"},{"name":"priority:
-        low"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[]}},{"number":75,"title":"Test:
+        low"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}},{"number":75,"title":"Test:
         excluded with no notes label but has a release notes comment","labels":{"nodes":[{"name":"bug"},{"name":"priority:
         medium"},{"name":"no notes"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"This
-        must not be in the release notes, rellu warns instead. #releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}]}},{"number":76,"title":"Test:
+        must not be in the release notes, rellu warns instead. #releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8Wm8="}}},{"number":76,"title":"Test:
         task with a release notes comment","labels":{"nodes":[{"name":"task"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"Tasks
-        are not in the release notes, rellu warns instead. #releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}]}},{"number":77,"title":"Test:
+        are not in the release notes, rellu warns instead. #releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8Xkk="}}},{"number":77,"title":"Test:
         marker that is not a whole word","labels":{"nodes":[{"name":"enhancement"},{"name":"priority:
         low"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"This
         #releasenotesfoo is not the marker, so this comment is not a release notes
-        comment.","authorAssociation":"MEMBER","author":{"login":"aaltat"}}]}},{"number":78,"title":"Test:
+        comment.","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8Yt0="}}},{"number":78,"title":"Test:
         preview issue with a release notes comment","labels":{"nodes":[{"name":"enhancement"},{"name":"beta
         1"},{"name":"priority: high"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"Added
-        in beta 1. #releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}]}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpLPf________HvPAAAAAaf2-Ww="}}}}}}'
+        in beta 1. #releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8ZvA="}}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpLPf________HvPAAAAAaf2-Ww="}}}}}}'
     headers:
       Content-Type:
       - application/json; charset=utf-8
@@ -108,8 +109,8 @@ interactions:
       $number) {\n      pullRequests(first: 100, after: $cursor) {\n        nodes
       {\n          number\n          title\n          labels(first: 100) { nodes {
       name } }\n        }\n        pageInfo { hasNextPage endCursor }\n      }\n    }\n  }\n}\n",
-      "variables": {"owner": "robotframework", "name": "rellu", "number": 16, "cursor":
-      null}}'
+      "variables": {"cursor": null, "owner": "robotframework", "name": "rellu", "number":
+      16}}'
     headers:
       Accept:
       - '*/*'

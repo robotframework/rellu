@@ -3,8 +3,8 @@ interactions:
     body: '{"query": "\nquery ($owner: String!, $name: String!, $title: String!, $cursor:
       String) {\n  repository(owner: $owner, name: $name) {\n    milestones(query:
       $title, first: 100, after: $cursor) {\n      nodes { number title }\n      pageInfo
-      { hasNextPage endCursor }\n    }\n  }\n}\n", "variables": {"owner": "robotframework",
-      "name": "rellu", "title": "v0.7", "cursor": null}}'
+      { hasNextPage endCursor }\n    }\n  }\n}\n", "variables": {"cursor": null, "owner":
+      "robotframework", "name": "rellu", "title": "v0.7"}}'
     headers:
       Accept:
       - '*/*'
@@ -40,9 +40,10 @@ interactions:
       {\n                name\n                field { ... on IssueFieldSingleSelect
       { name } }\n              }\n              ... on IssueFieldTextValue {\n                value\n                field
       { ... on IssueFieldText { name } }\n              }\n            }\n          }\n          comments(first:
-      100) {\n            nodes { body authorAssociation author { login } }\n          }\n        }\n        pageInfo
-      { hasNextPage endCursor }\n      }\n    }\n  }\n}\n", "variables": {"owner":
-      "robotframework", "name": "rellu", "number": 7, "cursor": null}}'
+      100) {\n            nodes { body authorAssociation author { login } }\n            pageInfo
+      { hasNextPage endCursor }\n          }\n        }\n        pageInfo { hasNextPage
+      endCursor }\n      }\n    }\n  }\n}\n", "variables": {"cursor": null, "owner":
+      "robotframework", "name": "rellu", "number": 7}}'
     headers:
       Accept:
       - '*/*'
@@ -51,7 +52,7 @@ interactions:
       Connection:
       - keep-alive
       Content-Length:
-      - '1010'
+      - '1058'
       Content-Type:
       - application/json
       User-Agent:
@@ -62,18 +63,18 @@ interactions:
     body:
       string: '{"data":{"repository":{"milestone":{"issues":{"nodes":[{"number":12,"title":"Use
         `priority: high` instead of `prio-high`","labels":{"nodes":[{"name":"enhancement"},{"name":"backwards
-        incompatible"},{"name":"priority: high"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[]}},{"number":13,"title":"Add
+        incompatible"},{"name":"priority: high"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}},{"number":13,"title":"Add
         GitHub recommended labels \"good first issue\" and \"help wanted\"","labels":{"nodes":[{"name":"enhancement"},{"name":"help
         wanted"},{"name":"good first issue"},{"name":"priority: high"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"This
         has already been done.","authorAssociation":"MEMBER","author":{"login":"pekkaklarck"}},{"body":"`help
         wanted` and `good first issue` labels added just to test them. This issue
-        is already done.","authorAssociation":"MEMBER","author":{"login":"pekkaklarck"}}]}},{"number":14,"title":"New
+        is already done.","authorAssociation":"MEMBER","author":{"login":"pekkaklarck"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHOFtxNdw=="}}},{"number":14,"title":"New
         \"acknowledge\" label to remind about contributions to be acknowledged","labels":{"nodes":[{"name":"enhancement"},{"name":"acknowledge"},{"name":"priority:
         medium"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"Done
         already. Still needs to be tested that these are picked up into release notes
-        as well.","authorAssociation":"MEMBER","author":{"login":"pekkaklarck"}}]}},{"number":15,"title":"Rename
+        as well.","authorAssociation":"MEMBER","author":{"login":"pekkaklarck"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHOFtxHxA=="}}},{"number":15,"title":"Rename
         `depr` label to `deprecated` and `bwic` to `backwards incompatible`","labels":{"nodes":[{"name":"enhancement"},{"name":"backwards
-        incompatible"},{"name":"deprecation"},{"name":"priority: low"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[]}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpLAzhLhY2I="}}}}}}'
+        incompatible"},{"name":"deprecation"},{"name":"priority: low"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpLAzhLhY2I="}}}}}}'
     headers:
       Content-Type:
       - application/json; charset=utf-8
@@ -88,8 +89,8 @@ interactions:
       $number) {\n      pullRequests(first: 100, after: $cursor) {\n        nodes
       {\n          number\n          title\n          labels(first: 100) { nodes {
       name } }\n        }\n        pageInfo { hasNextPage endCursor }\n      }\n    }\n  }\n}\n",
-      "variables": {"owner": "robotframework", "name": "rellu", "number": 7, "cursor":
-      null}}'
+      "variables": {"cursor": null, "owner": "robotframework", "name": "rellu", "number":
+      7}}'
     headers:
       Accept:
       - '*/*'
