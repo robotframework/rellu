@@ -30,4 +30,4 @@ Anonymous runs were already incomplete: without a token, rellu cannot see the Pr
 
 - This is a breaking change: anonymous use is gone.
 - rellu's runtime dependencies are `invoke` and `requests`.
-- Unit tests fake the request function. Recorded tests match on the request body, because every request goes to `/graphql`.
+- Tests of the modules that read GitHub fake the request function. Release notes tests fake those modules and give typed objects. Recorded tests match on the request body, because every request goes to `/graphql`.

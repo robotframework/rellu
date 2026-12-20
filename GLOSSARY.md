@@ -33,6 +33,9 @@ The organization-level issue field that records how much work an issue takes. It
 
 ## Release notes content
 
+**Milestone**:
+The GitHub milestone whose title is the version's milestone, such as `v3.2`. Its issues and pull requests are what the release notes list.
+
 **Release notes marker**:
 The hashtag `#releasenotes` written in an issue comment to mark that comment for the release notes. Its singular form and forms with `-` or `_` between the words, such as `#release-notes`, are accepted too. A letter, digit, `_`, `-` or `:` cannot follow it directly, so `#releasenotes-foo` and `#releasenotes:` are not the marker.
 _Avoid_: Release notes tag, release notes label
@@ -47,3 +50,7 @@ _Avoid_: Special section, highlighted section
 
 **Other notable changes**:
 The explained section for issues that have a release notes comment but belong to no other explained section.
+
+**Display name**:
+The name of a user or organization, written before a mention in a release notes comment as `Name (@login)`. A login with no name, or no account, stays a plain mention.
+_Avoid_: Full name, real name
