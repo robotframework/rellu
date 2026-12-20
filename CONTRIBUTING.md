@@ -68,8 +68,10 @@ re-records the cassettes. Use it to record new tests and to detect drift
 between the recordings and GitHub. It requires a GitHub token in the
 `GITHUB_TOKEN` environment variable, because rellu talks to GitHub only
 through the GraphQL API, which does not allow anonymous requests. A read-only
-token is enough. If you have the [GitHub CLI](https://cli.github.com), you
-can use:
+token is enough, but it must see the Priority field values of both
+robotframework/rellu and MarketSquare/robotframework-browser. A fine-grained
+token has one resource owner, so it cannot. If you have the
+[GitHub CLI](https://cli.github.com), you can use:
 
 ```bash
 GITHUB_TOKEN=$(gh auth token) uv run invoke test --live
@@ -163,7 +165,9 @@ VERSION=2.1
 - A GitHub token in the `GITHUB_TOKEN` environment variable for generating
   the release notes. Use a
   [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new)
-  with *Repository access: Public repositories* and no other permissions.
+  with *Resource owner: robotframework*, access to robotframework/rellu
+  only and the *Issues: read* permission. rellu's issues use the Priority
+  field, and a token owned by your own account cannot read it.
 - Your fork as `origin` and robotframework/rellu as the `upstream` remote:
 
   ```bash
