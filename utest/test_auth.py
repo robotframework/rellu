@@ -5,7 +5,7 @@ from typing import ClassVar
 import pytest
 from invoke.exceptions import Exit
 
-from rellu import ReleaseNotesGenerator, Version, initialize_labels, repo
+from rellu import ReleaseNotesGenerator, Version, initialize_labels, labels, repo
 
 
 class FakeGithub:
@@ -34,9 +34,28 @@ def fake_github(monkeypatch):
     monkeypatch.setattr(repo, "Github", FakeGithub)
 
 
+@pytest.fixture(autouse=True)
+def graphql_tokens(monkeypatch):
+    tokens = []
+
+    def fake_graphql(query, variables, token, **kwargs):
+        tokens.append(token)
+        labels = {"nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+        return {"repository": {"id": "R1", "labels": labels}}
+
+    monkeypatch.setattr(labels, "graphql", fake_graphql)
+    return tokens
+
+
 def used_token():
     [github] = FakeGithub.instances
     return github.token
+
+
+def used_graphql_token(tokens):
+    assert tokens, "No GraphQL request was sent."
+    assert len(set(tokens)) == 1
+    return tokens[0]
 
 
 def generate(*args, **kwargs):
@@ -44,37 +63,37 @@ def generate(*args, **kwargs):
     generator.generate(Version("1.0"), *args, **kwargs)
 
 
-def test_token_argument_is_used():
+def test_token_argument_is_used(graphql_tokens):
     initialize_labels("org/repo", token="arg-token")
-    assert used_token() == "arg-token"
+    assert used_graphql_token(graphql_tokens) == "arg-token"
 
 
-def test_token_from_environment(monkeypatch):
+def test_token_from_environment(monkeypatch, graphql_tokens):
     monkeypatch.setenv("GITHUB_TOKEN", "env-token")
     initialize_labels("org/repo")
-    assert used_token() == "env-token"
+    assert used_graphql_token(graphql_tokens) == "env-token"
 
 
-def test_token_argument_wins_over_environment(monkeypatch):
+def test_token_argument_wins_over_environment(monkeypatch, graphql_tokens):
     monkeypatch.setenv("GITHUB_TOKEN", "env-token")
     initialize_labels("org/repo", token="arg-token")
-    assert used_token() == "arg-token"
+    assert used_graphql_token(graphql_tokens) == "arg-token"
 
 
-def test_initialize_labels_requires_token():
+def test_initialize_labels_requires_token(graphql_tokens):
     with pytest.raises(Exit) as error:
         initialize_labels("org/repo")
     assert error.value.message == (
         "GitHub token required: give --token or set GITHUB_TOKEN."
     )
-    assert FakeGithub.instances == []
+    assert graphql_tokens == []
 
 
-def test_password_environment_variable_is_ignored(monkeypatch):
+def test_password_environment_variable_is_ignored(monkeypatch, graphql_tokens):
     monkeypatch.setenv("GITHUB_PASSWORD", "password-token")
     with pytest.raises(Exit):
         initialize_labels("org/repo")
-    assert FakeGithub.instances == []
+    assert graphql_tokens == []
 
 
 @pytest.mark.parametrize("name", ["username", "password"])
