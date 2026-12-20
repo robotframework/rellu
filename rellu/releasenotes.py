@@ -119,7 +119,7 @@ class IssueData:
     milestone: str
     labels: tuple[str, ...]
     type: str | None = None
-    priority: str | None = None
+    priority_field: str | None = None
     comments: tuple[Comment, ...] = ()
 
 
@@ -442,8 +442,9 @@ def _paged(
     """Yield the nodes of ``connection`` from all its pages."""
     variables = {**variables, "cursor": None}
     while True:
-        node = graphql(query, variables, token)["repository"]
-        page = node.get("milestone", node)[connection]
+        repository = graphql(query, variables, token)["repository"]
+        # Issues and pull requests are under the milestone, milestones directly.
+        page = repository.get("milestone", repository)[connection]
         yield from page["nodes"]
         if not page["pageInfo"]["hasNextPage"]:
             return
@@ -451,11 +452,11 @@ def _paged(
 
 
 def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
-    priority = None
+    priority_field = None
     for value in node["issueFieldValues"]["nodes"]:
         field = value.get("field") or {}
         if field.get("name", "").lower() == "priority":
-            priority = value["name"]
+            priority_field = value["name"]
     issue_type = node["issueType"]
     return IssueData(
         number=node["number"],
@@ -463,7 +464,7 @@ def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
         milestone=milestone,
         labels=tuple(label["name"] for label in node["labels"]["nodes"]),
         type=issue_type["name"] if issue_type else None,
-        priority=priority,
+        priority_field=priority_field,
         comments=tuple(
             Comment(
                 body=comment["body"],
@@ -527,7 +528,7 @@ class Issue:
         return None
 
     def _get_priority(self, issue: IssueData, priority_mapping: dict[str, str]) -> str:
-        value = issue.priority
+        value = issue.priority_field
         if value:
             try:
                 return priority_mapping[value.lower()]
