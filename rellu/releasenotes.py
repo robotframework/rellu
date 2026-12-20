@@ -90,8 +90,8 @@ class ReleaseNotesGenerator:
             self._write_targets(issues)
 
     def _get_issues(self, version: Version, token: str) -> list["Issue"]:
-        data = milestone.read_milestone(self.repository, version.milestone, token)
-        issues = list(self._get_issues_in_milestone(data, version))
+        issue_data = milestone.read_milestone(self.repository, version.milestone, token)
+        issues = list(self._get_issues_in_milestone(issue_data, version))
         names = DisplayNames.fetch(
             [text for issue in issues for text in issue.release_notes_comments], token
         )

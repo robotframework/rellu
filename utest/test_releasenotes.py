@@ -41,10 +41,12 @@ class FakeMilestone:
     def display_names(self, logins, token):
         logins = list(logins)
         self.lookups.append((logins, token))
-        wanted = {login.lower() for login in logins}
-        return {
-            login: name for login, name in self.users.items() if login.lower() in wanted
-        }
+        # Like the real lookup: each login once, as first written, case ignored.
+        names = {login.lower(): name for login, name in self.users.items()}
+        unique: dict[str, str] = {}
+        for login in logins:
+            unique.setdefault(login.lower(), login)
+        return {login: names.get(key) for key, login in unique.items()}
 
     @property
     def logins(self):
@@ -52,16 +54,16 @@ class FakeMilestone:
 
 
 @pytest.fixture
-def github(monkeypatch):
+def fake_milestone(monkeypatch):
     fake = FakeMilestone()
     monkeypatch.setattr(milestone, "read_milestone", fake.read_milestone)
     monkeypatch.setattr(milestone, "display_names", fake.display_names)
     return fake
 
 
-def generate_release_notes(github, issues=(), users=None, **config):
-    github.issues.extend(issues)
-    github.users.update(users or {})
+def generate_release_notes(fake_milestone, issues=(), users=None, **config):
+    fake_milestone.issues.extend(issues)
+    fake_milestone.users.update(users or {})
     output = io.StringIO()
     generator = ReleaseNotesGenerator("org/repo", "Title", "Intro", **config)
     generator.generate(Version("1.0"), file=output, token="token")
@@ -74,58 +76,58 @@ def table_row(notes, number):
     return row.removeprefix(f"| {link} | ")
 
 
-def priority_of(github, issue, **config):
-    notes = generate_release_notes(github, [issue], **config)
+def priority_of(fake_milestone, issue, **config):
+    notes = generate_release_notes(fake_milestone, [issue], **config)
     return table_row(notes, issue.number).split(" | ")[1]
 
 
-def test_priority_from_priority_field(github):
+def test_priority_from_priority_field(fake_milestone):
     issue = issue_data(priority="High")
-    assert priority_of(github, issue) == "high"
+    assert priority_of(fake_milestone, issue) == "high"
 
 
-def test_urgent_priority_field_maps_to_critical(github):
+def test_urgent_priority_field_maps_to_critical(fake_milestone):
     issue = issue_data(priority="Urgent")
-    assert priority_of(github, issue) == "critical"
+    assert priority_of(fake_milestone, issue) == "critical"
 
 
-def test_priority_from_label_when_field_not_set(github):
+def test_priority_from_label_when_field_not_set(fake_milestone):
     issue = issue_data(labels=["priority: low"])
-    assert priority_of(github, issue) == "low"
+    assert priority_of(fake_milestone, issue) == "low"
 
 
-def test_priority_field_wins_over_priority_label(github):
+def test_priority_field_wins_over_priority_label(fake_milestone):
     issue = issue_data(labels=["priority: low"], priority="High")
-    assert priority_of(github, issue) == "high"
+    assert priority_of(fake_milestone, issue) == "high"
 
 
-def test_priority_not_set_without_field_or_label(github):
-    assert priority_of(github, issue_data()) == "---"
+def test_priority_not_set_without_field_or_label(fake_milestone):
+    assert priority_of(fake_milestone, issue_data()) == "---"
 
 
-def test_unknown_priority_option_warns_and_falls_back_to_label(github, capsys):
+def test_unknown_priority_option_warns_and_falls_back_to_label(fake_milestone, capsys):
     issue = issue_data(number=7, labels=["priority: low"], priority="P0")
-    assert priority_of(github, issue) == "low"
+    assert priority_of(fake_milestone, issue) == "low"
     warning = capsys.readouterr().err
     assert "#7" in warning
     assert "P0" in warning
 
 
-def test_unknown_priority_option_without_label_is_not_set(github, capsys):
+def test_unknown_priority_option_without_label_is_not_set(fake_milestone, capsys):
     issue = issue_data(priority="P0")
-    assert priority_of(github, issue) == "---"
+    assert priority_of(fake_milestone, issue) == "---"
     assert "label" not in capsys.readouterr().err
 
 
-def test_unknown_priority_option_warns_only_once(github, capsys):
+def test_unknown_priority_option_warns_only_once(fake_milestone, capsys):
     issue = issue_data(labels=["enhancement"], priority="P0")
-    priority_of(github, issue)
+    priority_of(fake_milestone, issue)
     assert capsys.readouterr().err.count("Warning") == 1
 
 
-def test_issue_type_wins_over_type_labels(github):
+def test_issue_type_wins_over_type_labels(fake_milestone):
     issue = issue_data(labels=["bug"], type="Feature")
-    assert table_row(generate_release_notes(github, [issue]), 1).startswith(
+    assert table_row(generate_release_notes(fake_milestone, [issue]), 1).startswith(
         "feature | "
     )
 
@@ -144,8 +146,8 @@ def explanation(notes, header, number):
     return section(notes, header).split(heading)[1].split("\n### ")[0]
 
 
-def test_release_notes_written_to_formatted_path(github, tmp_path, capsys):
-    github.issues.append(issue_data())
+def test_release_notes_written_to_formatted_path(fake_milestone, tmp_path, capsys):
+    fake_milestone.issues.append(issue_data())
     template = tmp_path / "notes-{version}.md"
     generator = ReleaseNotesGenerator("org/repo", "Title {version}", "Intro")
     generator.generate(Version("1.0"), file=template, token="token")
@@ -154,37 +156,41 @@ def test_release_notes_written_to_formatted_path(github, tmp_path, capsys):
     assert capsys.readouterr().out == f"{path}\n"
 
 
-def test_custom_priority_mapping(github):
+def test_custom_priority_mapping(fake_milestone):
     issues = [issue_data(labels=["bug"], priority="P0")]
-    notes = generate_release_notes(github, issues, priority_mapping={"P0": "critical"})
+    notes = generate_release_notes(
+        fake_milestone, issues, priority_mapping={"P0": "critical"}
+    )
     assert "| bug | critical | Issue 1 |" in notes
 
 
-def test_most_important_enhancements_include_priority_field_issues(github):
+def test_most_important_enhancements_include_priority_field_issues(fake_milestone):
     issues = [
         issue_data(1, labels=["enhancement"], priority="Urgent"),
         issue_data(2, labels=["enhancement", "priority: high"]),
         issue_data(3, labels=["enhancement"], priority="Low"),
     ]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     highlights = section(notes, "Most important enhancements")
     assert "Issue 1" in highlights
     assert "Issue 2" in highlights
     assert "Issue 3" not in highlights
 
 
-def test_custom_priority_mapping_extends_default_mapping(github):
+def test_custom_priority_mapping_extends_default_mapping(fake_milestone):
     issues = [issue_data(labels=["bug"], priority="High")]
-    notes = generate_release_notes(github, issues, priority_mapping={"P0": "critical"})
+    notes = generate_release_notes(
+        fake_milestone, issues, priority_mapping={"P0": "critical"}
+    )
     assert "| bug | high | Issue 1 |" in notes
 
 
-def test_explained_section_gives_each_issue_a_heading(github):
+def test_explained_section_gives_each_issue_a_heading(fake_milestone):
     issues = [
         issue_data(1, labels=["enhancement", "priority: high"]),
         issue_data(2, labels=["bug", "priority: critical"]),
     ]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert section(notes, "Most important enhancements") == (
         "\n**EXPLAIN** or remove these.\n\n"
         "### Issue 2 ([#2](https://github.com/org/repo/issues/2))\n\n"
@@ -192,13 +198,13 @@ def test_explained_section_gives_each_issue_a_heading(github):
     )
 
 
-def test_release_notes_comment_is_written_under_issue_heading(github):
+def test_release_notes_comment_is_written_under_issue_heading(fake_milestone):
     comments = [
         comment("Not for the notes."),
         comment("Thanks to everyone.\n\n- First\n- Second\n\n#releasenotes"),
     ]
     issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert section(notes, "Most important enhancements") == (
         "\n**EXPLAIN** or remove these.\n\n"
         "### Issue 1 ([#1](https://github.com/org/repo/issues/1))\n\n"
@@ -206,21 +212,21 @@ def test_release_notes_comment_is_written_under_issue_heading(github):
     )
 
 
-def test_marker_is_found_anywhere_in_any_case_and_removed(github):
+def test_marker_is_found_anywhere_in_any_case_and_removed(fake_milestone):
     comments = [
         comment("The #releasenotes marker mid-sentence."),
         comment("Mixed case.\n\n  #ReleaseNotes  \n\nAfter. #releasenotes"),
         comment("Not a #releasenotesfoo marker, nor foo#releasenotes."),
     ]
     issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert explanation(notes, "Most important enhancements", 1) == (
         "The marker mid-sentence.\n\nMixed case.\n\n\nAfter.\n"
     )
 
 
 def test_release_notes_comments_only_by_owners_members_and_collaborators(
-    github, capsys
+    fake_milestone, capsys
 ):
     comments = [
         comment("Owner. #releasenotes", "OWNER"),
@@ -230,7 +236,7 @@ def test_release_notes_comments_only_by_owners_members_and_collaborators(
         comment("Plain comment.", "NONE", login="bystander"),
     ]
     issues = [issue_data(5, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert explanation(notes, "Most important enhancements", 5) == (
         "Owner.\n\nMember.\n\nCollaborator.\n"
     )
@@ -240,7 +246,7 @@ def test_release_notes_comments_only_by_owners_members_and_collaborators(
 
 
 def test_other_notable_changes_has_commented_issues_from_no_other_section(
-    github,
+    fake_milestone,
 ):
     comments = [comment("Worth a mention. #releasenotes")]
     issues = [
@@ -248,7 +254,7 @@ def test_other_notable_changes_has_commented_issues_from_no_other_section(
         issue_data(2, labels=["bug", "acknowledge"], comments=comments),
         issue_data(3, labels=["bug"]),
     ]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert section(notes, "Other notable changes") == (
         "\n**EXPLAIN** or remove these.\n\n"
         "### Issue 1 ([#1](https://github.com/org/repo/issues/1))\n\n"
@@ -262,24 +268,24 @@ def test_other_notable_changes_has_commented_issues_from_no_other_section(
     ]
 
 
-def test_issue_in_several_sections_repeats_its_release_notes_comments(github):
+def test_issue_in_several_sections_repeats_its_release_notes_comments(fake_milestone):
     comments = [comment("Explained twice. #releasenotes")]
     labels = ["enhancement", "priority: high", "backwards incompatible"]
     notes = generate_release_notes(
-        github, [issue_data(4, labels=labels, comments=comments)]
+        fake_milestone, [issue_data(4, labels=labels, comments=comments)]
     )
     for header in "Most important enhancements", "Backwards incompatible changes":
         assert explanation(notes, header, 4) == "Explained twice.\n"
 
 
-def test_excluded_issue_with_release_notes_comment_warns(github, capsys):
+def test_excluded_issue_with_release_notes_comment_warns(fake_milestone, capsys):
     comments = [comment("Should be here? #releasenotes")]
     issues = [
         issue_data(1, labels=["task"], comments=comments),
         issue_data(2, labels=["bug", "no notes"], comments=comments),
         issue_data(3, labels=["task"], comments=[comment("Plain.")]),
     ]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert "Should be here?" not in notes
     assert "Other notable changes" not in notes
     warnings = capsys.readouterr().err
@@ -288,7 +294,7 @@ def test_excluded_issue_with_release_notes_comment_warns(github, capsys):
     assert "#3" not in warnings
 
 
-def test_mentions_in_release_notes_comments_get_display_names(github):
+def test_mentions_in_release_notes_comments_get_display_names(fake_milestone):
     text = (
         "Thanks @alice, @nobody, @nameless and @alice again.\n"
         "Not @org/team nor foo@example.com. #releasenotes"
@@ -298,40 +304,40 @@ def test_mentions_in_release_notes_comments_get_display_names(github):
         issue_data(2, labels=["bug", "acknowledge"], comments=[comment(text)]),
     ]
     users = {"alice": "Alice Smith", "nameless": ""}
-    notes = generate_release_notes(github, issues, users)
+    notes = generate_release_notes(fake_milestone, issues, users)
     assert explanation(notes, "Acknowledgements", 1) == (
         "Thanks Alice Smith (@alice), @nobody, @nameless and "
         "Alice Smith (@alice) again.\n"
         "Not @org/team nor foo@example.com.\n"
     )
-    assert len(github.lookups) == 1
-    assert set(github.logins) == {"alice", "nameless", "nobody"}
+    assert len(fake_milestone.lookups) == 1
+    assert set(fake_milestone.logins) == {"alice", "nameless", "nobody"}
 
 
-def test_mentions_outside_release_notes_comments_are_left_alone(github):
+def test_mentions_outside_release_notes_comments_are_left_alone(fake_milestone):
     issue = issue_data(1, labels=["bug", "acknowledge"], title="Fix @alice's bug")
-    notes = generate_release_notes(github, [issue], users={"alice": "Alice"})
+    notes = generate_release_notes(fake_milestone, [issue], users={"alice": "Alice"})
     assert "### Fix @alice's bug" in notes
-    assert github.logins == []
+    assert fake_milestone.logins == []
 
 
-def test_comment_with_only_the_marker_adds_no_text(github):
+def test_comment_with_only_the_marker_adds_no_text(fake_milestone):
     issues = [issue_data(1, labels=["bug"], comments=[comment("#releasenotes")])]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert "Other notable changes" not in notes
 
 
-def test_issues_and_pull_requests_of_the_milestone_are_listed(github):
+def test_issues_are_listed_in_the_table(fake_milestone):
     issues = [
         issue_data(1, labels=["bug"]),
         issue_data(2, labels=["bug", "priority: high"]),
     ]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert table_row(notes, 2) == "bug | high | Issue 2 |"
     assert "Altogether 2 issues." in notes
 
 
-def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(github):
+def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(fake_milestone):
     comments = [
         comment("Not #releasenotes-foo, #releasenotes_foo nor #releasenotesfoo."),
         comment("#releasenotes: Not a marker."),
@@ -341,13 +347,13 @@ def test_marker_cannot_be_followed_by_word_character_hyphen_or_colon(github):
         comment("`#releasenotes`: Colon after backticks stays."),
     ]
     issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert explanation(notes, "Most important enhancements", 1) == (
         "In backticks is the marker.\n\n: Colon after backticks stays.\n"
     )
 
 
-def test_marker_can_be_singular_and_separated_by_hyphen_or_underscore(github):
+def test_marker_can_be_singular_and_separated_by_hyphen_or_underscore(fake_milestone):
     comments = [
         comment("Singular. #releasenote"),
         comment("Hyphen. #release-notes"),
@@ -359,32 +365,32 @@ def test_marker_can_be_singular_and_separated_by_hyphen_or_underscore(github):
         comment("Not #release-notes-foo, #releasenote_foo nor #release-notesfoo."),
     ]
     issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert explanation(notes, "Most important enhancements", 1) == (
         "Singular.\n\nHyphen.\n\nSingular hyphen.\n\nUnderscore.\n\n"
         "Singular underscore.\n\nMixed case.\n\nUpper case.\n"
     )
 
 
-def test_space_separated_forms_are_not_markers(github):
+def test_space_separated_forms_are_not_markers(fake_milestone):
     comments = [
         comment("See the #release notes."),
         comment("# releasenotes"),
         comment("The marker. #releasenotes"),
     ]
     issues = [issue_data(1, labels=["bug", "priority: high"], comments=comments)]
-    notes = generate_release_notes(github, issues)
+    notes = generate_release_notes(fake_milestone, issues)
     assert explanation(notes, "Most important enhancements", 1) == "The marker.\n"
 
 
-def test_milestone_of_the_version_is_read_with_the_token(github):
+def test_milestone_of_the_version_is_read_with_the_token(fake_milestone):
     issue = issue_data(1, labels=["bug"], comments=[comment("@alice #releasenotes")])
-    generate_release_notes(github, [issue], users={"alice": "Alice"})
-    assert github.reads == [("org/repo", "v1.0", "token")]
-    assert github.lookups == [(["alice"], "token")]
+    generate_release_notes(fake_milestone, [issue], users={"alice": "Alice"})
+    assert fake_milestone.reads == [("org/repo", "v1.0", "token")]
+    assert fake_milestone.lookups == [(["alice"], "token")]
 
 
-def test_display_names_match_mentions_in_any_case(github):
+def test_display_names_match_mentions_in_any_case(fake_milestone):
     issues = [
         issue_data(1, labels=["bug"], comments=[comment("@alice #releasenotes")]),
         issue_data(
@@ -392,16 +398,16 @@ def test_display_names_match_mentions_in_any_case(github):
         ),
     ]
     users = {"alice": "Alice", "Bob": "Bob Builder"}
-    notes = generate_release_notes(github, issues, users)
+    notes = generate_release_notes(fake_milestone, issues, users)
     assert explanation(notes, "Other notable changes", 1) == "Alice (@alice)\n"
     assert explanation(notes, "Other notable changes", 2) == (
         "Bob Builder (@Bob) and Alice (@ALICE)\n"
     )
 
 
-def test_mentioned_user_not_found_stays_a_plain_mention(github):
+def test_mentioned_user_not_found_stays_a_plain_mention(fake_milestone):
     issue = issue_data(
         1, labels=["bug"], comments=[comment("Thanks @ghost-user. #releasenotes")]
     )
-    notes = generate_release_notes(github, [issue], users={})
+    notes = generate_release_notes(fake_milestone, [issue], users={})
     assert explanation(notes, "Other notable changes", 1) == "Thanks @ghost-user.\n"
