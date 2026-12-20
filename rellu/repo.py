@@ -68,12 +68,21 @@ def graphql(
         raise Exit(f"Could not connect to GitHub: {error}") from None
     if response.status_code == 401:
         raise Exit(f"GitHub rejected the token: it is invalid or expired. {TOKEN_HELP}")
-    if response.status_code in (403, 429):
-        _rate_limited(response)
     try:
         body = response.json()
     except requests.JSONDecodeError:
         body = None
+    if response.status_code == 429 or (
+        response.status_code == 403 and _is_rate_limit(response)
+    ):
+        _rate_limited(response)
+    if response.status_code == 403:
+        message = body.get("message") if isinstance(body, dict) else None
+        _fail(
+            "The GitHub token lacks access needed for this request:",
+            [{"message": message or "HTTP 403 Forbidden"}],
+            TOKEN_HELP,
+        )
     if response.status_code != 200 or not isinstance(body, dict):
         raise Exit(f"GitHub GraphQL request failed with HTTP {response.status_code}.")
     errors = body.get("errors") or []
@@ -104,6 +113,15 @@ def graphql(
     return data
 
 
+def get_github(token: str | None = None) -> Github:
+    return Github(auth=Auth.Token(token)) if token else Github()
+
+
+def _is_rate_limit(response: requests.Response) -> bool:
+    headers = response.headers
+    return headers.get("x-ratelimit-remaining") == "0" or "retry-after" in headers
+
+
 def _rate_limited(response: requests.Response) -> NoReturn:
     reset = response.headers.get("x-ratelimit-reset")
     if reset:
@@ -117,7 +135,3 @@ def _fail(intro: str, errors: list[dict[str, Any]], outro: str = "") -> NoReturn
     if outro:
         lines.append(outro)
     raise Exit("\n".join(lines))
-
-
-def get_github(token: str | None = None) -> Github:
-    return Github(auth=Auth.Token(token)) if token else Github()

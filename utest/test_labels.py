@@ -3,7 +3,7 @@ import pytest
 from rellu import initialize_labels, labels
 
 
-class FakeGitHub:
+class FakeGraphQL:
     """Stands in for the request function with canned GraphQL responses."""
 
     def __init__(self, existing=(), page_size=100):
@@ -58,7 +58,7 @@ class FakeGitHub:
 @pytest.fixture
 def github(monkeypatch):
     def use(*existing, page_size=100):
-        fake = FakeGitHub(existing, page_size)
+        fake = FakeGraphQL(existing, page_size)
         monkeypatch.setattr(labels, "graphql", fake)
         initialize_labels("org/repo", token="token")
         return fake
