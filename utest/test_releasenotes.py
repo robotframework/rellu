@@ -168,6 +168,14 @@ def test_unknown_priority_option_warns_only_once(monkeypatch, capsys):
     assert capsys.readouterr().err.count("Warning") == 1
 
 
+def test_priority_from_text_field(monkeypatch):
+    issue = github_issue(labels=["priority: low"])
+    issue["issueFieldValues"]["nodes"] = [
+        {"value": "High", "field": {"name": "Priority"}}
+    ]
+    assert priority_of(monkeypatch, issue) == "high"
+
+
 def test_other_field_types_fall_back_to_label(monkeypatch):
     issue = github_issue(labels=["priority: low"])
     # Fields of a type the query has no fragment for come back as empty objects.

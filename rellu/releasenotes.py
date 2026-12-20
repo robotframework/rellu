@@ -63,6 +63,10 @@ query ($owner: String!, $name: String!, $number: Int!, $cursor: String) {
                 name
                 field { ... on IssueFieldSingleSelect { name } }
               }
+              ... on IssueFieldTextValue {
+                value
+                field { ... on IssueFieldText { name } }
+              }
             }
           }
           comments(first: 100) {
@@ -456,7 +460,8 @@ def _parse_issue(node: dict[str, Any], milestone: str) -> IssueData:
     for value in node["issueFieldValues"]["nodes"]:
         field = value.get("field") or {}
         if field.get("name", "").lower() == "priority":
-            priority_field = value["name"]
+            # A single select option has a name, a text field a value.
+            priority_field = value.get("name") or value.get("value")
     issue_type = node["issueType"]
     return IssueData(
         number=node["number"],
