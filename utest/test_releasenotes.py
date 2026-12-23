@@ -1,5 +1,6 @@
 import datetime
 import io
+import locale
 import re
 
 import pytest
@@ -232,6 +233,24 @@ def test_release_notes_written_to_formatted_path(fake_milestone, tmp_path, capsy
     path = tmp_path / "notes-1.0.md"
     assert path.read_text().startswith("# Title 1.0\n")
     assert capsys.readouterr().out == f"{path}\n"
+
+
+@pytest.fixture
+def ascii_locale():
+    original = locale.setlocale(locale.LC_CTYPE)
+    locale.setlocale(locale.LC_CTYPE, "C")
+    yield
+    locale.setlocale(locale.LC_CTYPE, original)
+
+
+def test_release_notes_file_is_utf8_in_any_locale(
+    fake_milestone, tmp_path, ascii_locale
+):
+    fake_milestone.issues.append(issue_data(title="Käyttö"))
+    path = tmp_path / "notes.md"
+    generator = ReleaseNotesGenerator("org/repo", "Title", "Intro")
+    generator.generate(Version("1.0"), file=path, token="token")
+    assert "Käyttö" in path.read_text(encoding="UTF-8")
 
 
 def test_rendering_failure_leaves_existing_file_untouched(fake_milestone, tmp_path):
