@@ -68,10 +68,13 @@ re-records the cassettes. Use it to record new tests and to detect drift
 between the recordings and GitHub. It requires a GitHub token in the
 `GITHUB_TOKEN` environment variable, because rellu talks to GitHub only
 through the GraphQL API, which does not allow anonymous requests. A read-only
-token is enough, but it must see the Priority field values of both
-robotframework/rellu and MarketSquare/robotframework-browser. A fine-grained
-token has one resource owner, so it cannot. If you have the
-[GitHub CLI](https://cli.github.com), you can use:
+token is enough, but it must see the Priority field values of
+MarketSquare/robotframework-browser. A fine-grained token with MarketSquare as
+its resource owner can, and it also reads robotframework/rellu, because the
+rellu issues the tests use have no field values and their public data is
+enough. If those issues get field values, one fine-grained token can no
+longer read both repositories, since it has only one resource owner. If you
+have the [GitHub CLI](https://cli.github.com), you can use:
 
 ```bash
 GITHUB_TOKEN=$(gh auth token) uv run invoke test --live
@@ -133,12 +136,25 @@ can be run by hand from the *Actions* tab. On Python 3.11 and 3.15 it:
    new release of a dependency breaks rellu. The upgraded `uv.lock` is not
    committed.
 
+The live tests run with the `LIVE_TEST_TOKEN` repository secret: a
+fine-grained personal access token with MarketSquare as its resource owner
+and *Issues: read* on MarketSquare/robotframework-browser, approved by a
+MarketSquare administrator if the organization requires it. Both
+organizations refuse fine-grained tokens with a lifetime over 366 days, so
+the token has to be replaced at least once a year. Without the secret the
+workflow falls back to its own token, which cannot read MarketSquare's
+issue field values.
+
 The upgrade steps run even if the live tests failed, so the name of the
 failed step tells which of the two broke. GitHub emails failures of
 scheduled runs to the person who last changed the schedule in the workflow,
 and failures of runs started by hand to the person who started them.
 GitHub disables the schedule after 60 days without activity in the
 repository; re-enable it in the *Actions* tab.
+
+To check a fix, start a new run with *Run workflow*. *Re-run* tests the
+commit of the original run against today's GitHub data, so it fails if the
+tests or the live test issues have changed since.
 
 [Dependabot](.github/dependabot.yml) opens one pull request a week for the
 GitHub Actions and one for the `uv.lock` dependencies, for releases that
