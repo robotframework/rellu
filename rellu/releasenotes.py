@@ -13,7 +13,6 @@
 # limitations under the License.
 
 import datetime
-import re
 import sys
 from collections.abc import Callable, Sequence
 from pathlib import Path
@@ -21,7 +20,7 @@ from typing import TextIO
 
 from invoke.exceptions import Exit
 
-from . import milestone
+from . import markdown, milestone
 from .issue import Issue, IssueSettings, release_notes_issues
 from .repo import require_token
 from .version import Version
@@ -95,7 +94,7 @@ class ReleaseNotesGenerator:
                 self._targets(),
             ]
         )
-        return self._link_issues(text)
+        return markdown.link_issues(text, self.repository)
 
     def _intro(self, version: Version, date: datetime.date) -> str:
         # Not `%-d`, which is not portable.
@@ -140,7 +139,7 @@ class ReleaseNotesGenerator:
         headers = ["ID", "Type", "Priority", "Summary"]
         if version.preview:
             headers.append("Added")
-        lines = [_row(headers), "|" + "|".join(["---"] * len(headers)) + "|"]
+        rows = []
         for issue in issues:
             row = [
                 issue.id,
@@ -150,9 +149,8 @@ class ReleaseNotesGenerator:
             ]
             if version.preview:
                 row.append(issue.preview or "")
-            lines.append(_row(row))
-        lines.append("")
-        lines.append(
+            rows.append(row)
+        total = (
             "Altogether {} issue{}. View on the [issue tracker]"
             "(https://github.com/{}/issues?q=milestone%3A{}).".format(
                 len(issues),
@@ -161,20 +159,14 @@ class ReleaseNotesGenerator:
                 version.milestone,
             )
         )
-        return _header("Full list of fixes and enhancements") + "\n".join(lines) + "\n"
+        return (
+            _header("Full list of fixes and enhancements")
+            + markdown.table(headers, rows)
+            + f"\n{total}\n"
+        )
 
     def _targets(self) -> str:
         return "\n" + "".join(f"{target}\n" for target in self.default_targets)
-
-    def _link_issues(self, text: str) -> str:
-        """Replace issue references like ``#123`` with Markdown links."""
-        return re.sub(
-            r"#(\d+)",
-            lambda m: (
-                f"[#{m.group(1)}](https://github.com/{self.repository}/issues/{m.group(1)})"
-            ),
-            text,
-        )
 
 
 def _has_label(label: str) -> Callable[[Issue], bool]:
@@ -186,10 +178,6 @@ def _label_suffix(issue: Issue) -> str:
     if not labels:
         return ""
     return f" ({', '.join(label[0].upper() + label[1:] for label in labels)})"
-
-
-def _row(cells: list[str]) -> str:
-    return "| " + " | ".join(cells) + " |"
 
 
 def _header(header: str, level: int = 2) -> str:
