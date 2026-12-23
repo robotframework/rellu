@@ -31,8 +31,9 @@ jobs:
         run: uv sync --locked
       - name: Live GitHub API tests with locked dependencies
         env:
-          # The default token may not see issue field values; set
-          # LIVE_TEST_TOKEN to a read-only personal access token if so.
+          # The default token cannot read MarketSquare's issue field values.
+          # LIVE_TEST_TOKEN is a read-only fine-grained token owned by
+          # MarketSquare; see "Weekly checks" in CONTRIBUTING.md.
           GITHUB_TOKEN: ${{ secrets.LIVE_TEST_TOKEN || github.token }}
         run: uv run invoke test --live
       # The steps below run even if the live tests failed, so that a
