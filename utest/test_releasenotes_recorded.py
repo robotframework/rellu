@@ -188,7 +188,7 @@ Added in beta 1.
 
 # A heading inside the comment
 
-This bug is in no explained section, so it goes under Other notable changes.
+This bug is in no explained section, so it goes under Most important enhancements.
 
 ## Backwards incompatible changes
 
