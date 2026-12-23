@@ -144,7 +144,7 @@ def test_issue_table_lists_every_issue():
     assert "Altogether 2 issues." in render(listed_issue(1), listed_issue(2))
 
 
-def test_issue_table_appends_section_labels_in_page_order():
+def test_issue_table_shows_label_suffix_in_page_order():
     labels = [
         "acknowledge",
         "good first issue",
