@@ -27,6 +27,10 @@ TOKEN_HELP = (
     "https://github.com/robotframework/rellu#github-token"
 )
 ACCESS_ERRORS = {"FORBIDDEN", "INSUFFICIENT_SCOPES"}
+FIELD_VALUES_HELP = (
+    "The token cannot read issue field values such as Priority. Its resource "
+    "owner must be the user or organization that owns the repository."
+)
 
 
 def resolve_token(token: str | None = None) -> str | None:
@@ -91,10 +95,13 @@ def graphql(
     if any(error.get("type") == "RATE_LIMITED" for error in errors):
         _rate_limited(response)
     if any(error.get("type") in ACCESS_ERRORS for error in errors):
+        field_values = any(
+            "issueFieldValues" in (error.get("path") or []) for error in errors
+        )
         _fail(
             "The GitHub token lacks access needed for this request:",
             errors,
-            TOKEN_HELP,
+            f"{FIELD_VALUES_HELP}\n{TOKEN_HELP}" if field_values else TOKEN_HELP,
         )
     missing_repository = [
         error
@@ -151,7 +158,8 @@ def _rate_limited(response: requests.Response) -> NoReturn:
 
 
 def _fail(intro: str, errors: list[dict[str, Any]], outro: str = "") -> NoReturn:
-    lines = [intro, *(f"- {error.get('message', error)}" for error in errors)]
+    messages = dict.fromkeys(f"- {error.get('message', error)}" for error in errors)
+    lines = [intro, *messages]
     if outro:
         lines.append(outro)
     raise Exit("\n".join(lines))

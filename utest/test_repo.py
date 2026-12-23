@@ -106,6 +106,50 @@ def test_lack_of_access_points_to_readme(respond, type):
     )
 
 
+def test_lack_of_access_lists_each_message_once(respond):
+    message = "Resource not accessible by personal access token"
+    respond(
+        FakeResponse(
+            json={
+                "data": None,
+                "errors": [
+                    error(message, "FORBIDDEN"),
+                    error("Other", "FORBIDDEN"),
+                    error(message, "FORBIDDEN"),
+                ],
+            }
+        )
+    )
+    assert exit_message() == (
+        "The GitHub token lacks access needed for this request:\n"
+        f"- {message}\n- Other\n{TOKEN_HELP}"
+    )
+
+
+def test_forbidden_issue_field_values_tell_resource_owner(respond):
+    message = "Resource not accessible by personal access token"
+    path = ["repository", "milestone", "issues", "nodes", 14, "issueFieldValues"]
+    respond(
+        FakeResponse(
+            json={
+                "data": None,
+                "errors": [
+                    error(message, "FORBIDDEN", [*path, "nodes", 0]),
+                    error(message, "FORBIDDEN", [*path, "nodes", 1]),
+                ],
+            }
+        )
+    )
+    assert exit_message() == (
+        "The GitHub token lacks access needed for this request:\n"
+        f"- {message}\n"
+        "The token cannot read issue field values such as Priority. Its "
+        "resource owner must be the user or organization that owns the "
+        "repository.\n"
+        f"{TOKEN_HELP}"
+    )
+
+
 RESET = {"x-ratelimit-reset": "1798200000"}  # 2026-12-25 12:00:00 UTC
 
 
