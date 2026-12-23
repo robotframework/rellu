@@ -83,7 +83,7 @@ When the token is missing or GitHub refuses it, rellu ends the run with one of t
 
 * **GitHub token required: give --token or set GITHUB_TOKEN.** No token was given.
 * **GitHub rejected the token: it is invalid or expired.** The token is mistyped, revoked or past its expiration date. Create a new one.
-* **The GitHub token lacks access needed for this request.** The token is valid but lacks a permission, for example Issues write when initializing labels, or its resource owner is not the owner of the project repository. GitHub's own explanation follows the message.
+* **The GitHub token lacks access needed for this request.** The token is valid but lacks a permission, for example Issues write when initializing labels, or its resource owner is not the owner of the project repository. GitHub's own explanation follows the message. When the token cannot read issue field values such as Priority, a line after it says so.
 * **GitHub repository not found.** The repository name is wrong, or the repository is private and the token cannot see it.
 * **GitHub rate limit hit.** The token has used up its GraphQL rate limit, 5,000 points an hour. The message tells when the limit resets, if GitHub said it. Generating release notes takes only a few requests, so the limit is usually used up by other tools sharing the token.
 
