@@ -28,7 +28,7 @@ from .version import Version
 
 # Section labels and their explained sections, in the order they appear on
 # the page. The label suffix in the issue table uses the same order.
-SECTION_LABELS = [
+_SECTION_LABELS = [
     ("backwards incompatible", "Backwards incompatible changes"),
     ("deprecation", "Deprecated features"),
     ("acknowledge", "Acknowledgements"),
@@ -105,7 +105,7 @@ class ReleaseNotesGenerator:
 
     def _explained_sections(self, issues: list[Issue], version: Version) -> str:
         label_sections: list[tuple[str, Callable[[Issue], bool]]] = [
-            (header, _has_label(label)) for label, header in SECTION_LABELS
+            (header, _has_label(label)) for label, header in _SECTION_LABELS
         ]
 
         def most_important(issue: Issue) -> bool:
@@ -142,7 +142,12 @@ class ReleaseNotesGenerator:
             headers.append("Added")
         lines = [_row(headers), "|" + "|".join(["---"] * len(headers)) + "|"]
         for issue in issues:
-            row = [issue.id, issue.type, issue.priority, _summary_with_labels(issue)]
+            row = [
+                issue.id,
+                issue.type,
+                issue.priority,
+                issue.summary + _label_suffix(issue),
+            ]
             if version.preview:
                 row.append(issue.preview or "")
             lines.append(_row(row))
@@ -176,11 +181,11 @@ def _has_label(label: str) -> Callable[[Issue], bool]:
     return lambda issue: label in issue.labels
 
 
-def _summary_with_labels(issue: Issue) -> str:
-    labels = [label for label, _ in SECTION_LABELS if label in issue.labels]
+def _label_suffix(issue: Issue) -> str:
+    labels = [label for label, _ in _SECTION_LABELS if label in issue.labels]
     if not labels:
-        return issue.summary
-    return f"{issue.summary} ({', '.join(label.capitalize() for label in labels)})"
+        return ""
+    return f" ({', '.join(label[0].upper() + label[1:] for label in labels)})"
 
 
 def _row(cells: list[str]) -> str:
