@@ -125,6 +125,29 @@ def test_issues_are_sorted_by_priority_then_type_then_id(display_names):
     assert [issue.number for issue in sorted_issues] == [5, 3, 2, 4, 1]
 
 
+def test_issue_ids_are_sorted_as_numbers(display_names):
+    sorted_issues = issues(
+        *(issue_data(number, labels=["bug"]) for number in (100, 10, 9, 11))
+    )
+    assert [issue.number for issue in sorted_issues] == [9, 10, 11, 100]
+
+
+def test_types_are_sorted_alphabetically_with_missing_type_last(display_names):
+    types = ["Émigré", None, "Build", "Zebra", "Bug", "3D", "Build"]
+    sorted_issues = issues(
+        *(issue_data(number, type=type) for number, type in enumerate(types, start=1))
+    )
+    assert [issue.type for issue in sorted_issues] == [
+        "3d",
+        "bug",
+        "build",
+        "build",
+        "zebra",
+        "émigré",
+        "---",
+    ]
+
+
 def test_custom_type_order(display_names):
     sorted_issues = issues(
         issue_data(1, labels=["bug"]),

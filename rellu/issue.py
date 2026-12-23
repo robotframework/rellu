@@ -20,7 +20,6 @@ and the display names of the people those mention.
 """
 
 import re
-import string
 import sys
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field, replace
@@ -32,7 +31,6 @@ from . import milestone
 from .milestone import IssueData
 from .version import Version
 
-ALPHABETICAL_TYPE_ORDER = list(string.ascii_lowercase)
 PRIORITY_FIELD_MAPPING = {
     "urgent": "critical",
     "high": "high",
@@ -210,7 +208,7 @@ def _release_notes_comments(data: IssueData) -> tuple[str, ...]:
     return tuple(texts)
 
 
-def _sort_key(issue: Issue, settings: IssueSettings) -> tuple[int, int, str]:
+def _sort_key(issue: Issue, settings: IssueSettings) -> tuple[int, int, str, int]:
     if settings.type_order:
         try:
             type_order = settings.type_order.index(issue.type)
@@ -221,9 +219,9 @@ def _sort_key(issue: Issue, settings: IssueSettings) -> tuple[int, int, str]:
             )
             raise ValueError(message)
     else:
-        first_letter = issue.type[0] if issue.type != NOT_SET else "z"
-        type_order = ALPHABETICAL_TYPE_ORDER.index(first_letter)
-    return (PRIORITIES.index(issue.priority), type_order, issue.id)
+        # Alphabetical, with issues that have no type last.
+        type_order = 1 if issue.type == NOT_SET else 0
+    return (PRIORITIES.index(issue.priority), type_order, issue.type, issue.number)
 
 
 def remove_release_notes_marker(text: str) -> str | None:
