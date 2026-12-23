@@ -43,9 +43,9 @@ Thanks Alice Smith (@alice) for the idea.
 | ID | Type | Priority | Summary |
 |---|---|---|---|
 | [#1](https://github.com/org/repo/issues/1) | bug | critical | Issue 1 |
-| [#2](https://github.com/org/repo/issues/2) | enhancement | high | Issue 2 |
-| [#3](https://github.com/org/repo/issues/3) | enhancement | medium | Issue 3 |
-| [#4](https://github.com/org/repo/issues/4) | enhancement | low | Issue 4 |
+| [#2](https://github.com/org/repo/issues/2) | enhancement | high | Issue 2 (Backwards incompatible) |
+| [#3](https://github.com/org/repo/issues/3) | enhancement | medium | Issue 3 (Deprecation) |
+| [#4](https://github.com/org/repo/issues/4) | enhancement | low | Issue 4 (Acknowledge) |
 | [#5](https://github.com/org/repo/issues/5) | bug | low | Issue 5 |
 | [#6](https://github.com/org/repo/issues/6) | bug | --- | Plain fix |
 
