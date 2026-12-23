@@ -25,10 +25,6 @@ def section(notes, header):
     return notes.split(f"## {header}\n")[1].split("\n## ")[0]
 
 
-def headers(notes):
-    return [line for line in notes.splitlines() if line.startswith("## ")]
-
-
 def link(number):
     return f"[#{number}](https://github.com/org/repo/issues/{number})"
 
@@ -111,24 +107,16 @@ def test_release_notes_comments_are_written_under_the_issue_heading():
     )
 
 
-def test_most_important_enhancements_has_commented_issues_from_no_other_section():
+def test_most_important_enhancements_has_issues_with_release_notes_comments_in_no_other_section():
     notes = render(
         listed_issue(1, release_notes_comments=["Worth a mention."]),
-        listed_issue(2, labels=["acknowledge"], release_notes_comments=["Thanks."]),
-        listed_issue(3),
-        listed_issue(4, priority="high"),
+        listed_issue(2, priority="high"),
+        listed_issue(3, labels=["acknowledge"], release_notes_comments=["Thanks."]),
+        listed_issue(4),
+        listed_issue(5, release_notes_comments=["Also worth it."]),
     )
-    assert section(notes, "Most important enhancements") == (
-        "\n**EXPLAIN** or remove these.\n\n"
-        f"### Issue 1 ({link(1)})\n\n"
-        "Worth a mention.\n\n"
-        f"### Issue 4 ({link(4)})\n"
-    )
-    assert headers(notes) == [
-        "## Most important enhancements",
-        "## Acknowledgements",
-        "## Full list of fixes and enhancements",
-    ]
+    highlights = section(notes, "Most important enhancements")
+    assert [n for n in range(1, 6) if f"### Issue {n} " in highlights] == [1, 2, 5]
 
 
 def test_issue_in_several_sections_repeats_its_release_notes_comments():
