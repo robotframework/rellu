@@ -144,6 +144,20 @@ def test_issue_table_lists_every_issue():
     assert "Altogether 2 issues." in render(listed_issue(1), listed_issue(2))
 
 
+def test_issue_table_appends_section_labels_in_page_order():
+    labels = [
+        "acknowledge",
+        "good first issue",
+        "deprecation",
+        "backwards incompatible",
+    ]
+    notes = render(listed_issue(1, "bug", "low", labels=labels))
+    assert (
+        f"| {link(1)} | bug | low | "
+        "Issue 1 (Backwards incompatible, Deprecation, Acknowledge) |\n"
+    ) in section(notes, "Full list of fixes and enhancements")
+
+
 def test_preview_release_shows_when_each_issue_was_added():
     issue = listed_issue(1, priority="high", labels=["beta 1"])
     preview = render(issue, version="1.0b1")

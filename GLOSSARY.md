@@ -48,6 +48,14 @@ _Avoid_: Notes comment, marked comment
 A release notes section that gives each of its issues a heading for an explanation: Most important enhancements, Backwards incompatible changes, Deprecated features and Acknowledgements. The full list of fixes and enhancements is not one.
 _Avoid_: Special section, highlighted section
 
+**Section label**:
+A label that gives an issue its own explained section. In page order they are `backwards incompatible` (Backwards incompatible changes), `deprecation` (Deprecated features) and `acknowledge` (Acknowledgements).
+_Avoid_: Special label, release notes label
+
+**Label suffix**:
+An issue's section labels, written in brackets after its summary in the full list of fixes and enhancements, such as `(Backwards incompatible, Acknowledge)`. Each label is written with its first letter capitalised, in the page order of the section labels. An issue with no section labels has no label suffix.
+_Avoid_: Label tag, label info
+
 **Most important enhancements**:
 The explained section for critical and high priority issues, and for issues that have a release notes comment but belong to no other explained section.
 

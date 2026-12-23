@@ -62,6 +62,18 @@ Thanks to @octocat for reporting the issue and fixing it in #43.
 * An issue that has a release notes comment but belongs to no other explained section is listed under *Most important enhancements*.
 * Tasks and issues labelled `no notes` stay out of the release notes even with a release notes comment. rellu warns about them.
 
+### Full list of fixes and enhancements
+
+The release notes end with a table of every issue. If an issue has any of the labels that give it its own explained section, they are listed in brackets after its summary. The order is the order of the sections on the page, `backwards incompatible`, `deprecation`, `acknowledge`, and each label is written with its first letter capitalised:
+
+```markdown
+| ID | Type | Priority | Summary |
+|---|---|---|---|
+| [#5481](https://github.com/MarketSquare/robotframework-browser/issues/5481) | bug | high | Dependency updates (Backwards incompatible, Acknowledge) |
+```
+
+Other labels are not shown.
+
 ### GitHub token
 
 rellu talks to GitHub through the GraphQL API, which requires authentication, so a personal access token is **required** for both generating release notes and initializing labels. Give it with the `token` argument (`--token` in tasks) or set it in the `GITHUB_TOKEN` environment variable. An explicit argument always wins over an environment variable.
