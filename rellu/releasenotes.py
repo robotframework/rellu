@@ -73,7 +73,7 @@ class ReleaseNotesGenerator:
         text = self._render(issues, version, datetime.date.today())
         if isinstance(file, (str, Path)):
             path = str(file).format(version=version)
-            with open(path, "w") as output:
+            with open(path, "w", encoding="UTF-8") as output:
                 output.write(text)
             print(path)
         else:
