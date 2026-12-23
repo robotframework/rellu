@@ -80,7 +80,7 @@ interactions:
         bug in no explained section with a release notes comment","labels":{"nodes":[{"name":"bug"},{"name":"priority:
         medium"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[{"body":"#
         A heading inside the comment\n\nThis bug is in no explained section, so it
-        goes under Other notable changes.\n\n#releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8U6A="}}},{"number":74,"title":"Test:
+        goes under Most important enhancements.\n\n#releasenotes","authorAssociation":"MEMBER","author":{"login":"aaltat"}}],"pageInfo":{"hasNextPage":false,"endCursor":"Y3Vyc29yOnYyOpHPAAAAAdQ8U6A="}}},{"number":74,"title":"Test:
         deprecation without comments","labels":{"nodes":[{"name":"enhancement"},{"name":"deprecation"},{"name":"priority:
         low"}]},"issueType":null,"issueFieldValues":{"nodes":[]},"comments":{"nodes":[],"pageInfo":{"hasNextPage":false,"endCursor":null}}},{"number":75,"title":"Test:
         excluded with no notes label but has a release notes comment","labels":{"nodes":[{"name":"bug"},{"name":"priority:
