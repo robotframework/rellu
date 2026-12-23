@@ -219,7 +219,8 @@ def _sort_key(issue: Issue, settings: IssueSettings) -> tuple[int, int, str, int
             )
             raise ValueError(message)
     else:
-        # Alphabetical, with issues that have no type last.
+        # Only puts issues that have no type last. The type itself is next in
+        # the key and makes the order alphabetical.
         type_order = 1 if issue.type == NOT_SET else 0
     return (PRIORITIES.index(issue.priority), type_order, issue.type, issue.number)
 
