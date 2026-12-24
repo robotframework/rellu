@@ -234,6 +234,7 @@ Altogether 7 issues. View on the [issue tracker](https://github.com/robotframewo
     warnings = capsys.readouterr().err
     assert "Issue #75 has a release notes comment" in warnings
     assert "Issue #76 has a release notes comment" in warnings
+    assert "Issue #73 has a release notes comment, but its priority" in warnings
 
 
 @pytest.mark.vcr

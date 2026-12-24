@@ -67,6 +67,7 @@ class ReleaseNotesGenerator:
             )
         token = require_token(token)
         issues = self._get_issues(version, token)
+        _warn_about_issues_listed_only_for_comment(issues)
         # Rendered in full before the file is opened, so that an error while
         # rendering leaves an existing file as it was.
         text = self._render(issues, version, datetime.date.today())
@@ -108,11 +109,7 @@ class ReleaseNotesGenerator:
         ]
 
         def most_important(issue: Issue) -> bool:
-            return issue.priority in ("critical", "high") or (
-                # An issue with a release notes comment but no other section.
-                bool(issue.release_notes_comments)
-                and not any(belongs(issue) for _, belongs in label_sections)
-            )
+            return _has_important_priority(issue) or _listed_only_for_comment(issue)
 
         return "".join(
             self._explained_section(header, [i for i in issues if belongs(i)], version)
@@ -171,6 +168,30 @@ class ReleaseNotesGenerator:
 
 def _has_label(label: str) -> Callable[[Issue], bool]:
     return lambda issue: label in issue.labels
+
+
+def _has_important_priority(issue: Issue) -> bool:
+    return issue.priority in ("critical", "high")
+
+
+def _listed_only_for_comment(issue: Issue) -> bool:
+    """Whether only a release notes comment puts the issue in an explained section."""
+    return (
+        bool(issue.release_notes_comments)
+        and not _has_important_priority(issue)
+        and not any(label in issue.labels for label, _ in _SECTION_LABELS)
+    )
+
+
+def _warn_about_issues_listed_only_for_comment(issues: list[Issue]) -> None:
+    for issue in issues:
+        if _listed_only_for_comment(issue):
+            print(
+                f"Warning: Issue {issue.id} has a release notes comment, but its "
+                f"priority is not critical or high and it has no label of an "
+                f"explained section.",
+                file=sys.stderr,
+            )
 
 
 def _label_suffix(issue: Issue) -> str:

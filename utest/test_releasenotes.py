@@ -285,6 +285,30 @@ def test_priority_mapping_to_unknown_priority_is_rejected():
         ReleaseNotesGenerator("o/r", "T", "I", priority_mapping={"p0": "urgent"})
 
 
+def test_issue_listed_only_for_its_release_notes_comment_warns(fake_milestone, capsys):
+    note = [comment("Worth a mention. #releasenotes")]
+    notes = generate_release_notes(
+        fake_milestone,
+        [
+            issue_data(1, priority="Medium", comments=note),
+            issue_data(2, comments=note),
+            issue_data(3, priority="Urgent", comments=note),
+            issue_data(4, priority="High", comments=note),
+            issue_data(5, labels=["backwards incompatible"], comments=note),
+            issue_data(6, labels=["deprecation"], comments=note),
+            issue_data(7, labels=["acknowledge"], comments=note),
+            issue_data(8, comments=[comment("Plain.")]),
+        ],
+    )
+    highlights = section(notes, "Most important enhancements")
+    assert [n for n in range(1, 9) if f"### Issue {n} " in highlights] == [1, 2, 3, 4]
+    assert capsys.readouterr().err.splitlines() == [
+        f"Warning: Issue #{number} has a release notes comment, but its priority "
+        f"is not critical or high and it has no label of an explained section."
+        for number in (1, 2)
+    ]
+
+
 def test_custom_priority_mapping_and_type_order_are_used(fake_milestone):
     issues = [
         issue_data(1, labels=["bug"], priority="P0"),
