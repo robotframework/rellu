@@ -211,10 +211,15 @@ Create a branch from the latest `main`, set the version and generate the
 release notes:
 
 ```bash
+git checkout main
 git fetch upstream
-git switch -c release-$VERSION upstream/main
+git rebase upstream/main
 uv run invoke set-version $VERSION
-uv run invoke release-notes -w
+git add pyproject.toml uv.lock
+git commit -m "Set version to $VERSION"
+GITHUB_TOKEN=$(gh auth token) uv run invoke release-notes -w
+git add doc/rellu-$VERSION.md
+git commit -m "Release notes for $VERSION"
 ```
 
 `set-version` updates `pyproject.toml` and `uv.lock`. `release-notes -w`
@@ -230,8 +235,9 @@ annotated tag and push the tag to `upstream`:
 
 ```bash
 git fetch upstream
+git rebase upstream/main
 git log -1 upstream/main    # check that this is the release-prep commit
-git tag -a v$VERSION -m "Release $VERSION" upstream/main
+git tag -a v$VERSION -m "Release $VERSION"
 git push upstream v$VERSION
 ```
 
