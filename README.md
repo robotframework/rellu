@@ -60,7 +60,7 @@ Thanks to @octocat for reporting the issue and fixing it in #43.
 * Only comments on the issue itself by the repository's **owners, members and collaborators** count. A release notes comment by someone else is ignored with a warning.
 * All release notes comments of an issue are included, oldest first. `@login` mentions in them become `First Last (@login)` when the user has a display name.
 * Issue references like `#43` become links to the project's issues. References in code, URLs and existing links are kept as they are, and so are references to other repositories, such as `org/repo#43`.
-* An issue that has a release notes comment but belongs to no other explained section is listed under *Most important enhancements*.
+* An issue that has a release notes comment but belongs to no other explained section is listed under *Most important enhancements*. rellu warns about it, because the issue most likely has a wrong priority or lacks the label of its explained section.
 * Tasks and issues labelled `no notes` stay out of the release notes even with a release notes comment. rellu warns about them.
 
 ### Full list of fixes and enhancements
