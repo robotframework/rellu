@@ -62,22 +62,17 @@ interactions:
   response:
     body:
       string: "{\"data\":{\"repository\":{\"milestone\":{\"issues\":{\"nodes\":[{\"number\":5302,\"title\":\"Keyword
-        documentation bugs found while translating 20.6.0\",\"labels\":{\"nodes\":[{\"name\":\"priority:
-        medium\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5313,\"title\":\"New
+        documentation bugs found while translating 20.6.0\",\"labels\":{\"nodes\":[]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Medium\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5313,\"title\":\"New
         Browser fails with FileNotFoundError for playwright-log.txt when all output
-        files are disabled\",\"labels\":{\"nodes\":[{\"name\":\"acknowledge\"},{\"name\":\"priority:
-        high\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[{\"body\":\"@allcontributors
+        files are disabled\",\"labels\":{\"nodes\":[{\"name\":\"acknowledge\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"High\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[{\"body\":\"@allcontributors
         please add @d-biehl for bugs and code\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}},{\"body\":\"@aaltat
         \\n\\nI've put up [a pull request](https://github.com/MarketSquare/robotframework-browser/pull/5315)
         to add @d-biehl! :tada:\",\"authorAssociation\":\"CONTRIBUTOR\",\"author\":{\"login\":\"allcontributors\"}}],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":\"Y3Vyc29yOnYyOpHPAAAAAWrq6M8=\"}}},{\"number\":5317,\"title\":\"Let
-        libraries built on Browser hand over their own BrowserContext\",\"labels\":{\"nodes\":[{\"name\":\"priority:
-        high\"},{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5320,\"title\":\"JavaScript
+        libraries built on Browser hand over their own BrowserContext\",\"labels\":{\"nodes\":[{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"High\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5320,\"title\":\"JavaScript
         extensions get the string \\\"RESERVED\\\" instead of null or undefined when
-        there is no page, context or browser\",\"labels\":{\"nodes\":[{\"name\":\"priority:
-        medium\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[{\"body\":\"https://github.com/MarketSquare/robotframework-browser/pull/5318
+        there is no page, context or browser\",\"labels\":{\"nodes\":[]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Medium\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[{\"body\":\"https://github.com/MarketSquare/robotframework-browser/pull/5318
         is merged, closing.\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}}],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":\"Y3Vyc29yOnYyOpHPAAAAAWv_0uo=\"}}},{\"number\":5321,\"title\":\"defaultTimeout
-        is a reserved argument name for JavaScript extension keywords\",\"labels\":{\"nodes\":[{\"name\":\"priority:
-        medium\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[{\"body\":\"Someone
+        is a reserved argument name for JavaScript extension keywords\",\"labels\":{\"nodes\":[]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Medium\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[{\"body\":\"Someone
         could say that this could be backwards incompatible change, but the risk is
         low and this is how we grown the reserved names in the past, so marking this
         as feature only. \",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}},{\"body\":\"https://github.com/MarketSquare/robotframework-browser/pull/5318
@@ -98,26 +93,21 @@ interactions:
         an argument named `keyword_name`. Calling `call_js_keyword(keyword_name=\\\"...\\\")`
         by name now fails.\\n\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}}],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":\"Y3Vyc29yOnYyOpHPAAAAAXOqV_g=\"}}},{\"number\":5324,\"title\":\"New
         Persistent Context indexes only the first page, and a failed close leaves
-        the persistent context open\",\"labels\":{\"nodes\":[{\"name\":\"priority:
-        medium\"}]},\"issueType\":null,\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[{\"body\":\"https://github.com/MarketSquare/robotframework-browser/pull/5318
+        the persistent context open\",\"labels\":{\"nodes\":[]},\"issueType\":null,\"issueFieldValues\":{\"nodes\":[{\"name\":\"Medium\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[{\"body\":\"https://github.com/MarketSquare/robotframework-browser/pull/5318
         is merged, closing the issue. \",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}}],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":\"Y3Vyc29yOnYyOpHPAAAAAWv_wS8=\"}}},{\"number\":5325,\"title\":\"Processes
         forked after a gRPC channel opens can crash on macOS\",\"labels\":{\"nodes\":[{\"name\":\"bug\"},{\"name\":\"python\"}]},\"issueType\":null,\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5346,\"title\":\"Support
-        fps and showActions in recordVideo of New Context\",\"labels\":{\"nodes\":[{\"name\":\"priority:
-        medium\"},{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5349,\"title\":\"Splitting
-        a large response body blocks the Node event loop\",\"labels\":{\"nodes\":[{\"name\":\"priority:
-        high\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5357,\"title\":\"Tracing
+        fps and showActions in recordVideo of New Context\",\"labels\":{\"nodes\":[{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Medium\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5349,\"title\":\"Splitting
+        a large response body blocks the Node event loop\",\"labels\":{\"nodes\":[]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"High\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5357,\"title\":\"Tracing
         with tracing_group_mode=Browser fails with IndexError when a context is created
-        from plain Python\",\"labels\":{\"nodes\":[{\"name\":\"priority: low\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5368,\"title\":\"Pages
+        from plain Python\",\"labels\":{\"nodes\":[]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Low\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5368,\"title\":\"Pages
         that exist when Connect To Browser connects stay in the page stack after they
-        close\",\"labels\":{\"nodes\":[{\"name\":\"priority: low\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5378,\"title\":\"Drop
-        Python 3.10 and support Python 3.11 to 3.15\",\"labels\":{\"nodes\":[{\"name\":\"priority:
-        medium\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5400,\"title\":\"Ship
+        close\",\"labels\":{\"nodes\":[]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Low\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5378,\"title\":\"Drop
+        Python 3.10 and support Python 3.11 to 3.15\",\"labels\":{\"nodes\":[]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Medium\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5400,\"title\":\"Ship
         NodeJS 26 LTS in BrowserBatteries\",\"labels\":{\"nodes\":[{\"name\":\"backwards
-        incompatible\"},{\"name\":\"priority: high\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[{\"body\":\"This
+        incompatible\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"High\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[{\"body\":\"This
         is slightly backwards incompatible, not likely but definitely can happen.
         \",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}}],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":\"Y3Vyc29yOnYyOpHPAAAAAYVKsPQ=\"}}},{\"number\":3644,\"title\":\"When
-        a keyword fails and presenter_mode is enabled the browser is not closed\",\"labels\":{\"nodes\":[{\"name\":\"acknowledge\"},{\"name\":\"priority:
-        critical\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[{\"body\":\"Interesting,
+        a keyword fails and presenter_mode is enabled the browser is not closed\",\"labels\":{\"nodes\":[{\"name\":\"acknowledge\"}]},\"issueType\":{\"name\":\"Bug\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Urgent\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[{\"body\":\"Interesting,
         it should definitely close. \\r\\n\\r\\n@allcontributors please add @mardukbp
         for bugs.\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}},{\"body\":\"@aaltat
         \\n\\n@mardukbp already contributed before to bug\",\"authorAssociation\":\"CONTRIBUTOR\",\"author\":{\"login\":\"allcontributors\"}},{\"body\":\"#
@@ -136,17 +126,13 @@ interactions:
         `Record Selector` yourself, for example with `TRY`/`EXCEPT` or from a listener.\\n\\nA
         follow-up PR adds an acceptance test for the headless case and fixes a typo
         in the debug message.\\n\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}}],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":\"Y3Vyc29yOnYyOpHPAAAAAYO2v1o=\"}}},{\"number\":5408,\"title\":\"Record
-        keywords in the live browser: `Record Keyword` and `Record Keywords`\",\"labels\":{\"nodes\":[{\"name\":\"enhancement\"},{\"name\":\"priority:
-        high\"},{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"High\",\"field\":{\"name\":\"Priority\"}},{},{\"name\":\"High\",\"field\":{\"name\":\"Effort\"}}]},\"comments\":{\"nodes\":[{\"body\":\"@allcontributors
+        keywords in the live browser: `Record Keyword` and `Record Keywords`\",\"labels\":{\"nodes\":[{\"name\":\"enhancement\"},{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"High\",\"field\":{\"name\":\"Priority\"}},{},{\"name\":\"High\",\"field\":{\"name\":\"Effort\"}}]},\"comments\":{\"nodes\":[{\"body\":\"@allcontributors
         please add Checkmk for financial\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"Snooz82\"}},{\"body\":\"@Snooz82
         \\n\\nI've put up [a pull request](https://github.com/MarketSquare/robotframework-browser/pull/5409)
         to add @Checkmk! :tada:\",\"authorAssociation\":\"CONTRIBUTOR\",\"author\":{\"login\":\"allcontributors\"}}],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":\"Y3Vyc29yOnYyOpHPAAAAAYSfLmk=\"}}},{\"number\":5410,\"title\":\"Extending
-        the selector syntax with frame and label selectors\",\"labels\":{\"nodes\":[{\"name\":\"bug\"},{\"name\":\"enhancement\"},{\"name\":\"priority:
-        high\"},{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Urgent\",\"field\":{\"name\":\"Priority\"}},{},{\"name\":\"Medium\",\"field\":{\"name\":\"Effort\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5411,\"title\":\"Rebuild
-        `Record Selector` on Playwright's element picker and the recorder toolbar\",\"labels\":{\"nodes\":[{\"name\":\"bug\"},{\"name\":\"enhancement\"},{\"name\":\"priority:
-        high\"},{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Urgent\",\"field\":{\"name\":\"Priority\"}},{\"name\":\"Medium\",\"field\":{\"name\":\"Effort\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":4101,\"title\":\"Improve
-        \\\"Record Selector\\\" keyword and docs\",\"labels\":{\"nodes\":[{\"name\":\"bug\"},{\"name\":\"priority:
-        high\"}]},\"issueType\":null,\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[{\"body\":\"URL
+        the selector syntax with frame and label selectors\",\"labels\":{\"nodes\":[{\"name\":\"bug\"},{\"name\":\"enhancement\"},{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Urgent\",\"field\":{\"name\":\"Priority\"}},{},{\"name\":\"Medium\",\"field\":{\"name\":\"Effort\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":5411,\"title\":\"Rebuild
+        `Record Selector` on Playwright's element picker and the recorder toolbar\",\"labels\":{\"nodes\":[{\"name\":\"bug\"},{\"name\":\"enhancement\"},{\"name\":\"demo\"}]},\"issueType\":{\"name\":\"Feature\"},\"issueFieldValues\":{\"nodes\":[{\"name\":\"Urgent\",\"field\":{\"name\":\"Priority\"}},{\"name\":\"Medium\",\"field\":{\"name\":\"Effort\"}}]},\"comments\":{\"nodes\":[],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":null}}},{\"number\":4101,\"title\":\"Improve
+        \\\"Record Selector\\\" keyword and docs\",\"labels\":{\"nodes\":[{\"name\":\"bug\"}]},\"issueType\":null,\"issueFieldValues\":{\"nodes\":[{\"name\":\"High\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[{\"body\":\"URL
         to documentation - https://marketsquare.github.io/robotframework-browser/Browser.html#Record%20Selector\",\"authorAssociation\":\"NONE\",\"author\":{\"login\":\"brazdauskasv\"}},{\"body\":\"Note:
         I plan to work on this myself. Haven't figured out how to assign myself to
         it yet (maybe lack of permissions??)\",\"authorAssociation\":\"NONE\",\"author\":{\"login\":\"brazdauskasv\"}},{\"body\":\"I
@@ -195,8 +181,7 @@ interactions:
         is reasonable. Also rename/describe Cancel as reselect: it resumes recording,
         rather than returning a selector. Add recorder UI and keyword-level tests.\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"Snooz82\"}},{\"body\":\"Fixed
         in v21.0.0\\n\\nComplete reimplementation of the keyword\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"Snooz82\"}}],\"pageInfo\":{\"hasNextPage\":false,\"endCursor\":\"Y3Vyc29yOnYyOpHPAAAAAZDZ6RM=\"}}},{\"number\":4090,\"title\":\"Selector
-        Recorder in presentation_mode: disable or move out\",\"labels\":{\"nodes\":[{\"name\":\"enhancement\"},{\"name\":\"priority:
-        medium\"},{\"name\":\"demo\"}]},\"issueType\":null,\"issueFieldValues\":{\"nodes\":[]},\"comments\":{\"nodes\":[{\"body\":\"@allcontributors
+        Recorder in presentation_mode: disable or move out\",\"labels\":{\"nodes\":[{\"name\":\"enhancement\"},{\"name\":\"demo\"}]},\"issueType\":null,\"issueFieldValues\":{\"nodes\":[{\"name\":\"Medium\",\"field\":{\"name\":\"Priority\"}}]},\"comments\":{\"nodes\":[{\"body\":\"@allcontributors
         please add @simonmeggle for ideas\",\"authorAssociation\":\"MEMBER\",\"author\":{\"login\":\"aaltat\"}},{\"body\":\"@aaltat
         \\n\\n@simonmeggle already contributed before to ideas\",\"authorAssociation\":\"CONTRIBUTOR\",\"author\":{\"login\":\"allcontributors\"}},{\"body\":\"I
         just wanted to ask if this is planned for a certain release? Thanks! \",\"authorAssociation\":\"CONTRIBUTOR\",\"author\":{\"login\":\"simonmeggle\"}},{\"body\":\"Not
